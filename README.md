@@ -2,10 +2,11 @@
 
 브라우저에서 차량을 고르고 도장·휠·브레이크·스포일러·라이트·윈도 틴트를 바꿔보는 3D 컨피규레이터입니다 (three.js).
 
-- 차량 8종: 458 Spider, Aventador SVJ, Temerario, Gallardo, F40, 911 Turbo (930), Concept GT, Terzo Millennio
+- 차량 6종: 458 Spider, Aventador SVJ, Temerario, Gallardo, F40, 911 Turbo (930)
 - 실사 HDR 환경 5종 + 스튜디오 2종, AO·블룸 후처리, 접지 그림자, 사진 모드
+- 서스펜션 차고 조절 (앞/뒤 따로, 프리셋)
 
-비공식 팬 프로젝트이며 어떤 자동차 제조사와도 관련이 없습니다. 상표 무단 사용을 피하기 위해 모델에 들어 있던 로고·엠블럼·레터링·번호판·타이어 브랜드 문구는 페이지에서 숨기거나 지워서 표시합니다.
+비공식 팬 프로젝트이며 어떤 자동차 제조사와도 관련이 없습니다. 차량명·로고·엠블럼은 각 제조사의 상표입니다.
 
 ## 3D 모델 크레딧 / 라이선스
 
@@ -19,8 +20,6 @@
 | Gallardo | [Lamborghini Gallardo 2010](https://skfb.ly/6R8VY) | Artem P | CC BY 4.0 |
 | F40 | [Ferrari f40](https://skfb.ly/oRnMV) | Black Snow | CC BY 4.0 |
 | 911 Turbo (930) | [(FREE) Porsche 911 Carrera 4S](https://skfb.ly/6WGTU) | Lionsharp Studios | CC BY-SA 4.0 — 수정한 `cars/p911.glb`도 CC BY-SA 4.0으로 배포 |
-| Concept GT | [Car Concept (Khronos glTF Sample Assets)](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | Eric Chadwick / Darmstadt Graphics Group, 원본 Unity Fan | CC BY 4.0 |
-| Terzo Millennio | [Lamborghini - Ferzor](https://skfb.ly/otQHV) | SINNIK | CC BY 4.0 |
 
 차량 모델 출처 정리는 [supercar3d/supercar_3D_asssets](https://github.com/supercar3d/supercar_3D_asssets)를 참고했습니다.
 

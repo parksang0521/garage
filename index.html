@@ -188,52 +188,33 @@ const BLOB = {   // Claude 페이지용 에셋 주소 (GitHub Pages에서는 car
   p911:'/_blob/3f24b32b8f0f843d5c8584a32477c008', terzo:'/_blob/93367d543a56968175c9429c7693ccf0', temerario:'/_blob/debfe56fb8ab688a66971fc0ab4051f6',
   gallardo:'/_blob/2c0547406127d4dfdcdc884133dc1a48', conceptgt:'/_blob/a1b2417373c7432448252416061a74a0' };
 const CARS = [
-  {id:'458', name:'458 Spider', cat:'super', file:'car.glb', yaw:0, special:'458', aero:true,
+  {id:'458', brand:'Ferrari', name:'458 Spider', cat:'super', file:'car.glb', yaw:0, special:'458', aero:true,
    specs:[['4.5L V8','엔진'],['570 PS','최고출력'],['3.4 s','0–100 km/h'],['320','최고속도 km/h']],
-   paintMesh:['body'], glassMesh:['glass'], head:['lights'], tail:['lights_red'],
+   paintMesh:['body'], glassMesh:['glass'], head:['lights'], tail:['lights_red'], ride:[0,-3],
    credit:{t:'Ferrari 458 Italia', a:'vicent091036', u:'https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6', l:'CC BY 4.0'}},
-  {id:'aventador', name:'Aventador SVJ', cat:'super', file:'cars/aventador.glb', yaw:180, aero:false,
+  {id:'aventador', brand:'Lamborghini', name:'Aventador SVJ', cat:'super', file:'cars/aventador.glb', yaw:180, aero:false,
    specs:[['6.5L V12','엔진'],['770 PS','최고출력'],['2.8 s','0–100 km/h'],['350+','최고속도 km/h']],
    paint:['Body'], rims:['Hubcap'], calipers:['Brake_2'], glass:['Window_Glass'], head:['Front_Light'], tail:['Red_Lights'],
-   hide:['Emblem','Logo_on_Seats','Sticker','Gold'], tires:['Tires_2'],
    credit:{t:'Lamborghini Aventador with Interior', a:'BlackCube', u:'https://skfb.ly/ovA69', l:'CC BY 4.0'}},
-  {id:'temerario', name:'Temerario', cat:'super', file:'cars/temerario.glb', yaw:180, aero:true,
+  {id:'temerario', brand:'Lamborghini', name:'Temerario', cat:'super', file:'cars/temerario.glb', yaw:180, aero:true,
    specs:[['4.0L V8 HEV','파워트레인'],['920 CV','시스템 출력'],['2.7 s','0–100 km/h'],['343','최고속도 km/h']],
    paint:['CT_Carpaint_BluArione'], rims:['W_Rims_Black_Shiny','W_Rims_Titanium'], glass:['E_Glass_WindowsOutside'], head:['L_Daylight_Led_ON'], tail:['LuceRossa','L_Rearlight_Glass_Red'],
-   hide:['E_Nameplate','Badge_001','icons','CeramicaLogo','E_Logo_Chrome','E_Emblem_Black','CT_LogoStitched'],
    credit:{t:'Lamborghini Temerario (2025)', a:'Harsh Palan', u:'https://skfb.ly/pwoVt', l:'CC BY 4.0'}},
-  {id:'gallardo', name:'Gallardo', cat:'super', file:'cars/gallardo.glb', yaw:180, aero:true,
+  {id:'gallardo', brand:'Lamborghini', name:'Gallardo LP560-4', cat:'super', file:'cars/gallardo.glb', yaw:180, aero:true,
    specs:[['5.2L V10','엔진'],['560 PS','최고출력'],['3.7 s','0–100 km/h'],['325','최고속도 km/h']],
    paint:['paint'], paintExact:true, rims:['material'], rimsExact:true, calipers:['caliper'], glass:['glass_trans','glass_engine'], head:['emission_1'], tail:['light_glow_back','glass_red'],
-   hide:['bull_logo'], tires:['tire'],
-   strip:[{x:[-.17,.17], y:[.745,.79], z:[2.03,2.12]}, {x:[-.04,.04], y:[.515,.58], z:[-1.98,-1.88]}], stripPaintMesh:['interior_dashbard'], patch:[{c:[0,.55,-1.93], w:.085, h:.09, n:[0,.85,-.5]}],
    credit:{t:'Lamborghini Gallardo 2010', a:'Artem P', u:'https://skfb.ly/6R8VY', l:'CC BY 4.0'}},
-  {id:'f40', name:'F40', cat:'classic', file:'cars/f40.glb', yaw:180, aero:false,
+  {id:'f40', brand:'Ferrari', name:'F40', cat:'classic', file:'cars/f40.glb', yaw:180, aero:false,
    specs:[['2.9L V8 TT','엔진'],['478 PS','최고출력'],['4.1 s','0–100 km/h'],['324','최고속도 km/h']],
    paint:['material'], paintExact:true, rims:['F40_Rrims'], glass:['F40_Window','F40_Glass'], head:['super_headlight'], tail:['super_brakelight'],
-   hide:['F40_Logos'],
-   strip:[{x:[-.21,.21], y:[.74,.81], z:[2.09,2.19]}, {x:[.85,1.08], y:[.5,.78], z:[-.88,-.64], abs:true}],
-   flatten:[{x:[.88,1.08], y:[.585,.725], z:[-.805,-.715], abs:true}],
-   patch:[{c:[0,.775,2.14], w:.40, h:.085, n:[0,.55,.83]}, {c:[.925,.64,-.76], w:.09, h:.12, n:[1,0,0]}, {c:[-.925,.64,-.76], w:.09, h:.12, n:[-1,0,0]}, {c:[0,.43,-2.04], w:.06, h:.05, n:[0,.45,-.9]}],
    credit:{t:'Ferrari f40', a:'Black Snow', u:'https://skfb.ly/oRnMV', l:'CC BY 4.0'}},
-  {id:'p911', name:'911 Turbo (930)', cat:'classic', file:'cars/p911.glb', yaw:180, aero:false,
+  {id:'p911', brand:'Porsche', name:'911 Turbo (930)', cat:'classic', file:'cars/p911.glb', yaw:180, aero:false,
    specs:[['3.3L F6 터보','엔진'],['300 PS','최고출력'],['5.2 s','0–100 km/h'],['260','최고속도 km/h']],
    paint:['paint'], paintExact:true, rims:['930_rim'], glass:['glass'], glassExact:true, head:['930_lights'], tail:[],
-   hide:['930_stickers','plate','930_wunderbaum','coat'], hideMesh:['Object_61'], tires:['930_tire'],
-   flatten:[{x:[-.06,.06], y:[.50,.62], z:[-2.08,-1.93]}], strip:[{x:[-.06,.06], y:[.50,.64], z:[-2.1,-1.92]}], override:[{mesh:'Object_132', mat:'reflector'}],
+   hide:['coat'],   // 원작자가 메탈릭 효과용으로 덧씌운 반투명 '클리어코트 껍데기' — 자체 클리어코트로 대체
    credit:{t:'(FREE) Porsche 911 Carrera 4S', a:'Lionsharp Studios', u:'https://skfb.ly/6WGTU', l:'CC BY-SA 4.0'}},
-  {id:'conceptgt', name:'Concept GT', cat:'concept', file:'cars/conceptgt.glb', yaw:180, aero:true,
-   specs:[['GT','클래스'],['2+2','좌석'],['콘셉트','유형']],
-   paint:['Paint 1 Carmine'], rims:['Rim2'], calipers:['Brake'], calipersExact:true, glass:['Glass'], glassExact:true, head:['Headlight'], tail:['Brakelight'],
-   hide:['License'], tires:['Tireside'],
-   credit:{t:'Car Concept (Khronos glTF Sample)', a:'Eric Chadwick / DGG, Unity Fan', u:'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept', l:'CC BY 4.0'}},
-  {id:'terzo', name:'Terzo Millennio', cat:'concept', file:'cars/ferzor.glb', yaw:0, aero:false,
-   specs:[['EV','파워트레인'],['2017','공개'],['콘셉트','유형']],
-   paint:['wire_000000000'], glass:['glass'], glassExact:true, head:['Strips'], tail:['redlight'],
-   hide:['logo','back'], strip:[{x:[-.08,.08], y:[.26,.42], z:[-2.3,-2.12]}], patch:[{c:[0,.33,-2.2], w:.13, h:.12, n:[0,.3,-1]}], stripAll:[{x:[-.16,.16], y:[.63,.71], z:[2.2,2.3]}],
-   credit:{t:'Lamborghini - Ferzor', a:'SINNIK', u:'https://skfb.ly/otQHV', l:'CC BY 4.0'}},
 ];
-const CATS = [['super','슈퍼카'],['classic','클래식 스포츠카'],['concept','콘셉트 · GT']];
+const CATS = [['super','슈퍼카'],['classic','클래식 스포츠카'],['gt','GT · 스포츠카']];
 
 /* ---------------- 옵션 데이터 (색 이름은 제조사 도장명 대신 일반 명칭) ---------------- */
 const PAINTS = [
@@ -332,11 +313,11 @@ const VIEWS = [
   {id:'cabin',name:'실내', p:[.9,1.75,1.1], t:[0,.75,-.6]},
   {id:'top', name:'탑뷰', p:[.01,9.5,.4], t:[0,0,0]},
 ];
-const DEFAULT = {car:'458', paint:'oem', custom:null, finish:'metal', wheel:'oem', wfin:'oem', caliper:'oem', disc:'ccm',
+const DEFAULT = {car:'458', ride:{}, paint:'oem', custom:null, finish:'metal', wheel:'oem', wfin:'oem', caliper:'oem', disc:'ccm',
   aero:'none', aeroMat:'carbon', glass:'clear', leather:'nero', accent:'rosso', trim:'chrome', env:'studio', rotate:false, lights:false, hq:innerWidth>820};
 let state = {...DEFAULT};
-try{ const s = JSON.parse(localStorage.getItem('garage_v2')||'null'); if(s) state = {...DEFAULT, ...s}; }catch(e){}
-const save = ()=>{ try{ localStorage.setItem('garage_v2', JSON.stringify(state)); }catch(e){} };
+try{ const s = JSON.parse(localStorage.getItem('garage_v3')||'null'); if(s) state = {...DEFAULT, ...s}; }catch(e){}
+const save = ()=>{ try{ localStorage.setItem('garage_v3', JSON.stringify(state)); }catch(e){} };
 const find = (arr,id)=>arr.find(o=>o.id===id)||arr[0];
 const carCfg = ()=>find(CARS,state.car);
 
@@ -476,29 +457,32 @@ function selectCar(id){
   if(modelCache[cfg.id]){ mountCar(cfg, modelCache[cfg.id]); return; }
   loadEl.classList.remove('out'); lbar.style.width='0%'; lp.textContent='0%';
   loadGLB(cfg, gltf=>{
-    const root = gltf.scene; prepareCar(cfg, root); modelCache[cfg.id] = root;
-    if(seq===loadSeq) mountCar(cfg, root);
+    const holder = prepareCar(cfg, gltf.scene); modelCache[cfg.id] = holder;
+    if(seq===loadSeq) mountCar(cfg, holder);
   });
 }
 function mountCar(cfg, root){
   if(car) stage.remove(car);
   car = root; stage.add(car);
-  CUR = root.userData.reg; wheels = CUR.wheels||[]; bodyMesh = CUR.bodyMesh||null; deckMeshes = CUR.deckMeshes; deck = CUR.deck||null;
+  CUR = root.userData.reg; wheels = CUR.wheels||[];
+  if(CUR.susp) CUR.susp.inner.add(aeroGroup); else stage.add(aeroGroup); bodyMesh = CUR.bodyMesh||null; deckMeshes = CUR.deckMeshes; deck = CUR.deck||null;
   stage.updateMatrixWorld(true);
-  if(!deck && cfg.aero){ deck = CUR.deck = measureDeck(); }
-  applyAll(); csDirty = true; invalidate();
+  if(!deck && cfg.aero){ deck = CUR.deck = suspNeutral(measureDeck); }
+  applyAll(); csDirty = true; invalidate(); render();
   loadEl.classList.add('out');
   if(!mountCar.first){ mountCar.first=true; flyTo(find(VIEWS,'f34'), 2200); }
 }
 const match = (list, name, exact)=> list && list.some(k=> exact ? name===k : name.startsWith(k));
 function prepareCar(cfg, root){
   root.rotation.y = cfg.yaw*Math.PI/180;
+  const holder = new THREE.Group(); holder.add(root);
   const reg = {cfg, paint:[], rims:[], calipers:[], glass:[], head:[], tail:[], deckMeshes:[]};
-  root.userData.reg = reg;
-  root.updateMatrixWorld(true);
+  holder.userData.reg = reg;
+  holder.updateMatrixWorld(true);
   if(cfg.special==='458') prepare458(root, reg);
+  setupSuspension(holder, root, reg, cfg);
   const seen = new Set();
-  root.traverse(o=>{
+  holder.traverse(o=>{
     if(!o.isMesh) return;
     o.castShadow = true;
     const m = o.material; if(!m) return;
@@ -520,6 +504,7 @@ function prepareCar(cfg, root){
   });
   if(!reg.bodyMesh && reg.paint.length) reg.bodyMesh = reg.paint[0].mesh;
   // 로고·레터링 형상 제거 (도장 메시는 제외 → 차체에 구멍이 나지 않게)
+  root = holder;
   const paintSet = new Set(reg.paint.map(p=>p.mesh));
   if(cfg.strip) root.traverse(o=>{ if(o.isMesh && o.visible && (!paintSet.has(o) || match(cfg.stripPaintMesh, o.name))) stripBoxes(o, cfg.strip); });
   if(cfg.stripAll) root.traverse(o=>{ if(o.isMesh && o.visible) stripBoxes(o, cfg.stripAll); });
@@ -527,6 +512,57 @@ function prepareCar(cfg, root){
   if(cfg.patch) cfg.patch.forEach(pt=> addPatch(root, reg, pt));
   if(cfg.override) cfg.override.forEach(ov=>{ const o = root.getObjectByName(ov.mesh); if(!o) return;
     const m = reflectorMat.clone(); o.material = m; reg.tail.push({mat:m, emissive:m.emissive.clone(), ei:1, emap:null}); });
+  return holder;
+}
+
+/* ---------------- 서스펜션 (차체 ↔ 바퀴 분리) ----------------
+   타이어 위치로 바퀴 4개의 원통 영역을 찾고, 그 안의 삼각형은 바퀴, 나머지는 차체로 나눠서
+   차체만 따로 올리고 내릴 수 있게 한다. 앞/뒤 높이가 다르면 휠베이스 중심으로 기울인다. */
+const TIRE_RX = /tire|tyre|reifen|pneu|rubber/i;
+function setupSuspension(holder, root, reg, cfg){
+  holder.updateMatrixWorld(true);
+  const meshes=[]; root.traverse(o=>{ if(o.isMesh) meshes.push(o); });
+  // 바닥에 닿아 있고(최저점 ≈ 0) 옆에서 봤을 때 원형인 덩어리 = 타이어. 이름에 기대지 않고 모양으로 찾는다.
+  const v=new THREE.Vector3(), q={};
+  const tireLike = (bb)=>{ const s=bb.getSize(new THREE.Vector3()), c=bb.getCenter(new THREE.Vector3());
+    return bb.min.y < .07 && s.y>.45 && s.y<1.05 && Math.abs(s.y-s.z)<.16 && s.x>.12 && s.x<.48 && Math.abs(c.x)>.35; };
+  meshes.forEach(o=>{ if(!o.visible) return; const pos=o.geometry.attributes.position, chunks={};
+    for(let i=0;i<pos.count;i++){ v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld); const k=(v.x>0?'R':'L')+(v.z>0?'B':'F'); (chunks[k]||(chunks[k]=new THREE.Box3())).expandByPoint(v); }
+    for(const k in chunks){ if(tireLike(chunks[k])) (q[k]||(q[k]=new THREE.Box3())).union(chunks[k]); } });
+  const W = Object.values(q).map(b=>{ const c=b.getCenter(new THREE.Vector3()), s=b.getSize(new THREE.Vector3()); return {c, r:Math.max(s.y,s.z)/2, hw:s.x/2}; });
+  if(W.length!==4 || W.some(w=>w.r<.2||w.r>.55||w.hw>.25)){ reg.susp=null; console.warn('서스펜션 비활성:', cfg.id, W); return; }
+  const inWheel = p => W.some(w=> Math.abs(p.x-w.c.x) <= w.hw+.05 && Math.hypot(p.y-w.c.y, p.z-w.c.z) <= w.r+.012);
+  const F=W.filter(w=>w.c.z<0), R=W.filter(w=>w.c.z>0); if(F.length!==2||R.length!==2){ reg.susp=null; return; }
+  const zF=(F[0].c.z+F[1].c.z)/2, zR=(R[0].c.z+R[1].c.z)/2, yC=W.reduce((a,w)=>a+w.c.y,0)/4, zM=(zF+zR)/2;
+  const pivot=new THREE.Group(), inner=new THREE.Group();
+  pivot.position.set(0,yC,zM); inner.position.set(0,-yC,-zM); pivot.add(inner); holder.add(pivot); holder.updateMatrixWorld(true);
+  const mk=(g,ix)=>{ const ng=new THREE.BufferGeometry(); for(const k in g.attributes) ng.setAttribute(k,g.attributes[k]); ng.setIndex(ix); return ng; };
+  const c=new THREE.Vector3();
+  meshes.forEach(o=>{
+    const g=o.geometry, pos=g.attributes.position, idx=g.index?g.index.array:null, n=idx?idx.length:pos.count, m=o.matrixWorld, Wi=[], Bi=[];
+    for(let t=0;t<n;t+=3){ c.set(0,0,0); const ids=[];
+      for(let k=0;k<3;k++){ const i=idx?idx[t+k]:t+k; ids.push(i); c.add(v.fromBufferAttribute(pos,i).applyMatrix4(m)); }
+      c.multiplyScalar(1/3); (inWheel(c)?Wi:Bi).push(ids[0],ids[1],ids[2]); }
+    if(Bi.length===0) return;
+    if(Wi.length===0){ inner.attach(o); return; }
+    o.geometry = mk(g, Wi);
+    const ob = new THREE.Mesh(mk(g, Bi), o.material); ob.name=o.name; ob.castShadow=o.castShadow; ob.visible=o.visible;
+    o.parent.add(ob); ob.position.copy(o.position); ob.quaternion.copy(o.quaternion); ob.scale.copy(o.scale); ob.updateMatrixWorld(true);
+    inner.attach(ob);
+  });
+  reg.susp = {pivot, inner, py:yC, pz:zM, wb:zR-zF, wheels:W};
+}
+function rideOf(){ const c=carCfg(); return (state.ride && state.ride[c.id]) || c.ride || [0,0]; }
+function applySusp(){
+  if(!CUR || !CUR.susp) return;
+  const s=CUR.susp, [f,r]=rideOf().map(x=>x/100);
+  s.pivot.position.set(0, s.py + (f+r)/2, s.pz); s.pivot.rotation.x = -(r-f)/s.wb;
+  csDirty = true; if(typeof invalidate==='function') invalidate();
+}
+function suspNeutral(fn){
+  if(!CUR || !CUR.susp) return fn();
+  const s=CUR.susp; s.pivot.position.set(0,s.py,s.pz); s.pivot.rotation.x=0; car.updateMatrixWorld(true);
+  try{ return fn(); } finally { applySusp(); car.updateMatrixWorld(true); }
 }
 const reflectorMat = new THREE.MeshPhysicalMaterial({color:0x4a0306, roughness:.12, metalness:0, clearcoat:1, clearcoatRoughness:.03, emissive:0x000000});
 // 박스 안 정점들을 주변 표면이 이루는 평면으로 눌러 펴기 (엠블럼 양각 제거)
@@ -578,7 +614,6 @@ function prepare458(root, reg){
   const liner = root.getObjectByName('interior_dark'); if(liner) liner.material = new THREE.MeshStandardMaterial({color:0x29292b, roughness:.85, metalness:0});
   const ch = root.getObjectByName('chrome'); if(ch) ch.material = chromeMat;
   ['carbon fibre','carbon_fibre_trim','steering_carbon'].forEach(n=>{ const m=root.getObjectByName(n); if(m) m.material = carbonMat; });
-  removeBrandMarks458(root);
   wheels = []; reg.wheels = wheels;
   ['wheel_fl','wheel_fr','wheel_rl','wheel_rr'].forEach(n=> setupWheel(root.getObjectByName(n)));
   reg.is458 = true;
@@ -752,7 +787,8 @@ function loftLip(mat){
   const m=new THREE.Mesh(g,mat); m.castShadow=true; return m;
 }
 function aeroMaterial(){ return state.aeroMat==='body' ? (state.paint==='oem' && CUR.paint.length ? CUR.paint[0].orig : paintMat) : state.aeroMat==='black' ? blackAeroMat : carbonMat; }
-function applyAero(){
+function applyAero(){ suspNeutral(applyAero_); }
+function applyAero_(){
   aeroGroup.clear(); csDirty = true;
   if(!car || !carCfg().aero || !deck) return;
   const mat = aeroMaterial(), a = state.aero;
@@ -877,7 +913,7 @@ function applyLights(){
 }
 function applyInterior(){ leatherMat.color.set(find(LEATHER,state.leather).hex); accentMat.color.set(find(LEATHER,state.accent).hex); }
 function applyTrim(){ if(state.trim==='dark'){ chromeMat.color.set(0x3a3c40); chromeMat.roughness=.12; } else { chromeMat.color.set(0xffffff); chromeMat.roughness=.05; } }
-function applyAll(){ applyPaint(); applyRim(); applyBrakes(); applyGlass(); applyInterior(); applyTrim(); applyWheel(); applyAero(); applyLights(); controls.autoRotate=state.rotate; }
+function applyAll(){ applySusp(); applyPaint(); applyRim(); applyBrakes(); applyGlass(); applyInterior(); applyTrim(); applyWheel(); applyAero(); applyLights(); controls.autoRotate=state.rotate; }
 
 /* ---------------- 카메라 ---------------- */
 let fly=null;
@@ -892,7 +928,7 @@ function flyTo(v, dur=1100){ fly={p0:camera.position.clone(), t0:controls.target
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
 /* ---------------- UI ---------------- */
-const TABS = [['car','차량'],['paint','도장'],['wheel','휠 · 브레이크'],['aero','에어로'],['detail','실내 · 디테일'],['env','환경 · 화질']];
+const TABS = [['car','차량'],['paint','도장'],['wheel','휠 · 서스펜션'],['aero','에어로'],['detail','실내 · 디테일'],['env','환경 · 화질']];
 let tab='car';
 const $=s=>document.querySelector(s);
 function dots(list, key, extra=''){
@@ -910,9 +946,9 @@ function wheelIcon(id){
 const tog = (k)=>`<button class="tog ${state[k]?'on':''}" data-tog="${k}"></button>`;
 function renderHeader(){
   const c = carCfg();
-  $('#mName').textContent = c.name;
+  $('#mName').textContent = c.name; document.querySelector('.brand').textContent = 'GARAGE · ' + c.brand.toUpperCase();
   $('#mSpecs').innerHTML = c.specs.map(([v,l])=>`<div class="spec"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('#credit').innerHTML = `3D 모델: <a href="${c.credit.u}" target="_blank" rel="noopener">${c.credit.a}</a> (${c.credit.l}) · 렌더링: three.js<br>비공식 팬 프로젝트로 제조사와 무관하며, 로고·엠블럼·번호판은 제거했습니다.`;
+  $('#credit').innerHTML = `3D 모델: <a href="${c.credit.u}" target="_blank" rel="noopener">${c.credit.a}</a> (${c.credit.l}) · 렌더링: three.js<br>비공식 팬 프로젝트이며 각 제조사와 무관합니다. 차량명·엠블럼은 각 제조사의 상표입니다.`;
 }
 function render(){
   const c = carCfg();
@@ -920,8 +956,8 @@ function render(){
   let h='';
   const paintName = state.paint==='custom' ? `커스텀 ${state.custom||''}` : find(PAINTS,state.paint).name;
   if(tab==='car'){
-    h = CATS.map(([k,n])=>`<div class="cat">${n}</div><div class="cars">${CARS.filter(x=>x.cat===k).map(x=>
-      `<button class="carbtn ${state.car===x.id?'on':''}" data-car="${x.id}"><div><b>${x.name}</b><span>${x.specs.slice(0,2).map(s=>s[0]).join(' · ')}</span></div><i>${x.specs[2]?x.specs[2][0]+'<br>'+x.specs[2][1]:''}</i></button>`).join('')}</div>`).join('');
+    h = CATS.filter(([k])=>CARS.some(x=>x.cat===k)).map(([k,n])=>`<div class="cat">${n}</div><div class="cars">${CARS.filter(x=>x.cat===k).map(x=>
+      `<button class="carbtn ${state.car===x.id?'on':''}" data-car="${x.id}"><div><b>${x.name}</b><span>${x.brand} · ${x.specs.slice(0,2).map(s=>s[0]).join(' · ')}</span></div><i>${x.specs[2]?x.specs[2][0]+'<br>'+x.specs[2][1]:''}</i></button>`).join('')}</div>`).join('');
     h += `<div class="note sm">고급 세단은 라이선스가 확실하고 사실적인 3D 모델을 찾는 대로 추가할 예정이에요.</div>`;
   }
   if(tab==='paint') h = `<div class="sec"><h3>외장 색상 <em>${paintName}</em></h3>${dots(PAINTS,'paint',
@@ -931,7 +967,9 @@ function render(){
   if(tab==='wheel') h = `<div class="sec"><h3>휠 디자인 <em>${find(WHEELS,state.wheel).name}</em></h3>${c.special==='458' ? opts(WHEELS.map(w=>({...w, svg:wheelIcon(w.id)})),'wheel') : '<div class="note">이 차량은 순정 휠 디자인만 지원해요. 휠 마감 색상은 바꿀 수 있어요.</div>'}</div>
      <div class="sec"><h3>휠 마감 <em>${find(WHEEL_FIN,state.wfin).name}</em></h3>${dots(WHEEL_FIN,'wfin')}</div>
      <div class="sec"><h3>브레이크 캘리퍼 <em>${find(CALIPERS,state.caliper).name}</em></h3>${(c.special==='458'||c.calipers) ? dots(CALIPERS,'caliper') : '<div class="note">이 모델은 캘리퍼가 별도 부품으로 나뉘어 있지 않아 색을 바꿀 수 없어요.</div>'}</div>
-     ${c.special==='458' ? `<div class="sec"><h3>브레이크 디스크</h3>${opts(DISCS,'disc')}</div>` : ''}`;
+     ${c.special==='458' ? `<div class="sec"><h3>브레이크 디스크</h3>${opts(DISCS,'disc')}</div>` : ''}
+     <div class="sec"><h3>서스펜션 · 차고</h3>${CUR && CUR.susp===null ? '<div class="note">이 모델은 바퀴와 차체를 분리할 수 없어 차고 조절을 지원하지 않아요.</div>' : (()=>{ const [f,r]=rideOf(); const row=(i,l,val)=>`<div class="row"><span style="width:34px">${l}</span><input type="range" min="-7" max="4" step="0.5" value="${val}" data-ride="${i}" style="flex:1;margin:0 12px"><span id="rideV${i}" style="width:58px;text-align:right">${val>0?'+':''}${val} cm</span></div>`;
+       return row(0,'앞',f)+row(1,'뒤',r)+`<div class="opts" style="grid-template-columns:repeat(4,1fr);margin-top:12px">${[['순정',null],['스포츠',-2],['로우',-4],['슬램',-6]].map(([n,v])=>`<button class="opt" data-ridepreset="${v}"><b style="font-size:12.5px">${n}</b></button>`).join('')}</div><div class="mini">값이 낮을수록 차체가 내려가요. 너무 낮추면 타이어가 펜더에 닿을 수 있어요.</div>`; })()}</div>`;
   if(tab==='aero') h = c.aero ? `<div class="sec"><h3>리어 스포일러 <em>${find(AERO,state.aero).name}</em></h3>${opts(AERO,'aero')}</div>
      <div class="sec"><h3>스포일러 소재 <em>${find(AERO_MAT,state.aeroMat).name}</em></h3>${opts(AERO_MAT,'aeroMat')}</div>`
      : `<div class="note">이 차량은 순정 리어 윙/스포일러가 이미 달려 있어서 에어로 파츠를 추가하지 않아요.</div>`;
@@ -947,9 +985,16 @@ function render(){
   const cc = $('#customColor'); if(cc) cc.addEventListener('input', e=>{ invalidate(); state.paint='custom'; state.custom=e.target.value; applyPaint(); save(); $('#body .sec h3 em').textContent='커스텀 '+state.custom; document.querySelectorAll('.dot[data-k="paint"]').forEach(d=>d.classList.remove('on')); cc.parentElement.classList.add('on'); });
 }
 const APPLY = {paint:applyPaint, finish:applyPaint, wheel:applyWheel, wfin:applyRim, caliper:applyBrakes, disc:applyBrakes, aero:applyAero, aeroMat:applyAero, glass:applyGlass, leather:applyInterior, accent:applyInterior, trim:applyTrim, env:applyEnv};
+document.addEventListener('input', e=>{
+  const r = e.target.closest('[data-ride]'); if(!r) return;
+  const i=+r.dataset.ride, cur=[...rideOf()]; cur[i]=+r.value; state.ride = state.ride||{}; state.ride[state.car]=cur;
+  const lab=document.getElementById('rideV'+i); if(lab) lab.textContent=(cur[i]>0?'+':'')+cur[i]+' cm';
+  applySusp(); save();
+});
 const AUTO_VIEW = {wheel:'wheel', wfin:'wheel', caliper:'wheel', disc:'wheel', aero:'r34', aeroMat:'r34'};
 document.addEventListener('click', e=>{
   setTimeout(invalidate, 0);
+  const rp = e.target.closest('[data-ridepreset]'); if(rp){ const v=rp.dataset.ridepreset; state.ride = state.ride||{}; if(v==='null') delete state.ride[state.car]; else state.ride[state.car]=[+v,+v]; applySusp(); save(); render(); return; }
   const t = e.target.closest('[data-tab]'); if(t){ tab=t.dataset.tab; render(); return; }
   const cb = e.target.closest('[data-car]'); if(cb){ if(cb.dataset.car!==state.car) selectCar(cb.dataset.car); return; }
   const o = e.target.closest('[data-k]');
