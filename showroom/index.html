@@ -186,6 +186,35 @@ const CARS = [
       {id:'FL',door:'FL',label:'운전석',       seat:/^rrghost_seat_FL/},
       {id:'FR',door:'FR',label:'조수석',       seat:/^rrghost_seat_FR/},
     ]},
+  { id:'phantom', brand:'ROLLS-ROYCE', name:'Phantom', tag:'VIII · 6.75 V12 · 571 PS · 코치 도어',
+    credit:['Rolls-Royce Phantom MK8 2017','Merc_TV','https://sketchfab.com/3d-models/rolls-royce-phantom-mk8-2017-7462afb977274135b0baf3718f9d9048'],
+    paints:[
+      {id:'black',   name:'다이아몬드 블랙',              a:'#08080a', b:'#08080a'},
+      {id:'arctic',  name:'아틱 화이트',                  a:'#ecebe7', b:'#ecebe7'},
+      {id:'twotone', name:'실버 / 다이아몬드 블랙 보닛',  a:'#b8bbbf', b:'#08080a'},
+      {id:'navy',    name:'미드나잇 블루 / 실버',          a:'#141b2e', b:'#b8bbbf'},
+      {id:'garnet',  name:'다크 가넷 / 블랙',              a:'#3a0d14', b:'#08080a'},
+    ],
+    leather:'cream',
+    roles:[[/^pha8_paint_two/,'paint2'],[/^pha8_paint$/,'paint'],[/^Material$/,'paint'],[/^(pha8_chorme|phant_chrome)$/,'chrome'],[/^pha8_black_chrome/,'blackgloss'],
+           [/^(roti_wheelcolor|turbofan)/,'rim'],[/^gen_tire/,'rubber'],[/^pha8_kojaperf/,'starsky'],[/^pha8_koja/,'leather'],[/^intdfs/,'wood'],[/^pha8_vstav/,'wood'],[/^pha8_pol/,'carpet'],
+           [/^pha8_zvezd/,'stars'],[/^pha8_ao/,'starsky'],[/^(pha8_glass_1|glass)$/,'glass'],[/^pha8_glass_11/,'lens'],[/^(pha8_zaad|pha8_bak)/,'redlens'],[/^(pha8_zap|pha8_zov)/,'lens'],
+           [/^pha8_pov/,'lens'],[/^mirror_F/,'mirror'],[/^bastion_/,'under'],[/^red\.001/,'trim'],[/^pha8_n$/,'hide'],[/^signal_/,'lens']],
+    meshRoles:[[/^phant_v12/,'engine'],[/^phant_(podkapotka|radiator)/,'under']],
+    parts:[
+      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문',      whole:/^_(77|75|58|1|76)$/},
+      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문',      whole:/^_(70|71|56|89|69)$/},
+      {id:'RL',type:'door',side:'L',hinge:'rear', label:'코치 도어 (좌)', whole:/^_(74|72|57|2|73)$/, deg:80},
+      {id:'RR',type:'door',side:'R',hinge:'rear', label:'코치 도어 (우)', whole:/^_(66|67|55|3|68)$/, deg:80},
+      {id:'hood',type:'hood',label:'보닛', whole:/^_12$/},
+      {id:'trunk',type:'trunk',label:'트렁크', whole:/^_13$/},
+    ],
+    seats:[
+      {id:'RL',door:'RL',label:'뒷좌석 (좌)', eye:[0.42,1.15,-1.2]},
+      {id:'RR',door:'RR',label:'뒷좌석 (우)', eye:[-0.42,1.15,-1.2]},
+      {id:'FL',door:'FL',label:'운전석',       eye:[0.42,1.15,-0.14]},
+      {id:'FR',door:'FR',label:'조수석',       eye:[-0.42,1.15,-0.14]},
+    ]},
   { id:'rangerover', brand:'RANGE ROVER', name:'Autobiography', tag:'L460 · LWB · 4.4 V8 Twin Turbo · 530 PS',
     credit:['Land Rover Range Rover (L460)','ZapupaNekra','https://sketchfab.com/3d-models/land-rover-range-rover-l460-74dfbfd36dd3419cb935ce832e67957d'],
     paints:[
@@ -357,6 +386,8 @@ const MAT = {
   screen: new THREE.MeshStandardMaterial({color:0x05070a, emissive:0x0b1830, emissiveIntensity:.9, roughness:.15}),
   engine: P({color:0x2a2b2d, metalness:.45, roughness:.5}),
   dchrome: P({color:0x3b3d42, metalness:1, roughness:.12}),
+  starsky: new THREE.MeshStandardMaterial({color:0x0b0d14, roughness:.95, envMapIntensity:.35}),
+  stars: new THREE.MeshStandardMaterial({color:0x0b0d14, roughness:.9, emissive:0xffffff, emissiveIntensity:2.4, emissiveMap:(()=>{ const c=document.createElement('canvas'); c.width=c.height=1024; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,1024,1024); for(let i=0;i<520;i++){ const r=Math.random()<.92?Math.random()*1.1+.5:Math.random()*1.6+1.4, x=Math.random()*1024, y=Math.random()*1024, a=.45+Math.random()*.55; const gr=g.createRadialGradient(x,y,0,x,y,r*2.2); gr.addColorStop(0,`rgba(255,248,232,${a})`); gr.addColorStop(1,'rgba(255,248,232,0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,r*2.2,0,7); g.fill(); } const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; })()}),
   ambient: new THREE.MeshStandardMaterial({color:0x111111, emissive:0x8fb4ff, emissiveIntensity:.9}),
 };
 MAT.paintB = MAT.paint2;
@@ -621,7 +652,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE'||e.code==='KeyF') interact();
   if(e.code==='KeyQ' && seated) standUp();
   if(e.code==='Tab'){ e.preventDefault(); setMode(mode==='walk'?'orbit':'walk'); }
-  if(/^Digit[1-3]$/.test(e.code)) loadCar(CARS[+e.code.slice(5)-1].id);
+  if(/^Digit[1-9]$/.test(e.code)&&CARS[+e.code.slice(5)-1]) loadCar(CARS[+e.code.slice(5)-1].id);
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 // 터치: 왼쪽 조이스틱, 나머지 드래그로 시점
@@ -694,7 +725,7 @@ function renderPanel(){
     h=`<div class="sec"><h3>LOCATION</h3>${ENVS.map(e=>`<button class="opt ${e.id===state.env?'on':''}" data-env="${e.id}"><span>${e.name}<small>${e.d}</small></span></button>`).join('')}</div>
        <div class="sec"><h3>QUALITY</h3><button class="opt ${state.hq?'on':''}" data-hq="1"><span>고화질 그림자 (AO)<small>${state.hq?'켜짐':'꺼짐'} · 느리면 끄세요</small></span></button></div>`; }
   if(panelTab==='info'){
-    h=`<div class="sec"><h3>CONTROLS</h3><div class="credit">${isTouch?'왼쪽 원: 이동 · 화면 드래그: 시점<br>오른쪽 버튼: 열기 / 앉기 / 내리기':'WASD 이동 · 마우스 시점 · Shift 빠르게<br>E 또는 클릭: 문·보닛·트렁크 열기, 좌석에 앉기<br>Q: 내리기 · Tab: 외부 뷰 · 1~3: 차량 선택'}</div></div>
+    h=`<div class="sec"><h3>CONTROLS</h3><div class="credit">${isTouch?'왼쪽 원: 이동 · 화면 드래그: 시점<br>오른쪽 버튼: 열기 / 앉기 / 내리기':'WASD 이동 · 마우스 시점 · Shift 빠르게<br>E 또는 클릭: 문·보닛·트렁크 열기, 좌석에 앉기<br>Q: 내리기 · Tab: 외부 뷰 · 숫자키: 차량 선택'}</div></div>
        <div class="sec"><h3>3D MODELS · CC BY 4.0</h3><div class="credit">${CARS.map(c=>`“${c.credit[0]}” by ${c.credit[1]} — <a href="${c.credit[2]}" target="_blank" rel="noopener">Sketchfab</a>`).join('<br>')}<br>도어 분리·재질·조명은 이 사이트에서 수정했습니다.<br>개인 소장용 비상업 페이지 · 각 상표는 해당 제조사 소유.</div></div>`; }
   panel.innerHTML=h;
 }
