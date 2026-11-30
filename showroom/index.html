@@ -83,8 +83,8 @@ body.seated #joy{display:none}
 <button id="act">열기</button>
 <div id="intro">
   <div class="k">PRIVATE COLLECTION</div>
-  <h1 class="serif">Happy Birthday</h1>
-  <p>형을 위한 프라이빗 쇼룸.<br>문을 열고, 보닛을 열고, 뒷자리에 직접 앉아 봐.</p>
+  <h1 class="serif">The Showroom</h1>
+  <p>문을 열고, 보닛을 열고, 뒷자리에 직접 앉아 보세요.</p>
   <button id="enter">입장하기</button>
   <div class="h" id="introHelp"></div>
 </div>
@@ -106,7 +106,8 @@ import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 const Q = new URLSearchParams(location.search);
 const TEST = Q.has('test');
 const BLOB = {};                                   // 아티팩트 업로드 에셋 id (배포 시 채움)
-const carUrl = id => (BLOB[id] && !TEST) ? '/_blob/' + BLOB[id] : 'cars/' + id + '.glb';
+const FILE = {rangerover:'rr460'};
+const carUrl = id => (BLOB[id] && !TEST) ? '/_blob/' + BLOB[id] : 'cars/' + (FILE[id]||id) + '.glb';
 const isTouch = matchMedia('(pointer:coarse)').matches && !TEST;
 if (isTouch) document.body.classList.add('touch');
 
@@ -120,34 +121,37 @@ const LEATHERS = [
   {id:'red',   name:'버건디',        a:'#5b1419', b:'#cfc3b0'},
 ];
 const CARS = [
-  { id:'maybach', brand:'MERCEDES-MAYBACH', name:'S 680', tag:'Z223 · 6.0 V12 · 612 PS',
-    credit:['Mercedes Benz Maybach S-Class 2022','ebayotorijano','https://sketchfab.com/3d-models/mercedes-benz-maybach-sclass-2022-0136f984222c4f83b3b913cef8258a81'],
+  { id:'gls', brand:'MERCEDES-MAYBACH', name:'GLS 600', tag:'X167 · 4.0 V8 Biturbo · 557 PS',
+    credit:['Mersedes- Benz Maybach GLS 600','Black Snow','https://sketchfab.com/3d-models/mersedes-benz-maybach-gls-600-34c4687ba8204efaa7551afea9f5689f'],
     paints:[
-      {id:'kalahari', name:'옵시디언 블랙 / 칼라하리 골드', a:'#0a0a0c', b:'#b99d6a'},
-      {id:'silver',   name:'옵시디언 블랙 / 하이테크 실버', a:'#0a0a0c', b:'#a9adb2'},
-      {id:'ruby',     name:'루비 블랙 / 옵시디언 블랙',    a:'#2a0a10', b:'#0a0a0c'},
-      {id:'nautic',   name:'노티컬 블루 / 하이테크 실버',  a:'#151d33', b:'#a9adb2'},
-      {id:'black',    name:'옵시디언 블랙 (단색)',          a:'#0a0a0c', b:'#0a0a0c'},
+      {id:'obsidian', name:'옵시디언 블랙',                a:'#0a0a0c', b:'#0a0a0c'},
+      {id:'kalahari', name:'칼라하리 골드 / 옵시디언 블랙', a:'#b99d6a', b:'#0a0a0c'},
+      {id:'silver',   name:'하이테크 실버 / 옵시디언 블랙', a:'#a9adb2', b:'#0a0a0c'},
+      {id:'emerald',  name:'에메랄드 그린 / 옵시디언 블랙', a:'#12332a', b:'#0a0a0c'},
+      {id:'white',    name:'다이아몬드 화이트',             a:'#e8e6e1', b:'#e8e6e1'},
     ],
     leather:'cream',
-    roles:[[/^Carpaint/,'paint'],[/^Material__64$/,'paint2'],[/^Glass_Crystal/,'glass'],[/^(Aluminum_Blurry|Chrome_Polished|Material__191)/,'chrome'],
-           [/^Aluminum_Bumpy/,'alu'],[/^LED_8000K/,'light'],[/^Material__(146|207)$/,'redlens'],[/^Plastic_Leather_F01_Black_10cm__0$/,'leather2'],
-           [/^Plastic_Leather/,'trim'],[/^Plastic_Simple/,'trim'],[/^Leather_D01/,'leather'],[/^embelklecedor1$/,'wood'],[/^Material__242$/,'trim'],[/^base/,'hide']],
-    meshRoles:[[/^Line0(14|17|01|05)$/,'rubber'],[/^Line0(15|18|03|06)$/,'rim']],
+    roles:[[/^gls_paint_two/,'paint2'],[/^gls_paint/,'paint'],[/^gls_kaki\.104/,'rim'],[/^gls_kaki/,'chrome'],[/^Scene_-_Root/,'rubber'],
+           [/^gls_black_chrome\.036/,'blackgloss'],[/^(gls_black_chrome|black_chrome)/,'trim'],[/^gls_wood_black/,'wood'],[/^gls_carbonn/,'blackgloss'],
+           [/^gls_interior\./,'leather'],[/^gls_interior1/,'leather2'],[/^gls_leather_(brown|black|niz)/,'leather2'],[/^gls_seatbelt/,'trim'],
+           [/^(gls_ras|gls_din|gls_torpedka|etk800_interior|gls_ras_on)/,'trim'],[/^wheel_42b\.038/,'alu'],[/^wheel_42/,'chrome'],
+           [/^gls_rgblentaa/,'ambient'],[/^gls_glass_1/,'glass'],[/^etk800_glass/,'redlens'],[/^gls_run/,'redlens'],[/^mirror/,'mirror'],
+           [/^(gls_dvd|gls_gauges_screen|gls_gps_screen)/,'screen'],[/^etk800\./,'under'],[/^gavril_v8/,'engine'],[/^(gls_svet|gls_fara)/,'chrome'],[/^lsiggls/,'light'],
+           [/^amdb11_caliper/,'caliper'],[/^amdb11_brake/,'brake'],[/^gls_grille/,'trim'],[/^gls_jetblack/,'blackgloss']],
+    meshRoles:[[/^gls_int_vstav_(black|carbon|wood1)/,'hide']],
     parts:[
-      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문',   nodes:/^(Object|Object008|Object009|Object010|Plane036|Object011)$/, box:[[0.05,0.05,-0.13],[3,3,1.25]]},
-      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문',   nodes:/^(Object|Object008|Object009|Object010|Plane036|Object011)$/, box:[[-3,0.05,-0.13],[-0.05,3,1.25]]},
-      {id:'RL',type:'door',side:'L',hinge:'front',label:'뒷문 (좌)',   nodes:/^(Plane035|Plane054|Plane038|Object011)$/, box:[[0.05,0.05,-1.25],[3,3,-0.13]]},
-      {id:'RR',type:'door',side:'R',hinge:'front',label:'뒷문 (우)',   nodes:/^(Plane035|Plane054|Plane038|Object011)$/, box:[[-3,0.05,-1.25],[-0.05,3,-0.13]]},
-      {id:'hood',type:'hood',label:'보닛', nodes:/^(body005|body001)$/, box:[[-0.80,0.80,1.08],[0.80,2,2.62]]},
-      {id:'trunk',type:'trunk',label:'트렁크', nodes:/^(body005|Circle002|body002)$/, box:[[-0.80,0.79,-2.75],[0.80,1.12,-1.95]]},
+      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문', whole:/^gls_(door|doorpanel|doorglass)_FL/},
+      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문', whole:/^gls_(door|doorpanel|doorglass)_FR/},
+      {id:'RL',type:'door',side:'L',hinge:'front',label:'뒷문 (좌)', whole:/^gls_(door|doorpanel|doorglass)_RL/, deg:72},
+      {id:'RR',type:'door',side:'R',hinge:'front',label:'뒷문 (우)', whole:/^gls_(door|doorpanel|doorglass)_RR/, deg:72},
+      {id:'hood',type:'hood',label:'보닛', whole:/^gls_hood/},
+      {id:'trunk',type:'trunk',label:'테일게이트', whole:/^gls_(tailgate|lettering_600|rearwiper)/, deg:80},
     ],
-    bay:{label:'V12 BITURBO'},
     seats:[
-      {id:'RL',door:'RL',label:'뒷좌석 (좌)', eye:[0.41,1.12,-1.12]},
-      {id:'RR',door:'RR',label:'뒷좌석 (우)', eye:[-0.38,1.12,-1.12]},
-      {id:'FL',door:'FL',label:'운전석',       eye:[0.44,1.12,0.14]},
-      {id:'FR',door:'FR',label:'조수석',       eye:[-0.44,1.12,0.14]},
+      {id:'RL',door:'RL',label:'뒷좌석 (좌)', seat:/^gls_seats_R/, x:0.40},
+      {id:'RR',door:'RR',label:'뒷좌석 (우)', seat:/^gls_seats_R/, x:-0.40},
+      {id:'FL',door:'FL',label:'운전석',       seat:/^gls_seat_FL/},
+      {id:'FR',door:'FR',label:'조수석',       seat:/^gls_seat_FR/},
     ]},
   { id:'ghost', brand:'ROLLS-ROYCE', name:'Ghost', tag:'6.75 V12 · 571 PS · 코치 도어',
     credit:['Rolls-Royce Ghost','Black Snow','https://sketchfab.com/3d-models/rolls-royce-ghost-4a590f4afa094fa8b407a14db77a63a8'],
@@ -177,38 +181,43 @@ const CARS = [
       {id:'trunk',type:'trunk',label:'트렁크', node:'rrghost_trunk_b'},
     ],
     seats:[
-      {id:'RL',door:'RL',label:'뒷좌석 (좌)', eye:[0.40,1.12,-1.32]},
-      {id:'RR',door:'RR',label:'뒷좌석 (우)', eye:[-0.40,1.12,-1.32]},
-      {id:'FL',door:'FL',label:'운전석',       eye:[0.40,1.12,-0.2]},
-      {id:'FR',door:'FR',label:'조수석',       eye:[-0.40,1.12,-0.2]},
+      {id:'RL',door:'RL',label:'뒷좌석 (좌)', seat:/^rrghost_seats_R/, x:0.40},
+      {id:'RR',door:'RR',label:'뒷좌석 (우)', seat:/^rrghost_seats_R/, x:-0.40},
+      {id:'FL',door:'FL',label:'운전석',       seat:/^rrghost_seat_FL/},
+      {id:'FR',door:'FR',label:'조수석',       seat:/^rrghost_seat_FR/},
     ]},
-  { id:'rangerover', brand:'RANGE ROVER', name:'Sport', tag:'L320 · 5.0 V8 Supercharged · 510 PS',
-    credit:['Land Rover Range Rover','Nieve5677','https://sketchfab.com/3d-models/land-rover-range-rover-bffa210f3e454d8e9665ca23b9d7f38b'],
+  { id:'rangerover', brand:'RANGE ROVER', name:'Autobiography', tag:'L460 · LWB · 4.4 V8 Twin Turbo · 530 PS',
+    credit:['Land Rover Range Rover (L460)','ZapupaNekra','https://sketchfab.com/3d-models/land-rover-range-rover-l460-74dfbfd36dd3419cb935ce832e67957d'],
     paints:[
       {id:'santorini', name:'산토리니 블랙',   a:'#0b0b0d', b:'#0b0b0d'},
-      {id:'fuji',      name:'후지 화이트',     a:'#eceae6', b:'#eceae6'},
-      {id:'indus',     name:'인더스 실버',     a:'#9da1a6', b:'#9da1a6'},
-      {id:'loire',     name:'루아르 블루',     a:'#16203a', b:'#16203a'},
-      {id:'aintree',   name:'에인트리 그린',   a:'#1b2a22', b:'#1b2a22'},
+      {id:'ostuni',    name:'오스투니 펄 화이트', a:'#ebe9e4', b:'#ebe9e4'},
+      {id:'charente',  name:'샤랑트 그레이',   a:'#4a4d50', b:'#4a4d50'},
+      {id:'portofino', name:'포르토피노 블루', a:'#1a2742', b:'#1a2742'},
+      {id:'batumi',    name:'바투미 골드',     a:'#8b7558', b:'#8b7558'},
     ],
     leather:'tan',
-    roles:[[/^carpaint$/,'paint'],[/^chrome$/,'chrome'],[/^clearglass$/,'lens'],[/^(darkglass|greenglass)$/,'glass'],[/^redglass$/,'redlens'],
-           [/^black$/,'trim'],[/^glossymetal$/,'alu'],[/^(gold|green)$/,'under'],[/^interior$/,'leather'],[/^tire$/,'rubber'],[/^material$/,'rim'],
-           [/^brakedisk$/,'brake'],[/^mirror$/,'mirror'],[/^Material__\d$/,'under']],
+    roles:[[/^rroverken_paint$/,'paint'],[/^rroverken_(glan|intglan|fullblack)$/,'blackgloss'],[/^rroverken_glass$/,'glass'],[/^rroverken_wheel$/,'rim'],[/^rroverken_wheellogo/,'chrome'],
+           [/^rroverken_tire$/,'rubber'],[/^rroverken_(headtailgls|headgls|headlightgls)$/,'lens'],[/^rroverken_(taillightmesh|bumprear|bumprear_rev|chmssl|tailsig)/,'redlens'],
+           [/^rroverken_chromeb$/,'dchrome'],[/^rroverken_chrome/,'chrome'],[/^rroverken_headlightmesh/,'chrome'],[/^rroverken_(dho|svet|intsvet|bri)/,'light'],
+           [/^rroverken_(plas|intplas|intplas1|rubber|texbuttons.*|exteriortex.*|belt|netting|intplasred)$/,'trim'],[/^rroverken_carpet$/,'carpet'],
+           [/^rroverken_(metaldark|engine)$/,'under'],[/^(etk_engine_i6|bastion_engine)$/,'engine'],[/^(etk800|etk800_extra|etk_common_acc)$/,'under'],
+           [/^rroverken_(intaluminum|doorspeakers)$/,'alu'],[/^rroverken_(leather|leather1|leatherptn|leatherseat)$/,'leather'],[/^rroverken_(steer|stitch|stitchst)$/,'leather2'],
+           [/^rroverken_fabric$/,'headliner'],[/^rroverken_inserts$/,'wood'],[/^(mirror_CE|rroverken_mir_)/,'mirror'],[/^rroverken_(screen|gauges_screen)$/,'screen'],
+           [/^rroverken_calip$/,'caliper'],[/^rroverken_brembo$/,'brake'],[/^licenseplate/,'hide']],
     parts:[
-      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문', nomats:/^(tire|material|brakedisk)$/, box:[[[0.70,0.30,-0.27],[3,1.0,0.74]],[[0.70,1.0,-0.27],[3,1.45,0.74]],[[0.62,1.45,-0.27],[3,1.69,0.74]]]},
-      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문', nomats:/^(tire|material|brakedisk)$/, box:[[[-3,0.30,-0.27],[-0.70,1.0,0.74]],[[-3,1.0,-0.27],[-0.70,1.45,0.74]],[[-3,1.45,-0.27],[-0.62,1.69,0.74]]]},
-      {id:'RL',type:'door',side:'L',hinge:'front',label:'뒷문 (좌)', nomats:/^(tire|material|brakedisk)$/, box:[[[0.70,0.30,-0.80],[3,0.62,-0.39]],[[0.70,0.62,-1.0],[3,0.85,-0.39]],[[0.70,0.85,-1.27],[3,1.0,-0.39]],[[0.70,1.0,-1.27],[3,1.45,-0.39]],[[0.62,1.45,-1.27],[3,1.69,-0.39]]]},
-      {id:'RR',type:'door',side:'R',hinge:'front',label:'뒷문 (우)', nomats:/^(tire|material|brakedisk)$/, box:[[[-3,0.30,-0.80],[-0.70,0.62,-0.39]],[[-3,0.62,-1.0],[-0.70,0.85,-0.39]],[[-3,0.85,-1.27],[-0.70,1.0,-0.39]],[[-3,1.0,-1.27],[-0.70,1.45,-0.39]],[[-3,1.45,-1.27],[-0.62,1.69,-0.39]]]},
-      {id:'hood',type:'hood',label:'보닛', box:[[-0.80,1.0,0.95],[0.80,2,2.30]], mats:/^(carpaint|black|glossymetal)$/},
-      {id:'trunk',type:'trunk',label:'테일게이트', nomats:/^(tire|material|brakedisk)$/, box:[[[-0.62,0.62,-2.60],[0.62,1.25,-2.02]],[[-0.72,1.25,-2.6],[0.72,1.77,-1.80]]]},
+      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문', whole:/^mesh(171|139|165|166|168|068)$/},
+      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문', whole:/^mesh(161|135|155|156|157|066)$/},
+      {id:'RL',type:'door',side:'L',hinge:'front',label:'뒷문 (좌)', whole:/^mesh(151|131|149|150)$/, deg:72},
+      {id:'RR',type:'door',side:'R',hinge:'front',label:'뒷문 (우)', whole:/^mesh(145|127|143|144)$/, deg:72},
+      {id:'hood',type:'hood',label:'보닛', whole:/^mesh088$/},
+      {id:'trunk',type:'trunk',label:'테일게이트', whole:/^mesh(031|028|026)$/, deg:78},
+      {id:'tail2',type:'flap',label:'하단 테일게이트', whole:/^mesh030$/, deg:88},
     ],
-    bay:{label:'V8 SUPERCHARGED'},
     seats:[
-      {id:'RL',door:'RL',label:'뒷좌석 (좌)', eye:[0.38,1.40,-1.14]},
-      {id:'RR',door:'RR',label:'뒷좌석 (우)', eye:[-0.46,1.40,-1.14]},
-      {id:'FL',door:'FL',label:'운전석',       eye:[0.38,1.42,-0.2]},
-      {id:'FR',door:'FR',label:'조수석',       eye:[-0.46,1.42,-0.2]},
+      {id:'RL',door:'RL',label:'뒷좌석 (좌)', seat:/^mesh057$/, x:0.42},
+      {id:'RR',door:'RR',label:'뒷좌석 (우)', seat:/^mesh057$/, x:-0.42},
+      {id:'FL',door:'FL',label:'운전석',       seat:/^mesh059$/},
+      {id:'FR',door:'FR',label:'조수석',       seat:/^mesh058$/},
     ]},
 ];
 const ENVS = [
@@ -218,7 +227,7 @@ const ENVS = [
   {id:'night',  name:'야간',     d:'별빛 아래', file:'env/night.png', h:15, r:100, exposure:2.0, night:true},
   {id:'studio', name:'쇼룸',     d:'다크 스튜디오 조명'},
 ];
-const DEFAULT = {car:'maybach', env:'canal', paint:{}, leather:{}, hq:!isTouch};
+const DEFAULT = {car:'gls', env:'canal', paint:{}, leather:{}, hq:!isTouch};
 let state = {...DEFAULT};
 try{ const s = JSON.parse(localStorage.getItem('lux_v1')||'null'); if(s) state = {...DEFAULT, ...s}; }catch(e){}
 if(Q.get('car')) state.car = Q.get('car');
@@ -347,6 +356,8 @@ const MAT = {
   mirror: P({color:0xffffff, metalness:1, roughness:0}),
   screen: new THREE.MeshStandardMaterial({color:0x05070a, emissive:0x0b1830, emissiveIntensity:.9, roughness:.15}),
   engine: P({color:0x2a2b2d, metalness:.45, roughness:.5}),
+  dchrome: P({color:0x3b3d42, metalness:1, roughness:.12}),
+  ambient: new THREE.MeshStandardMaterial({color:0x111111, emissive:0x8fb4ff, emissiveIntensity:.9}),
 };
 MAT.paintB = MAT.paint2;
 for(const k in MAT){ if(k!=='glass') MAT[k].side=THREE.DoubleSide; }
@@ -390,10 +401,10 @@ function buildParts(cfg, root){
   const meshes=[]; root.traverse(o=>{ if(o.isMesh && o.visible) meshes.push(o); });
   for(const mesh of meshes){
     // 1) 노드 통째로 이동하는 파츠
-    const whole = parts.find(p=>p.node && chainMatch(mesh, new RegExp('^'+p.node+'$')));
+    const whole = parts.find(p=>(p.node && chainMatch(mesh, new RegExp('^'+p.node+'$'))) || (p.whole && chainMatch(mesh, p.whole)));
     if(whole){ whole.meshes.push(mesh); whole.box.expandByObject(mesh, true); continue; }
     // 2) 영역 분할 파츠
-    const cands = parts.filter(p=>!p.node && p.region && (!p.nodes || chainMatch(mesh,p.nodes)) && (!p.mats || p.mats.test(mesh.userData.mat0||'')) && (!p.nomats || !p.nomats.test(mesh.userData.mat0||'')));
+    const cands = parts.filter(p=>!p.node && !p.whole && p.region && (!p.nodes || chainMatch(mesh,p.nodes)) && (!p.mats || p.mats.test(mesh.userData.mat0||'')) && (!p.nomats || !p.nomats.test(mesh.userData.mat0||'')));
     if(!cands.length) continue;
     const g=mesh.geometry, pos=g.attributes.position, idx=g.index?g.index.array:null, nt=(idx?idx.length:pos.count)/3, m=mesh.matrixWorld;
     const keep=[], outs=cands.map(()=>[]);
@@ -427,6 +438,7 @@ function buildParts(cfg, root){
       p.angle = THREE.MathUtils.degToRad(p.deg||66) * (p.side==='L'?-1:1) * (p.hinge==='front'?1:-1);
       p.len = b.max.z-b.min.z; p.dur=1.05;
     } else if(p.type==='hood'){ pv.position.set(0,b.max.y-.03,b.min.z+.04); p.axis='x'; p.angle=-THREE.MathUtils.degToRad(p.deg||52); p.dur=1.3; }
+    else if(p.type==='flap'){ pv.position.set(0,b.min.y+.02,b.min.z+.03); p.axis='x'; p.angle=-THREE.MathUtils.degToRad(p.deg||88); p.dur=1.1; }
     else { pv.position.set(0,b.max.y-.03,b.max.z-.04); p.axis='x'; p.angle=THREE.MathUtils.degToRad(p.deg||62); p.dur=1.3; }
     pv.updateMatrixWorld(true);
     for(const m of p.meshes){ pv.attach(m); m.userData.part=p; }
@@ -471,7 +483,10 @@ async function loadCar(id){
       parts.forEach(p=>group.add(p.pivot));
       carRoot.remove(group);
       const box=new THREE.Box3().setFromObject(gltf.scene);
-      const seats=cfg.seats.map(s=>{ const h=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8), new THREE.MeshBasicMaterial({visible:false}));
+      const seats=cfg.seats.map(s0=>{ const s={...s0};
+        if(s.seat){ const b=new THREE.Box3(); gltf.scene.traverse(o=>{ if(o.isMesh && o.visible && chainMatch(o,s.seat)) b.expandByObject(o,true); });
+          if(!b.isEmpty()) s.eye=[s.x ?? (b.min.x+b.max.x)/2, b.max.y-(s.dy??0.09), b.min.z+(s.dz??0.30)]; }
+        const h=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8), new THREE.MeshBasicMaterial({visible:false}));
         h.position.set(s.eye[0], s.eye[1]-.42, s.eye[2]); group.add(h); const o={...s, hot:h}; h.userData.seat=o; return o; });
       cache[cfg.id]={cfg, group, parts, seats, box};
     }catch(err){ console.error(err); toast('모델을 불러오지 못했어요'); return; }
