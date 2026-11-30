@@ -153,6 +153,35 @@ const CARS = [
       {id:'FL',door:'FL',label:'운전석',       seat:/^gls_seat_FL/},
       {id:'FR',door:'FR',label:'조수석',       seat:/^gls_seat_FR/},
     ]},
+  { id:'maybach', brand:'MERCEDES-MAYBACH', name:'S 680', tag:'Z223 · 6.0 V12 · 612 PS',
+    credit:['Mercedes Benz Maybach S-Class 2022','ebayotorijano','https://sketchfab.com/3d-models/mercedes-benz-maybach-sclass-2022-0136f984222c4f83b3b913cef8258a81'],
+    paints:[
+      {id:'kalahari', name:'옵시디언 블랙 / 칼라하리 골드', a:'#0a0a0c', b:'#b99d6a'},
+      {id:'silver',   name:'옵시디언 블랙 / 하이테크 실버', a:'#0a0a0c', b:'#a9adb2'},
+      {id:'ruby',     name:'루비 블랙 / 옵시디언 블랙',    a:'#2a0a10', b:'#0a0a0c'},
+      {id:'nautic',   name:'노티컬 블루 / 하이테크 실버',  a:'#151d33', b:'#a9adb2'},
+      {id:'black',    name:'옵시디언 블랙 (단색)',          a:'#0a0a0c', b:'#0a0a0c'},
+    ],
+    leather:'cream',
+    roles:[[/^Carpaint/,'paint'],[/^Material__64$/,'paint2'],[/^Glass_Crystal/,'glass'],[/^(Aluminum_Blurry|Chrome_Polished|Material__191)/,'chrome'],
+           [/^Aluminum_Bumpy/,'alu'],[/^LED_8000K/,'light'],[/^Material__(146|207)$/,'redlens'],[/^Plastic_Leather_F01_Black_10cm__0$/,'leather2'],
+           [/^Plastic_Leather/,'trim'],[/^Plastic_Simple/,'trim'],[/^Leather_D01/,'leather'],[/^embelklecedor1$/,'wood'],[/^Material__242$/,'trim'],[/^base/,'hide']],
+    meshRoles:[[/^Line0(14|17|01|05)$/,'rubber'],[/^Line0(15|18|03|06)$/,'rim']],
+    parts:[
+      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문',   nodes:/^(Object|Object008|Object009|Object010|Plane036|Object011)$/, box:[[0.05,0.05,-0.13],[3,3,1.25]]},
+      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문',   nodes:/^(Object|Object008|Object009|Object010|Plane036|Object011)$/, box:[[-3,0.05,-0.13],[-0.05,3,1.25]]},
+      {id:'RL',type:'door',side:'L',hinge:'front',label:'뒷문 (좌)',   nodes:/^(Plane035|Plane054|Plane038|Object011)$/, box:[[0.05,0.05,-1.25],[3,3,-0.13]]},
+      {id:'RR',type:'door',side:'R',hinge:'front',label:'뒷문 (우)',   nodes:/^(Plane035|Plane054|Plane038|Object011)$/, box:[[-3,0.05,-1.25],[-0.05,3,-0.13]]},
+      {id:'hood',type:'hood',label:'보닛', nodes:/^(body005|body001)$/, box:[[-0.80,0.80,1.08],[0.80,2,2.62]]},
+      {id:'trunk',type:'trunk',label:'트렁크', nodes:/^(body005|Circle002|body002)$/, box:[[-0.80,0.79,-2.75],[0.80,1.12,-1.95]]},
+    ],
+    bay:{label:'V12 BITURBO'},
+    seats:[
+      {id:'RL',door:'RL',label:'뒷좌석 (좌)', seat:/^Plane052$/},
+      {id:'RR',door:'RR',label:'뒷좌석 (우)', seat:/^Plane053$/},
+      {id:'FL',door:'FL',label:'운전석',       seat:/^Plane051$/},
+      {id:'FR',door:'FR',label:'조수석',       eye:[-0.44,1.05,0.31]},
+    ]},
   { id:'ghost', brand:'ROLLS-ROYCE', name:'Ghost', tag:'6.75 V12 · 571 PS · 코치 도어',
     credit:['Rolls-Royce Ghost','Black Snow','https://sketchfab.com/3d-models/rolls-royce-ghost-4a590f4afa094fa8b407a14db77a63a8'],
     paints:[
@@ -214,6 +243,35 @@ const CARS = [
       {id:'RR',door:'RR',label:'뒷좌석 (우)', eye:[-0.42,1.15,-1.2]},
       {id:'FL',door:'FL',label:'운전석',       eye:[0.42,1.15,-0.14]},
       {id:'FR',door:'FR',label:'조수석',       eye:[-0.42,1.15,-0.14]},
+    ]},
+  { id:'spur', brand:'BENTLEY', name:'Flying Spur', tag:'2020 · 6.0 W12 · 635 PS',
+    credit:['Bentley Flying Spur 2020','niev','https://sketchfab.com/3d-models/bentley-flying-spur-0abd8f25931547e4a5acf160373cb1dd'],
+    paints:[
+      {id:'onyx',     name:'오닉스 블랙',     a:'#0a0a0c', b:'#0a0a0c'},
+      {id:'glacier',  name:'글레이셔 화이트', a:'#eceae5', b:'#eceae5'},
+      {id:'verdant',  name:'베르던트 그린',   a:'#123326', b:'#123326'},
+      {id:'portofino',name:'포르토피노 블루', a:'#1b2c4a', b:'#1b2c4a'},
+      {id:'magnetic', name:'마그네틱 그레이', a:'#55585c', b:'#55585c'},
+    ],
+    leather:'tan',
+    roles:[[/^body$/,'paint'],[/^chrome$/,'chrome'],[/^black_matt$/,'trim'],[/^black_shiny$/,'blackgloss'],[/^black$/,'trim'],[/^(d_glass|vd_glass)$/,'glass'],
+           [/^material$/,'redlens'],[/^d_red$/,'redlens'],[/^r_lights_bump$/,'redlens'],[/^interior$/,'leather'],[/^rims$/,'rim'],[/^tire_mat5$/,'rubber'],
+           [/^brakes1$/,'brake'],[/^(silver_d|white)$/,'alu'],[/^plate$/,'hide']],
+    meshRoles:[[/^(black_02_|vd_glass_01_)/,'hide']],
+    parts:[
+      {id:'FL',type:'door',side:'L',hinge:'front',label:'운전석 문', nomats:/^(tire_mat5|rims|brakes1)$/, box:[[[0.62,0.33,-0.04],[3,1.0,0.92]],[[0.55,1.0,-0.04],[3,1.42,0.60]]]},
+      {id:'FR',type:'door',side:'R',hinge:'front',label:'조수석 문', nomats:/^(tire_mat5|rims|brakes1)$/, box:[[[-3,0.33,-0.04],[-0.62,1.0,0.92]],[[-3,1.0,-0.04],[-0.55,1.42,0.60]]]},
+      {id:'RL',type:'door',side:'L',hinge:'front',label:'뒷문 (좌)', nomats:/^(tire_mat5|rims|brakes1)$/, box:[[[0.62,0.33,-1.08],[3,0.62,-0.04]],[[0.62,0.62,-1.25],[3,0.80,-0.04]],[[0.62,0.80,-1.37],[3,1.0,-0.04]],[[0.55,1.0,-1.25],[3,1.42,-0.04]]]},
+      {id:'RR',type:'door',side:'R',hinge:'front',label:'뒷문 (우)', nomats:/^(tire_mat5|rims|brakes1)$/, box:[[[-3,0.33,-1.08],[-0.62,0.62,-0.04]],[[-3,0.62,-1.25],[-0.62,0.80,-0.04]],[[-3,0.80,-1.37],[-0.62,1.0,-0.04]],[[-3,1.0,-1.25],[-0.55,1.42,-0.04]]]},
+      {id:'hood',type:'hood',label:'보닛', box:[[-0.72,0.80,1.20],[0.72,2,2.62]], mats:/^(body|chrome)$/},
+      {id:'trunk',type:'trunk',label:'트렁크', box:[[-0.80,0.85,-2.70],[0.80,1.15,-1.95]], mats:/^(body|chrome)$/},
+    ],
+    bay:{label:'W12 TWIN TURBO'},
+    seats:[
+      {id:'RL',door:'RL',label:'뒷좌석 (좌)', eye:[0.40,1.08,-1.0]},
+      {id:'RR',door:'RR',label:'뒷좌석 (우)', eye:[-0.40,1.08,-1.0]},
+      {id:'FL',door:'FL',label:'운전석',       eye:[0.40,1.08,0.1]},
+      {id:'FR',door:'FR',label:'조수석',       eye:[-0.40,1.08,0.1]},
     ]},
   { id:'rangerover', brand:'RANGE ROVER', name:'Autobiography', tag:'L460 · LWB · 4.4 V8 Twin Turbo · 530 PS',
     credit:['Land Rover Range Rover (L460)','ZapupaNekra','https://sketchfab.com/3d-models/land-rover-range-rover-l460-74dfbfd36dd3419cb935ce832e67957d'],
@@ -411,6 +469,7 @@ function styleCar(cfg, root){
 }
 function applyLook(){
   const cfg=CUR?.cfg; if(!cfg) return;
+  for(const k in MAT){ if(k==='glass') continue; const sd=cfg.frontSide?THREE.FrontSide:THREE.DoubleSide; if(MAT[k].side!==sd){ MAT[k].side=sd; MAT[k].needsUpdate=true; } }
   const p=find(cfg.paints, state.paint[cfg.id]);
   MAT.paint.color.set(p.a); MAT.paint2.color.set(p.b);
   const dark = c=>new THREE.Color(c).getHSL({}).l<.12;
