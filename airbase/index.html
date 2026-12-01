@@ -252,8 +252,10 @@ const MISSIONS=[
 
 /* ---------- 렌더러 ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,logarithmicDepthBuffer:true});
-let FX=true;try{FX=localStorage.getItem('f15fx')!=='0';}catch(e){}
-renderer.setPixelRatio(Math.min(devicePixelRatio,FX?1.5:2));
+// 그래픽: 고품질(블룸 · 큰 그림자 · 60fps) / 가벼움(해상도 1배 · 작은 그림자 · 30fps). 아이패드 · 휴대폰은 처음에 가벼움
+const LOWDEV=('ontouchstart' in window)||navigator.maxTouchPoints>0;let FX=!LOWDEV;try{const q=localStorage.getItem('f15gq');if(q)FX=q==='high';}catch(e){}
+const pxr=()=>FX?Math.min(devicePixelRatio,1.5):1;let lastFrame=0;
+renderer.setPixelRatio(pxr());
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=FX?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
@@ -1683,7 +1685,7 @@ function bombTick(dt){for(let i=BOMBS.length-1;i>=0;i--){const B=BOMBS[i],p=B.m.
     F.dust.scale.setScalar((4+t*30)*S);F.dust.material.opacity=Math.max(0,.5*(1-t/5));if(t>40){scene.remove(F.g);F.sm.forEach(q=>q.material.dispose());FXS.splice(i,1);}}}
 const fxSph=new THREE.SphereGeometry(1,12,8),fxFire=new THREE.MeshBasicMaterial({color:0xffb060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),fxRing=new THREE.RingGeometry(.6,1,32);
 function boomFX(x,z,big){const g=new THREE.Group();g.position.set(x,RANGE.y,z);scene.add(g);const fm=fxFire.clone();fm.color.setRGB(2.4,1.3,.5);const fl=new THREE.Mesh(fxSph,fm);fl.position.y=3;g.add(fl);
-  const L=new THREE.PointLight(0xffa050,7,600,1.4);L.position.y=12;g.add(L);
+  const L={intensity:0};   // 폭발마다 조명을 새로 넣으면 장면 전체 셰이더가 다시 컴파일돼 멈칫함 → 불덩이 밝기만 사용
   const dust=new THREE.Mesh(fxRing,new THREE.MeshBasicMaterial({color:0x9a8a70,transparent:true,depthWrite:false,side:THREE.DoubleSide}));dust.rotation.x=-PI/2;dust.position.y=.5;g.add(dust);
   const sm=[];for(let i=0;i<12;i++){const q=new THREE.Mesh(fxSph,new THREE.MeshStandardMaterial({color:i<4?0x3a3530:0x6e665c,roughness:1,transparent:true,opacity:.6,depthWrite:false}));q.position.set((Math.random()-.5)*16,2+Math.random()*5,(Math.random()-.5)*16);q.userData.vy=i<4?2+Math.random()*3:9+Math.random()*16;q.userData.s=i<4?1.4+Math.random()*.6:.7+Math.random()*.8;g.add(q);sm.push(q);}
   FXS.push({g,fl,L,sm,dust,t:0,big});boomSnd(x,z,big);}
@@ -2849,12 +2851,13 @@ function makeComposer(){try{
   const c=new THREE.EffectComposer(renderer,rt);c.addPass(new THREE.RenderPass(scene,camera));
   bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.38,.55,1.0);c.addPass(bloom);
   finalPass=new THREE.ShaderPass(FINAL);c.addPass(finalPass);return c;}catch(e){console.warn(e);return null;}}
-function setFX(v){FX=v;try{localStorage.setItem('f15fx',v?'1':'0');}catch(e){}
+function setFX(v){FX=v;try{localStorage.setItem('f15gq',v?'high':'lite');}catch(e){}
+  for(const [L,n] of[[sun,FX?4096:2048],[spot,FX?2048:1024]]){if(L.shadow.mapSize.x!==n){L.shadow.mapSize.set(n,n);if(L.shadow.map){L.shadow.map.dispose();L.shadow.map=null;}}}
   if(FX&&!composer)composer=makeComposer();if(!composer)FX=false;
-  renderer.toneMapping=FX?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.setPixelRatio(Math.min(devicePixelRatio,FX?1.75:2));
+  renderer.toneMapping=FX?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.setPixelRatio(pxr());
   scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);});
   if(st.heldMesh)st.heldMesh.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
-  resize();['gfx','gfx2'].forEach(i=>$(i).textContent=`그래픽: ${FX?'고품질':'가벼움'}`);}
+  resize();['gfx','gfx2'].forEach(i=>$(i).textContent=`그래픽: ${FX?'고품질':'가벼움 (발열↓)'}`);}
 setFX(FX);
 $('gfx').onclick=$('gfx2').onclick=()=>setFX(!FX);
 $('tod').onclick=$('tod2').onclick=()=>setTime(!DAY);
@@ -2864,6 +2867,7 @@ scene.traverse(o=>{if(o.isMesh&&(o.material===vaultM||o.material===grassM||o.mat
 const clock=new THREE.Clock();let lastHud=0;
 function loop(){
   requestAnimationFrame(loop);
+  if(!FX){const t=performance.now();if(t-lastFrame<31)return;lastFrame=t;}   // 가벼움: 30fps로 제한 (발열 · 배터리)
   const raw=clock.getDelta(),dt=Math.min(raw,.1),now=performance.now();
   updateDoor(Math.min(raw,.1),now);
   if(boarded&&boarded.it.J&&boarded.it.J.done&&!boarded.it.g.visible){unboard();toast('기체가 임무 공역으로 떠났습니다 — 기지로 돌아왔습니다');}
