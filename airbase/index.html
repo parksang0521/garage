@@ -140,7 +140,7 @@ body.touch .keys{display:none}body.touch #prompt{bottom:calc(200px + env(safe-ar
   <div id="held"></div>
   <div id="pose"></div>
   
-  <div class="keys"><kbd>WASD</kbd>이동 &nbsp;<kbd>Shift</kbd>달리기 &nbsp;<kbd>E</kbd>꺼내기 · 문 제어반 &nbsp;<kbd>E 길게</kbd>장착/분리 &nbsp;<kbd>Q</kbd>반납 &nbsp;<kbd>C</kbd>앉기 &nbsp;<kbd>M</kbd>지도 &nbsp;<kbd>T</kbd>관제탑 &nbsp;<kbd>K</kbd>지휘 &nbsp;<kbd>G</kbd>명령 실행 &nbsp;<kbd>H</kbd>사령관실 &nbsp;<kbd>휠</kbd>확대 &nbsp;<kbd>Esc</kbd>일시정지</div>
+  <div class="keys"><kbd>WASD</kbd>이동 &nbsp;<kbd>Shift</kbd>달리기 &nbsp;<kbd>E</kbd>꺼내기 · 문 제어반 &nbsp;<kbd>E 길게</kbd>장착/분리 &nbsp;<kbd>Q</kbd>반납 &nbsp;<kbd>C</kbd>앉기 &nbsp;<kbd>M</kbd>지도 &nbsp;<kbd>V</kbd>3인칭 &nbsp;<kbd>T</kbd>관제탑 &nbsp;<kbd>K</kbd>지휘 &nbsp;<kbd>G</kbd>명령 실행 &nbsp;<kbd>H</kbd>사령관실 &nbsp;<kbd>휠</kbd>확대 &nbsp;<kbd>Esc</kbd>일시정지</div>
   <div id="toast"></div>
 </div>
 
@@ -151,7 +151,7 @@ body.touch .keys{display:none}body.touch #prompt{bottom:calc(200px + env(safe-ar
     <div class="keys2">
       <div><kbd>W A S D</kbd>걷기</div><div><kbd>마우스</kbd>시점</div><div><kbd>Shift</kbd>달리기</div>
       <div><kbd>E</kbd>카트에서 꺼내기</div><div><kbd>E 길게</kbd>장착 · 분리</div><div><kbd>Q</kbd>들고 있는 무장 반납</div>
-      <div><kbd>K</kbd>지휘 · 편대 편성 · 출격/귀환</div><div><kbd>T</kbd>관제탑 · 레이더</div><div><kbd>E</kbd>문 양옆 노란 제어반 · 개폐</div><div><kbd>C</kbd>앉기 (기체 밑으로)</div><div><kbd>M</kbd>기지 지도 · 빠른 이동</div><div><kbd>E</kbd>조종석 옆에서 탑승 · <kbd>R</kbd>시동</div><div><kbd>G</kbd>대기 중인 명령 실행 (이륙 · 비상출격)</div><div><kbd>H</kbd>사령관실로 복귀</div>
+      <div><kbd>K</kbd>지휘 · 편대 편성 · 출격/귀환</div><div><kbd>T</kbd>관제탑 · 레이더</div><div><kbd>V</kbd>1인칭 ↔ 3인칭 시점</div><div><kbd>E</kbd>문 양옆 노란 제어반 · 개폐</div><div><kbd>C</kbd>앉기 (기체 밑으로)</div><div><kbd>M</kbd>기지 지도 · 빠른 이동</div><div><kbd>E</kbd>조종석 옆에서 탑승 · <kbd>R</kbd>시동</div><div><kbd>G</kbd>대기 중인 명령 실행 (이륙 · 비상출격)</div><div><kbd>H</kbd>사령관실로 복귀</div>
     </div>
     <div class="row"><button class="btn" id="go" disabled>기체 불러오는 중… 0%</button><button class="btn ghost" id="gfx">그래픽: 고품질</button><button class="btn ghost" id="tod">시간: 낮</button></div>
     <p class="small">키보드와 마우스가 있는 PC에서 플레이하세요. 화면이 끊기면 그래픽을 ‘가벼움’으로 바꾸세요. 기체·무장 3D 모델: FlightGear F-15 (Enrique Laso 외형, Richard Harrison 개선) — <a href="https://github.com/Zaretto/fg-aircraft" target="_blank" rel="noopener">원본</a>, GPLv2+. 이 게임에서 CFT·복좌 캐노피·LANTIRN 포드·건쉽 그레이 도색을 더해 F-15E(한국 공군 F-15K) 구성으로 바꿨고, GBU-12는 직접 만들었습니다. F-22·F-35B·F-16·B-52F·B-1B·B-2·C-17·C-130과 UH-60·AH-64·CH-47 헬기, Mk-82·GBU-31도 FlightGear 공개 모델(FGMEMBERS, GPL)을 변환했고, B-52는 F형 모델을 회색으로 다시 칠했습니다. 스테이션 구성은 F-15C를 참고해 게임용으로 정리했고, 엄체호는 국내 공군 기지의 이글루형 격납고를 단순화했습니다.</p>
@@ -1188,6 +1188,63 @@ walker(per(-880,700,0,{uni:pM.olive,vest:pM.vest}),[[-880,690,0,1],[-500,690,0,1
 for(let i=0;i<4;i++){const P=walker(per(-860,742.5+(i%2)*1.1,0,{uni:pM.olive}),[[-860+0*i,742.5+(i%2)*1.1,0,1],[-540,742.5+(i%2)*1.1,0,1],[-860,742.5+(i%2)*1.1,0,1]],1.25);P.s=(i>>1)*1.6;}
 }
 for(const Z of Object.values(LCZONES))for(let j=0;j<4;j++){const x=LCX8[2*j],P=[];for(const dx of[12,17]){const h=Z.P(x+dx,166),c=Z.P(x+14,LCZ),ry=Math.atan2(c[0]-h[0],c[1]-h[1]);const q=mkPerson(h[0],h[1],ry,{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});q.home=h;q.hry=ry;q.back=true;P.push(q);}Z.crew[j]={P,busy:null};}
+// ---- 남서쪽 알러트 (13R 서쪽 끝 남쪽): F-22 ×2 · F-35 ×4, 사각형 격납고(문짝이 앞으로 열림) · F-22와 F-35 사이 대각선 대기실
+const SAZ=640,SA_F22=[-1480,-1456],SA_F35=[-1362,-1341,-1320,-1299],SAH={};
+function sHangar(x,z,W,D,Hh,Do){const G=new THREE.Group();G.position.set(x,0,z);scene.add(G);const wm=M(0xbdb8aa,.85,.05),rm=M(0x5d6266,.7,.3),dm=M(0x7f868c,.5,.5),fm=M(0x9a9a94,.9,0);
+  const b=(w,h,d,m,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;G.add(o);return o;};
+  b(W,Hh,.5,wm,0,Hh/2,D/2);b(.5,Hh,D,wm,-W/2,Hh/2,0);b(.5,Hh,D,wm,W/2,Hh/2,0);b(W+1,.5,D+1,rm,0,Hh+.25,0);b(W,Hh-Do,.5,wm,0,(Hh+Do)/2,-D/2);b(W-.4,.04,D-.4,fm,0,.02,0);
+  const lw=(W-1)/2,leaves=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*(W/2-.5),0,-D/2-.1);G.add(p);const l=new THREE.Mesh(new THREE.BoxGeometry(lw,Do,.25),dm);l.position.set(-s*lw/2,Do/2,0);l.castShadow=true;p.add(l);
+    for(let k=1;k<4;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(lw,.12,.1),rm);r.position.set(-s*lw/2,k*Do/4,-.16);p.add(r);}leaves.push([p,s]);}
+  const H={x,z,W,D,d:0,dT:0,sp:5,leaves,setLeaves(){for(const [p,s] of leaves)p.rotation.y=-s*this.d*1.75;}};BH.push(H);return H;}
+{pave(-1377.5,607.5,245,41,asphMat(245,41),-.02);pave(-1442.5,575,115,24,asphMat(115,24),-.021);
+  line(-1490,606,-1262,606,.3,yLineM,-.008);line(-1262,606,-1250,594,.3,yLineM,-.008);line(-1250,594,-1240,NTWZ+10,.3,yLineM,-.008);line(-1388,602,-1388,587,.3,yLineM,-.008);
+  for(const x of[...SA_F22,...SA_F35]){const f22=SA_F22.includes(x);line(x,628,x,588,.3,yLineM,-.008);SAH[x]=sHangar(x,SAZ,f22?20:17,24,f22?7:6.4,f22?5.8:5.2);}
+  bldg(-1408,654,28,10,1,PI*.75,'남쪽 알러트 대기실');}
+const saDep=hx=>(o={})=>{const w=polyV([[hx,SAZ,2],[hx,SAZ-16,5],[hx,602,8],[-1388,596,9],[-1388,NTWZ,11],[-1388,RWZ2+RWW/2+20,9]],10);w[w.length-1][3]=5;const iH=w.length-1,R=runwayRun(w,RWZ2,false,o.lo,o.vlo,false);
+  return {w,iM:2,iLC:-1,iX:-1,iTo:iH,iH,iLU:R.iLU,iAir:R.iAir,iDoor:1,rwz:RWZ2,rwx:null};};
+const saTail=hx=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[-1235,NTWZ,12],[-1250,594,8],[-1262,606,7],[hx+16,606,6],[hx+6,603,4],[hx,595,3],[hx,588,1.5]],8);
+function initAlert2(mk){if(!mk)return;
+  [[SA_F22,'f22','스톰','INT','F-22','남쪽 알러트 — 스톰 편대 (F-22 ×2, 공대공)'],[SA_F35,'f35','번개','STK','F-35','남쪽 알러트 — 번개 편대 (F-35 ×4)']].forEach(([X,ty,cs,mis,tn,name])=>{
+    const jets=X.map(hx=>{const J=mk(ty);J.type=ty;setLoadout(J.g,ty,'AA');J.m.ab.forEach(c=>c.userData.keep=true);regFlightJet(J,ty);J.home={bh:SAH[hx],dep:saDep(hx),arr:{side:'S',tail:saTail(hx)},tow:{c:[hx,SAZ],hd:PI}};parkPose(J,J.home);return J;});
+    const F={name,cs,type:tn,ac:ty,jets,order:jets.slice(),st:'park',t:30,closed:1,reposed:1,alert:true,mis,clr:{cross:false,toF:false,crossL:false},req:null,tmpP:[],mt:0};
+    jets.forEach((J,i)=>{J.F=F;J.cs=cs+(i+1);J.k=i;J.trail=[];J.sp=J.home;});FLIGHTS.push(F);
+    F.pilots=X.map((hx,k)=>{const sx=-1402+k*1.3,sz=644+k*.9,P=mkPerson(sx,sz,PI*.75,{uni:pM.flight,gsuit:true,bare:true});
+      P.runW=[[sx,sz,0,5.2],[hx+5,618,0,5.2],[hx+3,SAZ-6,0,4.5],[hx+2.4,SAZ-3.4,0,2]];P.climbW=[[hx+2.4,SAZ-3.4,0,.7],[hx+1.6,SAZ-3.9,1.6,.7],[hx+.6,SAZ-4.6,2.6,.7]];P.home=[sx,sz];return P;});
+    F.crew=X.map(hx=>mkPerson(hx-6,621,PI,{uni:pM.cover,vest:pM.vest,ear:true,wands:true}));
+    F.onPark=F2=>{F2.jets.forEach(J=>{J.engT=null;J.pilotIn=false;});F2.pilots.forEach((P,k)=>{const hx=X[k];P.g.visible=true;P.run=false;P.path=mkPath([[hx+2.4,SAZ-3.4,0,1.3],...P.runW.slice(0,-1).reverse().map(w=>[w[0],w[1],0,1.3])]);P.s=0;P.speed=1.3;P.once=true;P.o={};P.onEnd=()=>{P.path=null;P.mode='idle';};});
+      F2.crew.forEach(c=>{if(c)c.mode='idle';});radio(F2.cs+'1','알러트 복귀. 재무장 후 5분 대기 전환.');};
+    ALERTF.push(F);});}
+// ---- 공중급유기 대대 (폭격기 대대와 헬기 대대 사이): KC-330 ×4, 뒤쪽 출발 유도로를 동쪽으로 연장
+const KCX=[-90,-5,80,165];
+pave(15,(NTWZ+12+BREAR-11)/2,350,BREAR-11-NTWZ-12,concMat(350,BREAR-11-NTWZ-12),-.015);
+pave(5,BREAR,372,22,asphMat(372,22),-.02);line(-170,BREAR,190,BREAR,.3,yLineM,-.009);
+for(const x of KCX)line(x,NTWZ+12,x,BREAR-11,.3,yLineM,-.01);
+bldg(15,748,70,16,2,PI,'제261공중급유비행대대 본부');
+const kcTail=x=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[-170,NTWZ,13],[-170,BREAR,7],[x-34,BREAR,9],[x,BREAR-30,5],[x,BZ+14,3],[x,BZ,1.2]],20);
+// KC-330 (A330 MRTT) — 기본 도형으로 만든 모델 (기수 +z). 바퀴는 따로 만들어 굴러감
+function mkKC(){const G=new THREE.Group(),body=M(0x8f969c,.55,.3),dk=M(0x1e2226,.4,.4),eng=M(0x80868b,.45,.45),tyre=M(0x1b1b1b,.9,0),hub=M(0xd0d0d0,.5,.4),wM=M(0x899095,.55,.3);wM.side=THREE.DoubleSide;const whl=[];G.userData.whl=whl;
+  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o;};
+  const plan=(pts,th)=>{const s=new THREE.Shape();pts.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));return new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:false});};
+  add(new THREE.CylinderGeometry(2.82,2.82,44,22),body,0,5.2,1,PI/2);
+  const n=add(new THREE.SphereGeometry(2.82,22,12,0,PI*2,0,PI/2),body,0,5.2,23,PI/2);n.scale.set(1,2.3,1);
+  add(new THREE.BoxGeometry(2.5,.45,1.6),dk,0,7.3,26.1,-.45);
+  add(new THREE.CylinderGeometry(.7,2.82,9,22),body,0,5.9,-25.5,-PI/2);
+  for(const sd of[1,-1]){const w=add(plan([[2.5*sd,6],[30*sd,-9.5],[30*sd,-12],[2.5*sd,-4]],.45),wM,0,4.25,0,PI/2);w.rotation.order='ZXY';w.rotation.z=sd*.08;
+    add(new THREE.BoxGeometry(.25,2.6,2.2),wM,sd*30.1,7.4,-11.2,.3);
+    add(new THREE.CylinderGeometry(1.5,1.25,6.4,18),eng,sd*10,2.75,5.2,PI/2);add(new THREE.CircleGeometry(1.32,18),dk,sd*10,2.75,8.42);add(new THREE.BoxGeometry(.5,1.4,5),wM,sd*10,4.1,3.6);
+    add(new THREE.CylinderGeometry(.45,.35,3.2,10),eng,sd*24,4.6,-7,PI/2);add(new THREE.BoxGeometry(.2,.7,1.6),wM,sd*24,5.2,-7);
+    add(plan([[1.2*sd,-23],[10*sd,-28.6],[10*sd,-30.4],[1.2*sd,-28.3]],.3),wM,0,7.3,0,PI/2);}
+  add(plan([[-20,7.6],[-28,7.6],[-30.6,16.8],[-27.4,16.8]],.5),wM,.25,0,0,0,-PI/2);
+  add(new THREE.BoxGeometry(.45,.45,11),eng,0,3.0,-32.3,-.25);add(new THREE.BoxGeometry(2.4,.12,.9),eng,0,1.75,-37.3,-.25);
+  const wheel=(x,y,z,r)=>{const h=new THREE.Object3D();h.position.set(x,y,z);const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.42,14),tyre);t.rotation.z=PI/2;h.add(t);h.add(new THREE.Mesh(new THREE.BoxGeometry(.44,.14,r*1.3),hub));G.add(h);whl.push(h);};
+  add(new THREE.CylinderGeometry(.15,.15,2.2,8),dk,0,1.7,22);for(const sd of[1,-1])wheel(sd*.32,.55,22,.55);
+  for(const sd of[1,-1]){add(new THREE.CylinderGeometry(.25,.25,3.2,8),dk,sd*5.4,2.2,-1);add(new THREE.BoxGeometry(.3,.3,2.6),dk,sd*5.4,.63,-1);for(const a of[-.55,.55])for(const b of[-.95,.95])wheel(sd*5.4+a,.63,-1+b,.63);}
+  return G;}
+function initTankers(){KCX.forEach((x,i)=>{const m=mkKC(),g=new THREE.Group();g.add(m);g.userData.whl=m.userData.whl;g.position.set(x,0,BZ);g.rotation.y=PI;g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});scene.add(g);g.userData.type='kc330';blob(x,BZ,30,58,.5);
+  regAir('kc330',g);equip(g,'kc330');const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:'kc330'},no=`KC-330 ${i+1}호기`;
+  J.home={dep:bomDep(x,500,80,false),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,kcTail(x)),arr:{side:'S',tail:kcTail(x)},big:true};
+  const U={no,type:'kc330',side:'K',grp:'K',J,F:null,label:`${no} (공중급유기 주기장)`};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,J.home);
+  const it=AIRS.find(q=>q.g===g);if(it){it.J=J;it.off=()=>J.act||!g.visible;}});}
 // 헬기 대대 (활주로 남쪽 · 폭격기 대대 동쪽): UH-60 블랙호크 ×4 · AH-64 아파치 ×4 · CH-47 치누크 ×2
 const HZ0=640,HO=250,HELI_SPOTS=[['uh60',0,HZ0],['uh60',40,HZ0],['uh60',80,HZ0],['uh60',120,HZ0],['ah64',196,HZ0],['ah64',234,HZ0],['ah64',272,HZ0],['ah64',310,HZ0],['ch47',395,HZ0+2],['ch47',458,HZ0+2]].map(([n,x,z])=>[n,x+HO,z]);   // 헬기 대대는 동쪽으로 250m 옮김 (공중급유기 주기장 자리)
 {const pad=canvasTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#e8e6dc';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2,w/2-10,0,PI*2);g.stroke();g.fillStyle='#e8e6dc';g.font='bold 150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',w/2,h/2+8);});
@@ -1338,7 +1395,7 @@ const abM=new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.
 function addAB(g,pts){const L=[];pts.forEach(([x,y,z])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.42,3.2,14,1,true),abM);c.rotation.x=-PI/2;c.position.set(x,y,z-1.5);c.visible=false;g.add(c);L.push(c);});return L;}
 /* ---------- 랜딩기어(접기·펴기) · 항공등(항법등·비컨·스트로브·착륙등) ----------
    기어는 셰이더로 기어 위치 상자 안을 아래부터 지워 가며 동체 안으로 접혀 들어가게 보인다 */
-const GEARB={f15e:{top:[1.2,1.32,1.32],box:[[-.65,.65,2.3,4.4],[.95,2.35,-3.1,-.9],[-2.35,-.95,-3.1,-.9]]},
+const GEARB={kc330:{top:[2.3,3.8,3.8],box:[[-.9,.9,20.4,23.6],[4.2,6.6,-2.8,.8],[-6.6,-4.2,-2.8,.8]]},f15e:{top:[1.2,1.32,1.32],box:[[-.65,.65,2.3,4.4],[.95,2.35,-3.1,-.9],[-2.35,-.95,-3.1,-.9]]},
   f16:{top:[1.12,1.25,1.25],box:[[-.45,.45,.45,2.1],[.15,1.45,-2.25,-.5],[-1.45,-.15,-2.25,-.5]]},
   f22:{top:[.86,.95,.95],box:[[-.6,.6,2.9,5.2],[1.2,3.2,-3.6,-1.3],[-3.2,-1.2,-3.6,-1.3]]},
   f35:{top:[1.12,1.18,1.18],box:[[-.6,.6,2.4,5.4],[.9,2.5,-3.6,-.4],[-2.5,-.9,-3.6,-.4]]},
@@ -1347,7 +1404,7 @@ const GEARB={f15e:{top:[1.2,1.32,1.32],box:[[-.65,.65,2.3,4.4],[.95,2.35,-3.1,-.
   b2:{top:[2.2,2.3,2.3,1.75],box:[[-1.6,1.2,5.4,10.2],[4.6,8.2,-3.7,2.7],[-8.2,-4.6,-3.7,2.7],[-3.8,3.8,-4.2,4.6]]},
   c17:{top:[2.4,2.5,2.5],box:[[-.7,.8,22.5,24.1],[1.8,4.7,2.5,7.2],[-4.7,-1.7,2.5,7.2]]},
   c130:{top:[1.7,1.75,1.75],box:[[-.7,.7,10.2,12],[1.3,3,-.1,3.4],[-3,-1.3,-.1,3.4]]}};
-const LTP={f16:{tip:[4.55,1.93,-2.88],tail:[0,3.05,-6.75],bcn:[[0,5.14,-6.58],[0,.95,-.6]],land:[0,.85,1.9]},f15e:{tip:[6.4,1.6,-3.2],tail:[0,1.95,-9.6],bcn:[[0,2.55,1],[0,.95,-.5]],land:[0,1.12,3.9]},f22:{tip:[6.7,1.3,-3.6],tail:[0,1.5,-8.6],bcn:[[0,2.3,0],[0,.8,-.5]],land:[0,.95,4.3]},
+const LTP={kc330:{tip:[30.1,6.3,-11.5],tail:[0,6.2,-30.4],bcn:[[0,8.2,4],[0,2.3,2]],land:[0,2.6,21.5]},f16:{tip:[4.55,1.93,-2.88],tail:[0,3.05,-6.75],bcn:[[0,5.14,-6.58],[0,.95,-.6]],land:[0,.85,1.9]},f15e:{tip:[6.4,1.6,-3.2],tail:[0,1.95,-9.6],bcn:[[0,2.55,1],[0,.95,-.5]],land:[0,1.12,3.9]},f22:{tip:[6.7,1.3,-3.6],tail:[0,1.5,-8.6],bcn:[[0,2.3,0],[0,.8,-.5]],land:[0,.95,4.3]},
   f35:{tip:[5.3,1.45,-2.2],tail:[0,1.7,-7.2],bcn:[[0,2.55,.2],[0,.95,-.6]],land:[0,1.05,4.2]},b52:{tip:[27.6,4.4,-7],tail:[0,4.2,-23],bcn:[[0,6.4,6],[0,2.6,0]],land:[0,2.4,14]},
   b1b:{tip:[12,4.2,-7],tail:[0,5,-20],bcn:[[0,6.2,4],[0,3.4,0]],land:[0,2.4,12]},b2:{tip:[25.8,2,-9],tail:[0,2.5,-11],bcn:[[0,3.6,0],[0,1.9,0]],land:[0,1.7,8.5]},
   c17:{tip:[25.6,5.2,-4],tail:[0,8,-26],bcn:[[0,8.6,6],[0,.7,10]],land:[0,2.2,23.5]},c130:{tip:[20,6.6,-.6],tail:[0,8.6,-14.6],bcn:[[0,11.9,-11],[0,.6,2]],land:[0,1.3,11.6]}};
@@ -1367,7 +1424,7 @@ function equip(g,type){const GB=GEARB[type],LP=LTP[type];if(!GB||!LP)return;g.up
   LP.bcn.forEach((q,i)=>sp(0xff2a1a,q,'bcn'+i,.6));sp(0xfff4dc,LP.land,'land',1.3);}
 const landSpot=new THREE.SpotLight(0xfff2d8,0,700,.28,.5,1.2);landSpot.position.set(0,-100,0);scene.add(landSpot,landSpot.target);
 let landBest=null,landBD=1e9;
-function eqTick(J,dt){const g=J.g,e=g.userData.eq;if(!e)return;const p=g.position,alt=p.y,on=!!((J.act||J.engT!=null)&&g.visible&&!J.done);e.t+=dt;
+function eqTick(J,dt){const g=J.g,e=g.userData.eq;if(!e)return;if(g.userData.whl&&e.gu<.9){const r=(J.v||0)*dt/.63;for(const w of g.userData.whl)w.rotation.x+=r;}const p=g.position,alt=p.y,on=!!((J.act||J.engT!=null)&&g.visible&&!J.done);e.t+=dt;
   let down=e.down;if(alt<1)down=true;else if(alt>10)down=!!(J.R&&!J.landed&&J.s>=J.m.path.ws[J.R.iBase]);e.down=down;
   e.gu=Math.max(0,Math.min(1,e.gu+(down?-1:1)*dt/5));const GB=GEARB[e.type];for(let i=0;i<GB.top.length;i++)e.tops[i]=GB.top[i]*e.gu-(e.gu<.01?5:0);
   const d=Math.hypot(p.x-camera.position.x,p.y-camera.position.y,p.z-camera.position.z),ft=e.t%1.4,fb=e.t%1.2,rw=on&&(alt>1||(J.v||0)>15);
@@ -1504,10 +1561,10 @@ const MIS={CAP:{n:'전투초계비행 (CAP)',s:'CAP',load:{f15e:'AA',f22:'AA',f3
   RECON:{n:'전술 정찰 (사진 정찰)',s:'전술 정찰',load:{f15e:'TR',f35:'AA'},bingo:1700},
   AAR:{n:'공중급유 훈련 (KC-330)',s:'공중급유 훈련',load:{f15e:'AA',f22:'AA',f35:'AA'},bingo:1500},
   MAR:{n:'해상 초계 (동해)',s:'해상 초계',load:{f15e:'AG',f35:'AG',f22:'AA'},bingo:1800},
-  TRN:{n:'수송 임무',s:'화물 수송',bingo:9000},
+  TRN:{n:'수송 임무',s:'화물 수송',bingo:9000},TNK:{n:'공중급유 지원 (KC-330 급유 궤도)',s:'공중급유 지원',bingo:7000},
   INT:{n:'긴급 요격 (방공)',s:'긴급 요격',bingo:1500},STK:{n:'타격 대기 궤도',s:'타격 대기',bingo:1500}};
-const BOMBER_T=new Set(['b52','b1b','b2','c17','c130']),BOMB_T=new Set(['b52','b1b','b2']),TRANS_T=new Set(['c17','c130']);   // BOMBER_T: 대형기(직진 입항 · 단기 편성)
-const misOK=(m,ty)=>TRANS_T.has(ty)?m==='TRN':m==='TRN'?false:m==='BOMB'?ty!=='f22':BOMB_T.has(ty)?false:m==='RECON'?ty!=='f22':true;
+const BOMBER_T=new Set(['b52','b1b','b2','c17','c130','kc330']),BOMB_T=new Set(['b52','b1b','b2']),TRANS_T=new Set(['c17','c130']);   // BOMBER_T: 대형기(직진 입항 · 단기 편성)
+const misOK=(m,ty)=>ty==='kc330'?m==='TNK':m==='TNK'?false:TRANS_T.has(ty)?m==='TRN':m==='TRN'?false:m==='BOMB'?ty!=='f22':BOMB_T.has(ty)?false:m==='RECON'?ty!=='f22':true;
 const RANGE={x:3000,z:-6500,y:-1.2};
 function parkPose(J,sp){if(sp.onPark)sp.onPark();J.m.path=tTable(mkPath(sp.dep().w));J.m.o={};J.m.hdg=undefined;J.m.bank=0;J.m.loop=false;J.s=0;J.v=0;J.kin=false;poseAt(J.m,0,0,0);J.m.ab.forEach(c=>c.visible=false);J.g.visible=true;J.act=false;J.R=null;J.gates=null;J.waitG=null;
   if(J.it){J.g.updateMatrixWorld(true);J.it.pos.copy(J.g.localToWorld(new THREE.Vector3(J.it.eye.x+SIDE[J.it.type],1.4,J.it.eye.z)));}}
@@ -1644,7 +1701,7 @@ function reqAtGate(F,J){if(J.waitG==='go'&&!J.goCall){J.goCall=true;radio(J.cs,`
   else if(J.waitG==='to')radio(J.cs,`관제탑, ${F.cs}${F.bomber?'1':' 편대'} ${RWN(J.rwz)} 정지선, ${F.holdGo?'진입 요청':'이륙 준비 완료'}.`);
   else if(J.waitG==='crossL'||J.waitG==='crossR'||J.waitG==='crossB')radio(J.cs,`관제탑, ${F.cs} 편대 ${J.waitG==='crossL'?'13L':J.waitG==='crossB'?'13R · 13L':'13R'} 정지선 대기. 횡단 요청.`);}
 // ---- 지상 충돌 방지: 앞으로 갈 길(130m)이 서로 겹치면 우선순위 낮은 쪽 · 충돌 지점에서 먼 쪽이 그 앞에서 멈춰 기다린다 (지시 없이 자동)
-const RAD={f15e:10,f16:8,f22:10,f35:8.5,b52:30,b1b:24,b2:27,c17:28,c130:22};
+const RAD={f15e:10,f16:8,f22:10,f35:8.5,b52:30,b1b:24,b2:27,c17:28,c130:22,kc330:31};
 function gndDeconf(){const G=[];
   for(const a of ACT){const J=a.J;J.hold=null;if(a.alt>3||J.kin||J.air||!J.m||!J.m.path||J.done||J.tow)continue;const P=J.m.path,L=P[P.length-1][4];if(J.s>=L-.5)continue;
     let gS=1e9;if(J.gates)for(const g of J.gates){if(g.s>J.s-.5&&!g.ok()){gS=g.s;break;}}
@@ -1709,6 +1766,7 @@ function msnNav(F,J){const k=J.k,L=F.order[0];
   if(F.mis==='ESC'||F.mis==='TESC'){escNav(F,J);return;}
   if(F.mis==='RECON'||F.mis==='AAR'||F.mis==='MAR'){const R=F.mis==='RECON'?RECONW:F.mis==='AAR'?AART:MART,pre=F.mis==='RECON'?[[-2500,-3500,5000,260]]:F.mis==='AAR'?[[-4000,-4000,6000,240]]:[[6000,-2000,2500,250]];
     if(k===0){J.nav='pat';J.W=mkW([...pre,...R],pre.length,F.mis==='RECON'?1500:800);}else{J.nav='form';J.lead=k===3?F.order[2]:L;J.slot=k===3?SLOT[1]:SLOT[k];}return;}
+  if(F.mis==='TNK'){J.nav='pat';J.W=mkW([[-4000,-4000,6000,200],...AART],1,800);return;}
   if(F.mis==='TRN'){J.nav='pat';J.W=mkW([[-1500,-6000,4500,170],[-24000,-22000,6500,180],[TRN_DEST.x,TRN_DEST.z,6500,180]],-1,2500);F.trn=F.trn||0;return;}
   const form=(lead,slot)=>{J.nav='form';J.lead=lead;J.slot=slot;};
   if(F.mis==='CAP'||F.mis==='INT'||F.mis==='STK'){const ev=F.mis==='INT'&&F.evt,T=F.mis==='CAP'?CAPT:ev?track(ev.x,ev.z,2500,2500,Math.max(1500,ev.alt),230):F.mis==='INT'?INTT:STKT,pre=ev?[[ev.x*.45,ev.z*.45,Math.max(1500,ev.alt),300]]:F.mis==='INT'?[[-1500,-5500,7500,290]]:F.mis==='STK'?[[-3000,-1500,5500,250]]:[[4200,-4200,5200,245]];
@@ -1722,6 +1780,7 @@ function escNav(F,J){const k=J.k,L=F.order[0],B=escTarget(F);F.escB=B||null;
   if(!B){if(k===0){J.nav='pat';J.W=mkW([[-3000,-1500,5500,250],...STKT],1);}else{J.nav='form';J.lead=k===3?F.order[2]:L;J.slot=k===3?SLOT[1]:SLOT[k];}return;}
   const T=B.order[0];if(k===0){J.nav='form';J.lead=T;J.slot=[1300,450,450];}else if(k===2){J.nav='form';J.lead=T;J.slot=[-1300,450,450];}else{J.nav='form';J.lead=k===1?L:F.order[2];J.slot=SLOT[1];}}
 // 수송: 목적지 기지까지 비행 → 착륙 · 하역(목적지에 내려가 있는 동안 레이더에서 사라짐) → 자동 귀환
+const tkName=()=>{const T=FLIGHTS.find(G=>G.mis==="TNK"&&G.st==="msn");return T?`${T.cs}1 (KC-330)`:"시그너스 (KC-330)";};
 const TRN_DEST={x:-46000,z:-34000,name:'원주 기지'};
 function setMs(F,s){F.ms=s;}
 function msnTick(F,dt){const ord=F.order,L=ord[0];if(!L.kin)return;
@@ -1737,8 +1796,10 @@ function msnTick(F,dt){const ord=F.order,L=ord[0];if(!L.kin)return;
     if(W.i!==F.rcI){const p=F.rcI;F.rcI=W.i;if(p>=W.lf&&!F.rcDone){F.rcN++;radio(`${F.cs}1`,`정찰 지점 ${F.rcN} (${RECON_NM[p-W.lf]}) 통과 — 사진 촬영 완료.`);
       if(F.rcN>=RECONW.length){F.rcDone=true;F.wantRTB=true;setTimeout(()=>radio(`${F.cs}1`,'사령관님, 정찰 임무 완료. 영상 자료 데이터링크 전송 완료. 귀환 지시 대기.'),2500);}}}
     setMs(F,F.rcDone?'정찰 완료 · 귀환 지시 대기 (정찰 경로 반복 비행)':W.i<W.lf?'정찰 경로 진입 중':`정찰 경로 비행 — 촬영 ${F.rcN||0}/${RECONW.length}`);return;}
-  if(F.mis==='AAR'){if(!F.onSta&&L.W.i>=L.W.lf){F.onSta=true;F.aT=0;F.aK=-1;radio(`${F.cs}1`,`시그너스, ${F.cs} 편대 ${ord.length}기 급유 궤도 합류. 급유 요청.`);setTimeout(()=>radio('시그너스 (KC-330)',`${F.cs} 편대, 붐 준비 완료. ${F.cs}1부터 접촉 위치로.`),2200);}
-    if(F.onSta&&!F.aDone){F.aT+=dt;const k=Math.floor((F.aT-6)/28);if(k>=0&&k!==F.aK&&k<ord.length){F.aK=k;const J=ord[k];radio(J.cs,'접촉. 급유 중.');setTimeout(()=>radio('시그너스 (KC-330)',`${J.cs}, 급유 완료. 분리.`),20000);}
+  if(F.mis==='TNK'){if(!F.onSta&&L.W.i>=L.W.lf){F.onSta=true;radio(`${F.cs}1`,'급유 궤도 도착. 붐 · 날개 급유 포드 준비 완료 — 수유기 대기.');}
+    const n=FLIGHTS.filter(G=>G.mis==='AAR'&&G.onSta&&!G.aDone).length;setMs(F,!F.onSta?'급유 궤도로 이동 중':n?`급유 궤도 — 전투기 ${n}개 편대 급유 중`:'급유 궤도 선회 · 수유기 대기');return;}
+  if(F.mis==='AAR'){if(!F.onSta&&L.W.i>=L.W.lf){F.onSta=true;F.aT=0;F.aK=-1;radio(`${F.cs}1`,`시그너스, ${F.cs} 편대 ${ord.length}기 급유 궤도 합류. 급유 요청.`);setTimeout(()=>radio(tkName(),`${F.cs} 편대, 붐 준비 완료. ${F.cs}1부터 접촉 위치로.`),2200);}
+    if(F.onSta&&!F.aDone){F.aT+=dt;const k=Math.floor((F.aT-6)/28);if(k>=0&&k!==F.aK&&k<ord.length){F.aK=k;const J=ord[k];radio(J.cs,'접촉. 급유 중.');setTimeout(()=>radio(tkName(),`${J.cs}, 급유 완료. 분리.`),20000);}
       if(F.aT>6+28*ord.length){F.aDone=true;F.mt=0;F.joker=false;F.wantRTB=true;radio(`${F.cs}1`,'편대 전 기 급유 완료. 연료 만탱크 — 체공 시간 연장. 귀환 지시 대기.');}}
     setMs(F,!F.onSta?'급유 궤도로 이동 중':F.aDone?'급유 완료 · 급유기 옆 대기 궤도':`KC-330 공중급유 중 (${Math.max(0,Math.min(ord.length,(F.aK??-1)+1))}/${ord.length})`);return;}
   if(F.mis==='MAR'){if(!F.onSta&&L.W.i>=L.W.lf){F.onSta=true;F.staT=0;radio(`${F.cs}1`,'동해 초계 구역 도착. 해상 레이더 탐색 시작, 고도 4천 피트.');}
@@ -1810,11 +1871,11 @@ function boomSnd(x,z,big){if(!ac||!NB)return;const d=Math.hypot(x-camera.positio
   const cm=M(0x5a5246,1,0);for(let i=0;i<40;i++){const a=Math.random()*PI*2,r=Math.random()*260,c=new THREE.Mesh(new THREE.CircleGeometry(3+Math.random()*5,14),cm);c.rotation.x=-PI/2;c.position.set(RANGE.x+Math.cos(a)*r,RANGE.y+.07,RANGE.z+Math.sin(a)*r);scene.add(c);}}
 
 /* ---------- 출격 준비: 무장반 장착 → 조종사 탑승 → 시동 → 점검 → 택싱 요청 ---------- */
-const LAD={c17:[3.7,19.5,1.0,19.5,1.9],c130:[2.5,9.4,.6,9.4,1.1],f16:[2.1,2.9,.5,3.1,2.3],f15e:[2.4,3.4,.6,4.6,2.6],f22:[2.3,3.6,.6,4.8,2.3],f35:[2.2,2.8,.6,3.7,2.4],b52:[2,16,0,16.5,2.2],b1b:[2,12.5,0,13,2.4],b2:[1.8,5,0,5.5,1.9]};
-const CREWN={f16:1,f15e:2,f22:1,f35:1,b52:5,b1b:4,b2:2,c17:3,c130:4};
+const LAD={c17:[3.7,19.5,1.0,19.5,1.9],c130:[2.5,9.4,.6,9.4,1.1],f16:[2.1,2.9,.5,3.1,2.3],f15e:[2.4,3.4,.6,4.6,2.6],f22:[2.3,3.6,.6,4.8,2.3],f35:[2.2,2.8,.6,3.7,2.4],b52:[2,16,0,16.5,2.2],b1b:[2,12.5,0,13,2.4],b2:[1.8,5,0,5.5,1.9],kc330:[3.7,22,1.0,22,1.9]};
+const CREWN={f16:1,f15e:2,f22:1,f35:1,b52:5,b1b:4,b2:2,c17:3,c130:4,kc330:3};
 function rmPerson(P){if(!P)return;scene.remove(P.g);const i=PPL.indexOf(P);if(i>=0)PPL.splice(i,1);}
 const loc=(J,x,z)=>{J.g.updateMatrixWorld(true);const q=J.g.localToWorld(new THREE.Vector3(x,0,z));return [q.x,q.z];};
-const CSN={f15e:['이글','스트라이크','레이','매드독','코브라'],f16:['바이퍼','팰컨','와일드캣'],f22:['랩터','고스트'],f35:['라이트닝','팬텀'],b52:['스트래토'],b1b:['랜서'],b2:['스피릿'],c17:['리치','무버'],c130:['허크']};
+const CSN={kc330:['시그너스','오아시스'],f15e:['이글','스트라이크','레이','매드독','코브라'],f16:['바이퍼','팰컨','와일드캣'],f22:['랩터','고스트'],f35:['라이트닝','팬텀'],b52:['스트래토'],b1b:['랜서'],b2:['스피릿'],c17:['리치','무버'],c130:['허크']};
 function pickCS(ty){const used=new Set(FLIGHTS.map(F=>F.cs));return (CSN[ty]||['블루']).find(c=>!used.has(c))||((CSN[ty]||['블루'])[0]+(FLIGHTS.length+1));}
 function orderSortie(us,mk,rw){if(!us.length||CTRL.crash)return null;const ty=us[0].type,cs=pickCS(ty);rw=rw||'L';
   const jets=us.map(u=>u.J).map(J=>{const D=J.home.dep({rw}),P=tTable(mkPath(D.w));return [J,tAtS(P,P.ws[D.iM])];}).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
@@ -1956,7 +2017,7 @@ function autoStart(){st.mi=MISSIONS.length-1;resetLoad();goOffice();st.started=t
   setTimeout(()=>toast(TOUCH?'책상의 지휘 단말기를 보고 E — 편대 편성 · 출격 명령':'화면을 클릭하면 마우스로 둘러봅니다 · 책상 단말기 E 또는 K로 지휘'),600);}
 addEventListener('pointerdown',()=>initAudio(),{capture:true});addEventListener('keydown',()=>initAudio(),{capture:true});
 /* ---------- 매 프레임 운항 갱신 ---------- */
-function updTraffic(dt){let near=1e9;const N=d=>{if(d<near)near=d;};dtG=dt;SIMT+=dt;buildAct();gndDeconf();for(const a of ACT)recHist(a);
+function updTraffic(dt){let near=1e9;const N=d=>{if(d<near)near=d;};dtG=dt;SIMT+=dt;heliTick(dt);bayTick(dt);buildAct();gndDeconf();for(const a of ACT)recHist(a);
   for(const a of ACT){const J=a.J;J.trT=(J.trT||0)+dt;if(J.trT>(a.alt>3?3:1.2)){J.trT=0;(J.trail=J.trail||[]).push([a.x,a.z]);if(J.trail.length>7)J.trail.shift();}}
   bombTick(dt);
   if(CTRL.crash){fxTick();return near;}
@@ -1986,7 +2047,7 @@ function updTraffic(dt){let near=1e9;const N=d=>{if(d<near)near=d;};dtG=dt;SIMT+
           if(!J.landClr&&J.s>=sTd-900){goAround(J);continue;}
           if(J.s>=sTd){J.landed=true;CTRL.ops++;if(spDoor(J.sp)&&!J.opened){J.opened=true;spOpen(J.sp);}}}
         if(J.tow)continue;N(stepJet(J,dt*rb));if(J.landed)stuckTick(J,dt);if(J.waitG&&J.waitG!==J.lastReq){J.lastReq=J.waitG;reqAtGate(F,J);}if(J.landed&&!CTRL.manual&&(J.waitG==='crossL'||J.waitG==='crossR'||J.waitG==='crossB')&&!F.clr[J.waitG])clrCrossX(F,J.waitG,true);if(J.landed)lcTick(F,J);
-        if(J.s>=L-.3){J.done=true;J.act=false;J.m.ab.forEach(c=>c.visible=false);if(J.sp.tow&&!F.alert){const p=J.g.position;towStart(J,[p.x,p.z],J.sp.tow.c,J.sp.tow.hd,{fwd:J.sp.tow.fwd});radio('지상 통제',`${J.cs} 주기 완료. 토잉카 투입, ${J.sp.tow.fwd?'격납고 안으로 견인':'엄체호 안으로 후진 견인'}.`);}}}
+        if(J.s>=L-.3){J.done=true;J.act=false;J.m.ab.forEach(c=>c.visible=false);if(J.sp.tow&&(!F.alert||J.sp.bh)){const p=J.g.position;towStart(J,[p.x,p.z],J.sp.tow.c,J.sp.tow.hd,{fwd:J.sp.tow.fwd});radio('지상 통제',`${J.cs} 주기 완료. 토잉카 투입, ${J.sp.tow.fwd?'격납고 안으로 견인':'엄체호 안으로 후진 견인'}.`);}}}
       if(done){F.st='park';F.t=0;F.evt=null;if(F.mis0){F.mis=F.mis0;F.mis0=null;}F.onSta=false;F.vid=false;F.rcI=null;F.rcN=0;F.rcDone=false;F.aDone=false;F.mr=0;F.closed=F.reposed=0;F.req=null;F.ms='';F.appr=false;F.holdCall=false;F.joker=false;F.wcall=false;F.acm=null;radio('관제탑',`${F.cs} 편대 주기 완료. 수고했다.`);}}}
   for(const F of FLIGHTS)for(const J of F.jets)eqTick(J,dt);landSpotTick();
   checkConflicts();
@@ -2023,7 +2084,7 @@ const BGS={};
 function initBombers(){const n={};
   for(const [k,node,x,nm,lo,vlo] of BOMBER_DEF){const g=BGS[x];if(!g)continue;equip(g,node);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:node};n[node]=(n[node]||0)+1;
     const inH=node==='b2',bh=inH?B2H.find(h=>h.x===x):null,no=`${nm} ${n[node]}호기`;
-    J.home=inH?{dep:bomDep(x,lo,vlo,inH),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail2(x)),arr:{side:'S',tail:bomTail2(x)},bk:k,bh,big:true,tow:{c:[x,BZ],hd:PI,fwd:true}}:{dep:bomDep(x,lo,vlo,inH),ret:bomRet(x),arr:{side:'S',tail:bomTail(x)},bk:k,bh,big:true};const U={no,type:node,side:'B',grp:'B',J,F:null,label:inH?`${no} (B-2 격납고)`:`${no} (폭격기 주기장)`};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,J.home);
+    addBay(J);J.home=inH?{dep:bomDep(x,lo,vlo,inH),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail2(x)),arr:{side:'S',tail:bomTail2(x)},bk:k,bh,big:true,tow:{c:[x,BZ],hd:PI,fwd:true}}:{dep:bomDep(x,lo,vlo,inH),ret:bomRet(x),arr:{side:'S',tail:bomTail(x)},bk:k,bh,big:true};const U={no,type:node,side:'B',grp:'B',J,F:null,label:inH?`${no} (B-2 격납고)`:`${no} (폭격기 주기장)`};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,J.home);
     const it=AIRS.find(q=>q.g===g);if(it){it.J=J;it.off=()=>J.act||!g.visible;}}}
 // 출격 자원: 엄체호(F-15K만) · 서쪽 주기장(F-16 · F-35) · 동쪽 주기장(F-22) · 폭격기 대대
 function initUnits(lod,F){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]],f22ab=[[.55,1.55,-8.6],[-.55,1.55,-8.6]],f35ab=[[0,1.5,-7.3]],f16ab=[[0,1.92,-6.0]];
@@ -2032,7 +2093,8 @@ function initUnits(lod,F){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]],f22ab=[[.55
   for(const S of HAS)add(S.no+'호','f15e','H',S.loop==='W'?'H1':'H2',{sh:S,dep:hasDep(S),arr:{ex:400,tail:hasTail(S)},tow:{c:[S.x,S.z],hd:S.hd}},`${S.no}호 엄체호`);
   for(const S of WHAS)add(S.no+'호','f15e','H','H3',{sh:S,dep:whDep(S),arr:{ex:400,tail:whTail(S)},tow:{c:[S.x,S.z],hd:0}},`${S.no}호 엄체호 (서쪽)`);
   const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&!F(ty))return;add(`${grp==='AW'?'서':'동'}${i+1}`,ty,'A',grp,{x,dep:apDep(x),arr:{ex:1388,tail:grp==='AW'?apTail(x,20):aeTail(x)}},`${nm} ${i+1}번`);});
-  ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 주기장');}
+  ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 주기장');MKJ=mk;}
+let MKJ=null;
 /* ---------- 관제탑 화면: 레이더 스코프 · 운항 스트립 ---------- */
 let towerMode=false,ZOOM=1,towerSave=null;
 function setZoom(z){ZOOM=Math.max(1,Math.min(12,z));const zi=$('zoomInd');zi.textContent=`확대 ×${ZOOM.toFixed(1)}`;zi.style.opacity=ZOOM>1.02?1:0;clearTimeout(zi._t);zi._t=setTimeout(()=>zi.style.opacity=0,1400);$('atcZoom').textContent=`×${ZOOM.toFixed(1)}`;}
@@ -2118,10 +2180,10 @@ function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type;
   ALERTF.forEach(F=>{const i=FLIGHTS.indexOf(F);let b=`<button class="b red${F.st!=='park'?' dis':''}" data-a="scr" data-f="${i}">비상출격 명령</button>`;if(F.st==='msn'||(F.st==='dep'&&F.order.every(J=>J.kin)))b+=`<button class="b" data-a="rtb" data-f="${i}">귀환 명령</button>`;
     const fu=fuel(F);h+=`<div class="strip"><div><b>${F.name}</b></div><div class="st">${fstate(F)}${fu!=null?` · 연료 ${fu}%`:''}</div><div class="bt">${b}</div></div>`;});
   h+=`<h4>✈ 편대 편성 — 격납고 · 주기 위치를 고르세요 (같은 기종, 최대 4대 · 폭격기는 1대)</h4>`;
-  for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~23호, 서쪽)','H3'],['서쪽 주기장 — F-16 · F-35','AW'],['동쪽 차양 주기장 — F-22 · F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],['수송기 계류장 — C-17 · C-130','T']]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;
-    UNITS.forEach((U,i)=>{if(U.grp!==sd)return;const on=CMD.sel.includes(i),busy=!!U.F;h+=`<button class="b u${on?' on':''}${busy?' dis':''}" data-a="pick" data-u="${i}">${sd==='B'||sd==='T'?U.no.replace('호기',''):U.no}<small>${busy?U.J.cs+' 작전 중':ANAME[U.type]}</small></button>`;});h+='</div>';}
+  for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~23호, 서쪽)','H3'],['서쪽 주기장 — F-16 · F-35','AW'],['동쪽 차양 주기장 — F-22 · F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],['수송기 계류장 — C-17 · C-130','T'],['공중급유기 대대 — KC-330','K']]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;
+    UNITS.forEach((U,i)=>{if(U.grp!==sd)return;const on=CMD.sel.includes(i),busy=!!U.F;h+=`<button class="b u${on?' on':''}${busy?' dis':''}" data-a="pick" data-u="${i}">${sd==='B'||sd==='T'||sd==='K'?U.no.replace('호기',''):U.no}<small>${busy?U.J.cs+' 작전 중':ANAME[U.type]}</small></button>`;});h+='</div>';}
   h+=`<div class="st" style="margin-top:8px">선택: <b>${sel.length?sel.map(U=>U.no).join(', ')+` — ${ANAME[ty]} ${sel.length}기`:'없음'}</b></div><div class="bt">`;
-  for(const k of['CAP','ACM','BOMB','ESC','TESC','RECON','AAR','MAR','TRN']){const ok=!ty||misOK(k,ty);h+=`<button class="b${CMD.mis===k?' on':''}${ok?'':' dis'}" data-a="mis" data-m="${k}">${MIS[k].n}</button>`;}
+  for(const k of['CAP','ACM','BOMB','ESC','TESC','RECON','AAR','MAR','TRN','TNK']){const ok=!ty||misOK(k,ty);h+=`<button class="b${CMD.mis===k?' on':''}${ok?'':' dis'}" data-a="mis" data-m="${k}">${MIS[k].n}</button>`;}
   h+=`</div><div class="bt"><span class="st" style="margin-right:6px">이륙 활주로</span>${['L','R'].map(r=>`<button class="b${CMD.rw===r?' on':''}" data-a="rw" data-r="${r}">13${r}${r==='L'?' (북쪽)':' (남쪽)'}</button>`).join('')}`;
   const ready=sel.length&&CMD.mis&&misOK(CMD.mis,ty);h+=`</div><div class="bt"><button class="b go${ready?'':' dis'}" data-a="go">출격 명령</button>${sel.length?'<button class="b" data-a="clear">선택 해제</button>':''}</div>`;
   if(ty&&CMD.mis&&MIS[CMD.mis].load){const k=MIS[CMD.mis].load[ty];h+=`<div class="st" style="color:#8a9aa6;font-size:12px">무장: ${k&&PRESET[ty]?PRESET[ty][k]:BOMB_T.has(ty)?'폭탄창 훈련탄 (Mk-82 계열)':'—'}</div>`;}
@@ -2132,6 +2194,7 @@ function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type;
   act.forEach(F=>{const i=FLIGHTS.indexOf(F);let b='';if(F.st==='msn'||(F.st==='dep'&&F.order.every(J=>J.kin)))b+=`<button class="b" data-a="rtb" data-f="${i}">귀환 명령 (RTB)</button>`;b+=cmdATC(F,i);
     if(F.holdGo&&F.st==='dep'&&!F.goCmd)b+=`<button class="b go${F.order[0].waitG==='go'?'':' dis'}" data-a="go1" data-f="${i}">${F.order[0].waitG==='go'?'🛫 이륙 명령':'이륙 명령 (정렬 후 가능)'}</button>`;
     const fu=fuel(F);h+=`<div class="strip"><div><b>${F.name}</b> · ${F.type} ${F.jets.length}기 · ${MIS[F.mis].s}</div><div class="st">${fstate(F)}${fu!=null?` · 연료 ${fu}%`:''}</div>${b?`<div class="bt">${b}</div>`:''}</div>`;});
+  h+=`<h4>🚁 헬기 대대 — 누르면 시동 → 이륙 → 기지 남쪽 훈련 비행 → 원래 패드로 착륙 (비행 중 다시 누르면 귀환)</h4><div class="bt">`;HELIS.forEach((H,i)=>{h+=`<button class="b u${H.st!=='park'?' on':''}" data-a="heli" data-h="${i}">${H.no}<small>${heliSt(H)}</small></button>`;});h+='</div>';
   return h+`<div class="st" style="color:#8a9aa6;font-size:12px;margin-top:6px">명령을 내리면 무장반이 무장을 달고, 조종사가 탑승해 시동 후 관제탑에 택싱을 요청합니다. 직접 관제 중이면 관제석(T)에서 허가를 내주세요.</div>`;}
 // 사령관 화면에서 바로 내리는 관제 지시: 착륙 활주로 지정 · 복행 · 착륙/이륙/택싱/횡단 허가 (관제탑에 안 가도 됨)
 function cmdATC(F,i){let b='';const B=(a,t,c='',x='')=>`<button class="b ${c}" data-a="${a}" data-f="${i}" ${x}>${t}</button>`,man=CTRL.manual;
@@ -2145,10 +2208,11 @@ function cmdATC(F,i){let b='';const B=(a,t,c='',x='')=>`<button class="b ${c}" d
   return b;}
 function cmdTick(now,force){if($('cmd').hidden||(!force&&now-cmdT<500))return;cmdT=now;const h=cmdHTML();if(h!==cmdLast){cmdLast=h;$('cmdBody').innerHTML=h;}}
 function cmdPick(i){const U=UNITS[i];if(!U||U.F)return;const j=CMD.sel.indexOf(i);if(j>=0){CMD.sel.splice(j,1);return;}
-  const S=CMD.sel.map(k=>UNITS[k]);if(S.length&&(S[0].type!==U.type||S[0].side!==U.side||U.side==='B'||U.side==='T'))CMD.sel=[];if(CMD.sel.length>=4)CMD.sel.shift();CMD.sel.push(i);if(CMD.mis&&!misOK(CMD.mis,U.type))CMD.mis=null;}
+  const S=CMD.sel.map(k=>UNITS[k]);if(S.length&&(S[0].type!==U.type||S[0].side!==U.side||U.side==='B'||U.side==='T'||U.side==='K'))CMD.sel=[];if(CMD.sel.length>=4)CMD.sel.shift();CMD.sel.push(i);if(CMD.mis&&!misOK(CMD.mis,U.type))CMD.mis=null;}
 $('cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,F=FLIGHTS[+b.dataset.f];
   if(a==='close'){$('cmd').hidden=true;uiMode(false);return;}
   if(a==='evscr')evScramble();
+  if(a==='heli')heliGo(HELIS[+b.dataset.h]);
   if(a==='scr')orderScramble(F);
   else if(a==='rtb')orderRTB(F);
   else if(a==='pick')cmdPick(+b.dataset.u);
@@ -2236,9 +2300,9 @@ function putAc(src,cells,x,z,ry,o={}){
   if(o.type)regAir(o.type,g);
   return g;}
 /* 탑승: 조종석 눈 위치(기체 기준)와 타는 쪽 거리 */
-const EYE=Object.assign({f15e:[0,3.49,4.91],c130:[.55,4.05,11.4]},{"b52": [0.62, 4.96, 19.6], "b1b": [0.47, 5.64, 15.37], "b2": [0.53, 3.48, 7.33], "c17": [0.73, 5.83, 23.24], "f22": [0, 2.93, 5.13], "f35": [0, 3.2, 4.04], "f16": [0, 2.65, 3.0]});
-const SIDE={f16:2.2,f15e:2.8,f22:2.4,f35:2.3,b52:2.7,b1b:2.9,b2:3.4,c17:3.4,c130:3.1};
-const ANAME={f16:'F-16',f15e:'F-15K',f22:'F-22',f35:'F-35',b52:'B-52',b1b:'B-1B',b2:'B-2',c17:'C-17',c130:'C-130H'};
+const EYE=Object.assign({kc330:[.6,6.4,25.2],f15e:[0,3.49,4.91],c130:[.55,4.05,11.4]},{"b52": [0.62, 4.96, 19.6], "b1b": [0.47, 5.64, 15.37], "b2": [0.53, 3.48, 7.33], "c17": [0.73, 5.83, 23.24], "f22": [0, 2.93, 5.13], "f35": [0, 3.2, 4.04], "f16": [0, 2.65, 3.0]});
+const SIDE={kc330:3.4,f16:2.2,f15e:2.8,f22:2.4,f35:2.3,b52:2.7,b1b:2.9,b2:3.4,c17:3.4,c130:3.1};
+const ANAME={kc330:'KC-330',f16:'F-16',f15e:'F-15K',f22:'F-22',f35:'F-35',b52:'B-52',b1b:'B-1B',b2:'B-2',c17:'C-17',c130:'C-130H'};
 const AIRS=[];
 function regAir(type,g){g.updateMatrixWorld(true);const e=new THREE.Vector3(...EYE[type]);const it={kind:'board',type,g,eye:e,pos:g.localToWorld(new THREE.Vector3(e.x+SIDE[type],1.4,e.z))};AIRS.push(it);interact.push(it);}
 function cutBay(g,n){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
@@ -2332,7 +2396,7 @@ function placeFleet(lod,fleet){window.__FLEET=fleet;
   for(const k in BOMBERS){const B=BOMBERS[k];B.g=put(B.node,B.x,B.z,B.ry||0,k==='B2'?[30,20]:[B.len<20?6:14,B.len],B.doors);
     if(['B52','B1B','B2'].includes(k)){BGS[B.x]=B.g;B.carts.forEach((t,i)=>cart(t,B.x-13-i*2.6,B.z+3));}else B.carts.forEach((t,i)=>cart(t,B.x+4+i*2.6,B.z+B.len/2+6));}
   for(const [k,node,x] of BOMBER_DEF)if(!k)BGS[x]=put(node,x,BZ,PI,node==='b2'?[30,20]:[14,45]);
-  initAlertFlights();initBombers();initTransports();
+  initAlertFlights();initAlert2(MKJ);initBombers();initTransports();initTankers();
 }
 function addTrans(g,ty,no,x,cx,lo,vlo,C){equip(g,ty);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:ty};
   J.home={x,dep:tDep(x,lo,vlo),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'N',1388,tTail(x,cx),66),arr:{side:'N',ex:1388,tail:tTail(x,cx)},big:true,
@@ -2347,7 +2411,7 @@ interact.push(...ALERT_INTERACT);
 interact.push(...BH_PANELS);interact.push(...SHELTERS.filter(S=>!S.own).flatMap(S=>[[15.5,24.6],[11.2,18.0]].map(([px,pz])=>{const q=shW(S,px,pz);return {kind:'sdoor',S,pos:new THREE.Vector3(q[0],1.45,q[1])};})));
 function updShelters(raw){for(const S of SHELTERS){if(S.own||S.d===S.dT)continue;S.d+=Math.sign(S.dT-S.d)*raw/8;S.d=Math.max(0,Math.min(1,S.d));if(Math.abs(S.d-S.dT)<1e-3){S.d=S.dT;tone(120,50,.25,'square',.06);}
   S.leaves.forEach((m,i)=>m.position.x=(i?1:-1)*LEAF*S.d);}
-  for(const H of BH){if(H.d===H.dT)continue;H.d+=Math.sign(H.dT-H.d)*raw/16;H.d=Math.max(0,Math.min(1,H.d));if(Math.abs(H.d-H.dT)<1e-3)H.d=H.dT;H.setLeaves();}}
+  for(const H of BH){if(H.d===H.dT)continue;H.d+=Math.sign(H.dT-H.d)*raw/(H.sp||16);H.d=Math.max(0,Math.min(1,H.d));if(Math.abs(H.d-H.dT)<1e-3)H.d=H.dT;H.setLeaves();}}
 const boxes=[...PANELS.map(([x,z])=>[x-.55,x+.55,z-.25,z+.25])];   // 제어반 (기체는 높이가 있는 격자로 따로 처리)
 function sign(a,b){const t=canvasTex(512,170,(g,w,h)=>{g.fillStyle='#e3b21f';g.fillRect(0,0,w,h);g.fillStyle='#111';g.textAlign='center';g.font='bold 72px sans-serif';g.fillText(a,w/2,82);g.font='bold 34px sans-serif';g.fillText(b,w/2,138);});return new THREE.Mesh(new THREE.PlaneGeometry(2.1,.7),new THREE.MeshBasicMaterial({map:t}));}
 
@@ -2539,8 +2603,43 @@ let EXTRA=null;
 function placeExtra(root){EXTRA=root;root.updateMatrixWorld(true);const F=n=>root.getObjectByName(n);
   const c130=F('c130');if(c130){const g=putAc(c130,EXTRA_COLL.c130,1060,92,0,{blob:[18,24],type:'c130'});addTrans(g,'c130','C-130H 1호기',1060,1130,-900,58,null);}
   const hel=(n,x,z,ry,bl)=>{const s=F(n);if(!s)return null;const g=putAc(s,EXTRA_COLL[n],x,z,ry,{blob:bl});g.userData.type=n;return g;};
-  HELI_SPOTS.forEach(([n,x,z])=>hel(n,x,z,PI,n==='ch47'?[8,22]:[5,15]));
+  HELI_SPOTS.forEach(([n,x,z])=>{const g=hel(n,x,z,PI,n==='ch47'?[8,22]:[5,15]);if(g)heliAdd(n,x,z,g);});
   cmdLast='';}
+// ---- 헬기 출격: 로터 회전(반투명 원판) → 수직 이륙 → 기지 남쪽 훈련 비행 → 원래 패드로 착륙
+const HELIS=[],HELI_CS={uh60:'블랙호크',ah64:'데몬',ch47:'빅윈드'},HELI_NM={uh60:'UH-60',ah64:'AH-64',ch47:'CH-47'},HELI_R={uh60:8.2,ah64:7.3,ch47:9.1},HELI_V={uh60:62,ah64:68,ch47:66};
+let rotTex=null;
+function heliAdd(n,x,z,g){const b=new THREE.Box3().setFromObject(g),sz=b.getSize(new THREE.Vector3()),R=HELI_R[n],top=b.max.y-.25;
+  if(!rotTex)rotTex=canvasTex(256,256,(c,w,h)=>{c.clearRect(0,0,w,h);for(let j=0;j<4;j++){const a=j*PI/2;c.beginPath();c.moveTo(w/2,h/2);c.arc(w/2,h/2,w/2-2,a,a+.55);c.closePath();c.fillStyle='rgba(20,20,20,.42)';c.fill();}c.beginPath();c.arc(w/2,h/2,w/2-2,0,PI*2);c.fillStyle='rgba(30,30,30,.16)';c.fill();});
+  const k=HELIS.filter(q=>q.n===n).length+1,H={n,x,z,g,st:'park',t:0,rpm:0,hd:PI,v:0,w:0,y:0,k,no:`${HELI_NM[n]} ${k}호기`,cs:`${HELI_CS[n]} ${k}`,discs:[]};g.rotation.order='YXZ';
+  const dm=new THREE.MeshBasicMaterial({map:rotTex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+  const off=Math.max(5,sz.z/2-R),zs=n==='ch47'?[off,-off]:[0];
+  zs.forEach((dz,i)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(R,40),dm);d.rotation.x=-PI/2;const p=new THREE.Vector3(x,top+(n==='ch47'&&i===1?.6:0),z+dz);g.worldToLocal(p);d.position.copy(p);d.visible=false;g.add(d);H.discs.push(d);});
+  HELIS.push(H);}
+const heliRoute=H=>{const x=H.x,z=H.z;return [[x+20,z+250,80],[x+700,1700,280],[2600,3600,320],[-2400,3900,320],[-3200,1900,260],[x-300,z+900,150],[x,z+320,45],[x,z,15]];};
+const heliSt=H=>({park:'주기 · 출격 가능',spin:H.t<0?'출격 대기':'시동 · 로터 회전',up:'이륙 · 제자리 비행',fly:H.W&&H.wi>=H.W.length-3?'기지로 복귀 중':'훈련 비행 중',hover:'패드 위 제자리 비행',down:'착륙 중',cool:'착륙 · 로터 정지 중'}[H.st]);
+function heliGo(H,delay=0){if(!H)return;if(H.st==='park'){const n=HELIS.filter(q=>q.st==='spin'&&q.t<20).length;H.ao=(HELIS.indexOf(H)%5)*25;H.st='spin';H.t=-(delay||n*15);H.rpm=0;H.y=0;H.v=0;H.hd=PI;radio(H.cs,'엔진 시동. 로터 회전 시작.');}
+  else if(H.st==='fly'&&H.wi<H.W.length-3){H.wi=H.W.length-3;radio(H.cs,'귀환 지시 접수. 기지로 복귀한다.');}}
+function heliTick(dt){for(const H of HELIS){if(H.st==='park')continue;H.t+=dt;const g=H.g,P=g.position;let acc=0;
+  if(H.st==='spin'){H.rpm=Math.max(0,Math.min(1,H.t/25));if(H.t>27){H.st='up';H.t=0;radio(H.cs,`관제탑, ${H.cs} 패드에서 이륙. 기지 남쪽 훈련 공역으로 간다.`);}}
+  else if(H.st==='up'){H.y=Math.min(15,H.y+2.2*dt);if(H.y>=15&&H.t>8){if(!H.W){H.W=heliRoute(H);H.wi=0;}const w=H.W[0];let dh=Math.atan2(w[0]-P.x,w[1]-P.z)-H.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));H.w=Math.sign(dh)*Math.min(.35,Math.abs(dh));H.hd+=H.w*dt;if(Math.abs(dh)<.05){H.st='fly';H.t=0;H.w=0;}}}
+  else if(H.st==='fly'){const last=H.wi===H.W.length-1,w=H.W[H.wi],dx=w[0]-P.x,dz=w[1]-P.z,d=Math.hypot(dx,dz);let dh=Math.atan2(dx,dz)-H.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
+    H.w=Math.max(-.25,Math.min(.25,dh*.8));H.hd+=H.w*dt;const tv=last?Math.max(2.5,Math.min(HELI_V[H.n],d*.16)):HELI_V[H.n]*(Math.abs(dh)>.8?.6:1),nv=H.v+Math.max(-4*dt,Math.min(3*dt,tv-H.v));acc=(nv-H.v)/dt;H.v=nv;
+    const ty=last?Math.min(w[2]+d*.1,H.y):w[2]+(H.wi<H.W.length-2?H.ao||0:0);H.y+=Math.max(-5*dt,Math.min(5*dt,ty-H.y));P.x+=Math.sin(H.hd)*H.v*dt;P.z+=Math.cos(H.hd)*H.v*dt;
+    if(last&&d<4){H.st='hover';H.t=0;}else if(!last&&d<150)H.wi++;}
+  else if(H.st==='hover'){H.v*=Math.max(0,1-dt);H.w=0;P.x+=(H.x-P.x)*Math.min(1,dt*.8);P.z+=(H.z-P.z)*Math.min(1,dt*.8);let dh=PI-H.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));H.hd+=Math.sign(dh)*Math.min(Math.abs(dh),.3*dt);if(H.t>4&&Math.abs(dh)<.02){H.st='down';H.t=0;}}
+  else if(H.st==='down'){P.x+=(H.x-P.x)*Math.min(1,dt);P.z+=(H.z-P.z)*Math.min(1,dt);H.y-=(H.y>3?1.8:.7)*dt;if(H.y<=0){H.y=0;H.st='cool';H.t=0;H.v=0;radio(H.cs,'패드 착륙 완료. 엔진 정지.');}}
+  else if(H.st==='cool'){H.rpm=Math.max(0,1-H.t/35);if(H.t>36){H.st='park';H.rpm=0;H.W=null;P.set(H.x,0,H.z);H.hd=PI;}}
+  P.y=H.y;g.rotation.set(H.st==='fly'?Math.max(-.12,Math.min(.18,.09*H.v/65+acc*.02)):0,H.hd,-Math.max(-.4,Math.min(.4,H.w*1.6)));
+  for(const d of H.discs){d.visible=H.rpm>.02;d.material.opacity=Math.min(1,H.rpm*1.1);d.rotation.z+=(4+H.rpm*40)*dt;}}}
+// 폭격기 폭탄창 문 (모델에 문이 없어 따로 만듦): 무장 장착 중에는 열리고, 엔진 시동이 걸리면 택싱 전에 닫힘
+const PBAY={b52:[[0,-3,5,2.0]],b1b:[[0,2,8,1.8],[0,-7,-2,1.8]],b2:[[-1.8,-2,4,1.5],[1.8,-2,4,1.5]]};
+function addBay(J){const g=J.g,L=PBAY[J.type];if(!L)return;g.updateMatrixWorld(true);const rc=new THREE.Raycaster(),dm=M(0x34383b,.6,.3),bk=new THREE.MeshBasicMaterial({color:0x050505}),B={d:0,leaves:[],holes:[]};
+  for(const [bx,z0,z1,w] of L){const zc=(z0+z1)/2,len=z1-z0,o=g.localToWorld(new THREE.Vector3(bx,-1,zc));rc.set(o,new THREE.Vector3(0,1,0));const hit=rc.intersectObject(g.children[0],true).find(h=>g.worldToLocal(h.point.clone()).y>1.2);if(!hit)continue;
+    const yb=g.worldToLocal(hit.point.clone()).y-.03,hole=new THREE.Mesh(new THREE.PlaneGeometry(w,len),bk);hole.rotation.x=PI/2;hole.position.set(bx,yb+.02,zc);hole.visible=false;g.add(hole);B.holes.push(hole);
+    for(const s of[-1,1]){const p=new THREE.Group();p.position.set(bx+s*w/2,yb,zc);const l=new THREE.Mesh(new THREE.BoxGeometry(w/2,.06,len),dm);l.position.x=-s*w/4;l.castShadow=true;p.add(l);g.add(p);B.leaves.push([p,s]);}}
+  if(B.leaves.length)g.userData.pb=B;}
+function bayTick(dt){for(const U of UNITS){const J=U.J,B=J.g.userData.pb;if(!B)continue;const F=U.F,want=F&&F.st==='prep'&&J.engT==null?1:0;if(B.d===want)continue;
+  B.d=Math.max(0,Math.min(1,B.d+Math.sign(want-B.d)*dt/5));for(const [p,s] of B.leaves)p.rotation.z=s*1.45*B.d;B.holes.forEach(h=>h.visible=B.d>.02);}}
 function heliCrew(){/* 헬기 정비조 · 경계 */}
 
 /* 그 밖의 장비 */
@@ -2873,6 +2972,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyC'&&!e.repeat){if(crouch&&ogMin(pos.x,pos.z)<1.85)toast('머리 위가 낮아 일어설 수 없어요');else crouch=!crouch;}
   if(e.code==='KeyM'&&!e.repeat&&!boarded)openMap(!mapOpen);
   if(e.code==='KeyT'&&!e.repeat&&!boarded&&!mapOpen)setTower(!towerMode);
+if(e.code==='KeyV'&&!e.repeat&&!boarded&&!towerMode){TP=!TP;toast(TP?'3인칭 시점 — 다시 V를 누르면 1인칭':'1인칭 시점');}
   if(e.code==='KeyK'&&!e.repeat&&!mapOpen)toggleCmd();
   if(e.code==='KeyG'&&!e.repeat&&!mapOpen)ordDo(ordList()[0]);
   if(e.code==='KeyH'&&!e.repeat)goOffice('사령관실로 돌아왔습니다');
@@ -2958,6 +3058,12 @@ const TRAVEL=[['비행단 본부 · 비행단장실',HQ.x-8,HQ.z,-PI/2],['엄체
 const MAP_LABELS=[['엄체호 07',0,-8],...HAS_DEF.map(([no,lp,x,z])=>[`HAS ${no}`,x,z]),['제1 엄체호 단지',-390,-300],['제2 엄체호 단지',180,-300],
   ['알러트 단지',ACX,ACZ],['제103전투비행대대',-1358,36],...WHAS.map(S=>[`HAS ${S.no}`,S.x,S.z]),['제102전투비행대대',-110,22],['유류 트럭',945,26],['F-22 차양',178,100],['F-35 차양',390,100],['육군 기갑부대',-900,-640],['전차 엄체호 1~8',-1008,-800],['패트리어트 포대',1240,-8],['활주로 13R/31L',0,RWZ2-32],['활주로 13L/31R',0,RWZ-32],['평행 유도로',-700,NTWZ],
   ['폭격기 대대',-680,BZ-50],['B-52',-820,BZ],['B-1B',-720,BZ],['B-1B',-630,BZ],['B-1B',-540,BZ],['B-2 격납고',-390,BZ],['B-2 격납고',-260,BZ],['F-16',-1020,96],['헬기 대대',230+HO,640],...Object.values(LCZONES).map(Z=>['라스트 찬스',...Z.P(-1243,192)]),['C-130',1060,92],['F-35 주기장',-810,96],['대대 본부 · 생활관',-700,BNZ],['F-22·F-35 장착',570,100],['C-17 계류장',880,96],['관제탑',560,30],['정비고',430,-30],['유류 저장소',945,-51],['유도로',-600,150]];
+// 3인칭 시점: 내 모습(사령관)을 뒤에서 비춤. 벽에 막히면 카메라가 앞으로 당겨짐
+let TP=false;const AV={g:new THREE.Object3D(),v:0,x:0,z:0,P:null};
+function tpTick(dt){const on=TP&&!boarded&&!towerMode;if(on&&!AV.P){AV.P=mkPerson(pos.x,pos.z,yaw+PI,{uni:pM.olive});AV.P.mode='idle';AV.x=pos.x;AV.z=pos.z;}const P=AV.P;if(!P)return;P.g.visible=on;if(!on){P.att=null;return;}
+  const mv=Math.hypot(pos.x-AV.x,pos.z-AV.z)/Math.max(dt,1e-3);AV.x=pos.x;AV.z=pos.z;AV.v+=(Math.min(mv,8)-AV.v)*Math.min(1,dt*6);AV.g.position.set(pos.x,Math.max(0,pos.y-1.7),pos.z);AV.g.rotation.y=yaw+PI;AV.g.updateMatrixWorld(true);
+  P.att=AV.v>.3?{v:AV,x:0,y:0,z:0}:null;P.g.position.copy(AV.g.position);P.g.rotation.y=yaw+PI;
+  let d=.6;while(d<4.2&&!blocked(pos.x+Math.sin(yaw)*(d+.3),pos.z+Math.cos(yaw)*(d+.3)))d+=.3;const c=Math.cos(pitch);camera.position.set(pos.x+Math.sin(yaw)*d*c,Math.max(.3,pos.y+.35-Math.sin(pitch)*d),pos.z+Math.cos(yaw)*d*c);}
 function blocked(x,z0){const z=z0;
   {const r=c17Blk(x,z);if(r!==null)return r;}
   if(ogMin(x,z)<headH())return true;
@@ -3026,7 +3132,7 @@ function loop(){
     if(ix||iz){const l=Math.hypot(ix,iz);ix/=l;iz/=l;const running=!crouch&&(keys.ShiftLeft||keys.ShiftRight||jrun||RUN.on);runK+=((running?1:0)-runK)*Math.min(1,dt*5);const sp=(crouch?1.4:3+7.5*runK)*dt*(running?1:jm);runShow=running;
       const dx=(Math.cos(yaw)*ix-Math.sin(yaw)*iz)*sp,dz=(-Math.sin(yaw)*ix-Math.cos(yaw)*iz)*sp;
       if(!blocked(pos.x+dx,pos.z))pos.x+=dx;if(!blocked(pos.x,pos.z+dz))pos.z+=dz;bob+=sp*(running?1.9:2.4);const si=Math.floor(bob/PI);if(si!==lastStep){lastStep=si;step(running);}}else runK*=.8;
-    camera.position.set(pos.x,pos.y+Math.sin(bob)*.03,pos.z);camera.rotation.set(pitch,yaw,0);if(towerMode)camera.position.set(560,32.8,30);if(window.__camov){const c=window.__camov;camera.position.set(...c.p);camera.lookAt(...c.t);}
+    camera.position.set(pos.x,pos.y+Math.sin(bob)*.03,pos.z);camera.rotation.set(pitch,yaw,0);tpTick(Math.min(raw,.1));if(towerMode)camera.position.set(560,32.8,30);if(window.__camov){const c=window.__camov;camera.position.set(...c.p);camera.lookAt(...c.t);}
     const t=findTarget();if(t!==curT){curT=t;prog=0;renderLoad();}
     cur=actionFor(t);
     $('prompt').innerHTML=cur?cur.txt:'';$('prompt').className=cur&&cur.bad?'bad':'';
@@ -3063,7 +3169,7 @@ function loop(){
   if(mapOpen){scene.fog.far-=1e6;scene.fog.near-=1e6;sky.visible=true;stars.visible=!DAY;drawMapLabels();}
 }
 let camLock=false;
-window.__jet={get ready(){return ready;}, sim:(sec)=>{for(let i=0;i<sec*10;i++){updTraffic(.1);updPeople(.1);}return FLIGHTS.map(F=>F.cs+":"+F.st+" "+F.order.map(J=>jetPhase(J,F)).join("/"));}, dbg:()=>({FLIGHTS,ordList,ordDo,LCZONES,ACT}), cam:(p,t)=>{camLock=true;camera.position.set(...p);camera.lookAt(...t);}, mountAll:(list)=>{ list.forEach(([sid,t])=>{ const s=STA.find(x=>x.id===sid); STORE[s.map[t]].visible=true; }); }, STORE, door:(v)=>{doorT=v;}};
+window.__jet={get ready(){return ready;}, sim:(sec)=>{for(let i=0;i<sec*10;i++){updTraffic(.1);updPeople(.1);}return FLIGHTS.map(F=>F.cs+":"+F.st+" "+F.order.map(J=>jetPhase(J,F)).join("/"));}, dbg:()=>({FLIGHTS,ordList,ordDo,LCZONES,ACT,HELIS,UNITS}), cam:(p,t)=>{camLock=true;camera.position.set(...p);camera.lookAt(...t);}, mountAll:(list)=>{ list.forEach(([sid,t])=>{ const s=STA.find(x=>x.id===sid); STORE[s.map[t]].visible=true; }); }, STORE, door:(v)=>{doorT=v;}};
 loop();
 }
 </script>
