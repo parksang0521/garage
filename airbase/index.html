@@ -433,11 +433,11 @@ function bar(a,b,w){const d=new THREE.Vector3().subVectors(b,a),L=d.length(),g=n
 const capGeo=[-1,1].map(sx=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),yt=x=>OUTH*Math.sqrt(Math.max(0,1-(x/OUTR)**2));
   const sh=new THREE.Shape();sh.moveTo(0,0);for(let i=0;i<=28;i++){const a=PI/2*i/28;sh.lineTo(sx*OUTR*Math.cos(a),OUTH*Math.sin(a));}sh.closePath();
   const plate=new THREE.ExtrudeGeometry(sh,{depth:DOMT,bevelEnabled:false,curveSegments:2});
-  const RX=[.06,.37,.63].map(f=>sx*f*OUTR),T=[];
+  const RX=[.23/OUTR,.37,.63].map(f=>sx*f*OUTR),T=[];   // 첫 세로 띠는 문짝 맨 끝: 닫으면 양쪽 띠가 딱 붙음
   const fs=new THREE.Shape();fs.moveTo(0,DOMT);fs.lineTo(sx*OUTR,DOMT);fs.lineTo(RX[2]+sx*.3,DOMT+CAPD);fs.lineTo(0,DOMT+CAPD);fs.closePath();
   const foot=new THREE.ExtrudeGeometry(fs,{depth:.3,bevelEnabled:false,curveSegments:2});foot.rotateX(PI/2);foot.translate(0,.3,0);T.push(foot);
-  for(const x of RX){const h=yt(x),tri=new THREE.Shape();tri.moveTo(DOMT,0);tri.lineTo(DOMT+CAPD,0);tri.lineTo(DOMT,h);tri.closePath();   // 세로 띠: 직각삼각형 판 + 곧은 빗변
-    const g=new THREE.ExtrudeGeometry(tri,{depth:.22,bevelEnabled:false,curveSegments:2});g.rotateY(-PI/2);g.translate(x+.11,0,0);T.push(g,bar(V(x,h,DOMT),V(x,.15,DOMT+CAPD),.45));}
+  for(const x of RX){const h=yt(x);   // 세로 띠: 속이 빈 직각삼각형 뼈대 (판에 붙은 세로 기둥 + 곧은 빗변, 바닥은 발판)
+    T.push(bar(V(x,.15,DOMT+.2),V(x,h-.1,DOMT+.2),.4),bar(V(x,h,DOMT),V(x,.15,DOMT+CAPD),.45));}
   for(const f of[.34,.66]){const P=RX.map(x=>V(x,f*yt(x),DOMT+CAPD*(1-f))),ye=f*yt(RX[2])*.62,E=V(sx*OUTR*Math.sqrt(1-(ye/OUTH)**2)-sx*.3,ye,DOMT+.15);   // 가로 띠: 곧은 토막 3개
     T.push(bar(P[0],P[1],.4),bar(P[1],P[2],.4),bar(P[2],E,.4));}
   return {plate,rib:mergeG(T)};});
@@ -447,10 +447,10 @@ function iglooExt(no,dome=true){   // 원점 기준으로 짓고(captureInto로 
   vault(OUTP,-HZ-1.6,FZ,shellM,10);
   const cap=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(OUTP)),concM);cap.position.z=-HZ-1.6;cap.rotation.y=PI;cap.receiveShadow=true;scene.add(cap);
   const ip=profile().slice().sort((a,b)=>0);const inner=(ip[0][0]<ip[ip.length-1][0]?ip.slice().reverse():ip);const fs=shapeOf([...OUTP,...inner]);   // 바깥 아치 → 안쪽 아치 역순: 구멍 없는 C자 단면
-  const f=new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:FT,bevelEnabled:false,curveSegments:2}),concM);f.position.z=FZ;f.castShadow=f.receiveShadow=true;scene.add(f);
+  const f=new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:dome?DZ-FZ-.04:FT,bevelEnabled:false,curveSegments:2}),concM);f.position.z=FZ;   // 돔형 문: 앞 테두리를 철판 바로 뒤까지 늘려 옆 틈을 막음f.castShadow=f.receiveShadow=true;scene.add(f);
   box(OUTR*2+1.2,.5,FT+2.6,concM,0,.2,FZ+FT/2-.2).receiveShadow=true;                  // 기초 띠
   const PX=dome?29.2:27.6;box(PX*2,.06,.35,steelM,0,.03,DZ);for(const sx of[-1,1]){box(.5,2.2,.5,M(0x4a5056,.6,.5),sx*PX,1.1,DZ);box(.55,.5,.55,M(0xe3b21f,.6,.2),sx*PX,2.4,DZ);}
-  const n=stencil(no,3.2,1.6);n.position.set(0,archY(0)+1.15,FZ+FT+.03);scene.add(n);
+  const n=stencil(no,3.2,1.6);n.position.set(0,archY(0)+1.15,(dome?DZ-.04:FZ+FT)+.03);scene.add(n);
   if(dome)return [-1,1].map((sx,i)=>{const L=new THREE.Group(),c=capGeo[i];L.position.set(0,0,DZ);scene.add(L);for(const [g,m] of[[c.plate,capM],[c.rib,capRibM]]){const q=new THREE.Mesh(g,m);q.castShadow=q.receiveShadow=true;L.add(q);}
     const t=stencil(sx<0?'HAS':no,3.4,1.7);t.position.set(sx*6.4,3.4,DOMT+.03);L.add(t);return L;});
   return [-1,1].map((sx,i)=>{const m=new THREE.Mesh(leafGeo[i],[leafFront,leafSide]);m.position.set(0,0,DZ);m.castShadow=m.receiveShadow=true;scene.add(m);
@@ -1655,7 +1655,8 @@ const twFlagT=canvasTex(256,170,(g,w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w
 const twDoorT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#d8c9a6';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){g.fillStyle='rgba(60,50,30,.16)';g.fillRect(i,0,3,h);}for(let j=0;j<h;j+=64){g.fillStyle='rgba(60,50,30,.18)';g.fillRect(0,j,w,3);}stain(g,w,h,10,'rgba(90,80,60,A)',.18);speck(g,w,h,1500,.06);});
 function twinHangar(cx,cz,th,lane,pi,ex=20){const ry=th+PI,G=new THREE.Group();G.position.set(cx,0,cz);G.rotation.y=ry;scene.add(G);
   const o=[Math.sin(th),Math.cos(th)],W2=TW_W/2,T={cx,cz,th,o,bays:[]};
-  const cm=M(0xb9b5aa,.9,0);cm.side=THREE.DoubleSide;const dM=M(0xffffff,.6,.2,{map:twDoorT}),fM=M(0x3a4046,.5,.55),flM=new THREE.MeshBasicMaterial({map:twFlagT}),yM=M(0xe3b21f,.6,.2);
+  const cm=concM.clone();cm.side=THREE.DoubleSide;cm.color.setHex(0xaeaba3);   // 앞·뒷벽도 몸통과 같은 콘크리트
+  const dM=M(0xffffff,.6,.2,{map:twDoorT}),fM=M(0x3a4046,.5,.55),flM=new THREE.MeshBasicMaterial({map:twFlagT}),yM=M(0xe3b21f,.6,.2);
   const ay=x=>TW_HW+TW_HA*Math.sqrt(Math.max(0,1-(x/W2)**2)),xs=W2*Math.sqrt(1-((TW_H1-TW_HW)/TW_HA)**2);
   G.updateMatrixWorld(true);const wpt=(lx,lz)=>{const v=G.localToWorld(new THREE.Vector3(lx,0,lz));return [v.x,v.z];};
   for(const s of[-1,1]){const bx=s*(W2+.4),P=[[bx-W2,0],[bx-W2,TW_HW]];for(let i=1;i<24;i++){const a=PI-PI*i/24;P.push([bx+W2*Math.cos(a),TW_HW+TW_HA*Math.sin(a)]);}P.push([bx+W2,TW_HW],[bx+W2,0]);
@@ -1691,7 +1692,7 @@ TWIN_DEF.forEach(([x,z,th,lane,ex],i)=>twinHangar(x,z,th,lane,i,ex));
 // ---- 남쪽 이글루 엄체호 29~38호 (F-35A ×10): 45° 기울어진 두 줄 × 5동 (사령관 배치도), 20~27호와 같은 돔형 문 · 그림 크기에 맞춰 0.78배
 // 서쪽 줄은 북동쪽, 동쪽 줄은 북서쪽으로 문이 나 있고, 두 줄 사이 통로로 빠져 북쪽 유도로(NTWZ) → 13R
 const FD_K=.78,FD_C=[[639.6,1,667],[709.8,-1,682],[752.4,1,780],[822.6,-1,795]],FD_Z=[616,662.3,709.6,755.9];   // 4줄 × 4동 = 16동: 1·3번째 줄은 북동쪽, 2·4번째 줄은 북서쪽으로 문 (서로 마주 보는 두 줄 사이가 통로)
-const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)=>{const S=shelter(x,z,e>0?PI*.75:-PI*.75,String(29+i),false,true,FD_K);S.loop=null;
+const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)=>{const S=shelter(x,z,e>0?PI*.75:-PI*.75,String(29+i),false,true,FD_K);S.loop=null;S.lw=CAPW-2;   // 29~44호: 이웃 문과 안 겹치게 덜 열림
   const lane=ln,L=FZ+FT,P1=shW(S,0,L+3),P2=shW(S,0,L+18),R=[[x,z,2],[P1[0],P1[1],4],[P2[0],P2[1],6]],qz=P2[1]-Math.min(12,Math.abs(lane-P2[0]));
   if(qz>NTWZ+22)R.push([lane,qz,7]);R.push([lane,NTWZ+16,8]);for(let k=1;k<R.length;k++)line(R[k-1][0],R[k-1][1],R[k][0],R[k][1],.3,yLineM,-.008);
   S.dep=(op={})=>{const w=polyV([...R,[lane-16,NTWZ,10],[-1373,NTWZ,12],[-1388,NTWZ-14,6],[-1388,RWZ2+RWW/2+20,5]],9);w[w.length-1][3]=5;const iH=w.length-1,RR=runwayRun(w,RWZ2,false,op.lo,op.vlo,false);
