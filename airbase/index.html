@@ -441,13 +441,14 @@ const capGeo=[-1,1].map(sx=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),yt=x=>OUT
   for(const f of[.34,.66]){const P=RX.map(x=>V(x,f*yt(x),DOMT+CAPD*(1-f))),ye=f*yt(RX[2])*.62,E=V(sx*OUTR*Math.sqrt(1-(ye/OUTH)**2)-sx*.3,ye,DOMT+.15);   // 가로 띠: 곧은 토막 3개
     T.push(bar(P[0],P[1],.4),bar(P[1],P[2],.4),bar(P[2],E,.4));}
   return {plate,rib:mergeG(T)};});
+const concM2=concM.clone();concM2.side=THREE.DoubleSide;   // 앞 테두리: 옆에서도 보이게 양면
 const capM=M(0xd6d0bf,.85,.12),capRibM=M(0xb4ad9b,.6,.4);
 function stencil(txt,w,h){return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTex(256,128,(g,W,H)=>{g.clearRect(0,0,W,H);g.fillStyle='rgba(235,235,225,.92)';g.font='bold 96px sans-serif';g.textAlign='center';g.fillText(txt,W/2,98);}),transparent:true,depthWrite:false}));}
 function iglooExt(no,dome=true){   // 원점 기준으로 짓고(captureInto로 묶어) 옮김. 반환: 문짝 2개
   vault(OUTP,-HZ-1.6,FZ,shellM,10);
   const cap=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(OUTP)),concM);cap.position.z=-HZ-1.6;cap.rotation.y=PI;cap.receiveShadow=true;scene.add(cap);
   const ip=profile().slice().sort((a,b)=>0);const inner=(ip[0][0]<ip[ip.length-1][0]?ip.slice().reverse():ip);const fs=shapeOf([...OUTP,...inner]);   // 바깥 아치 → 안쪽 아치 역순: 구멍 없는 C자 단면
-  const f=new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:dome?DZ-FZ-.04:FT,bevelEnabled:false,curveSegments:2}),concM);f.position.z=FZ;   // 돔형 문: 앞 테두리를 철판 바로 뒤까지 늘려 옆 틈을 막음f.castShadow=f.receiveShadow=true;scene.add(f);
+  const f=new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:dome?DZ-FZ-.04:FT,bevelEnabled:false,curveSegments:2}),concM2);f.position.z=FZ;f.castShadow=f.receiveShadow=true;scene.add(f);   // 돔형 문: 앞 테두리를 철판 바로 뒤까지 늘려 옆 틈을 막음
   box(OUTR*2+1.2,.5,FT+2.6,concM,0,.2,FZ+FT/2-.2).receiveShadow=true;                  // 기초 띠
   const PX=dome?29.2:27.6;box(PX*2,.06,.35,steelM,0,.03,DZ);for(const sx of[-1,1]){box(.5,2.2,.5,M(0x4a5056,.6,.5),sx*PX,1.1,DZ);box(.55,.5,.55,M(0xe3b21f,.6,.2),sx*PX,2.4,DZ);}
   const n=stencil(no,3.2,1.6);n.position.set(0,archY(0)+1.15,(dome?DZ-.04:FZ+FT)+.03);scene.add(n);
@@ -1692,7 +1693,7 @@ TWIN_DEF.forEach(([x,z,th,lane,ex],i)=>twinHangar(x,z,th,lane,i,ex));
 // ---- 남쪽 이글루 엄체호 29~38호 (F-35A ×10): 45° 기울어진 두 줄 × 5동 (사령관 배치도), 20~27호와 같은 돔형 문 · 그림 크기에 맞춰 0.78배
 // 서쪽 줄은 북동쪽, 동쪽 줄은 북서쪽으로 문이 나 있고, 두 줄 사이 통로로 빠져 북쪽 유도로(NTWZ) → 13R
 const FD_K=.78,FD_C=[[639.6,1,667],[709.8,-1,682],[752.4,1,780],[822.6,-1,795]],FD_Z=[616,662.3,709.6,755.9];   // 4줄 × 4동 = 16동: 1·3번째 줄은 북동쪽, 2·4번째 줄은 북서쪽으로 문 (서로 마주 보는 두 줄 사이가 통로)
-const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)=>{const S=shelter(x,z,e>0?PI*.75:-PI*.75,String(29+i),false,true,FD_K);S.loop=null;S.lw=CAPW-2;   // 29~44호: 이웃 문과 안 겹치게 덜 열림
+const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)=>{const S=shelter(x,z,e>0?PI*.75:-PI*.75,String(i+1),false,true,FD_K);S.loop=null;S.lw=CAPW-2;   // F-35 엄체호 1~16호: 이웃 문과 안 겹치게 덜 열림
   const lane=ln,L=FZ+FT,P1=shW(S,0,L+3),P2=shW(S,0,L+18),R=[[x,z,2],[P1[0],P1[1],4],[P2[0],P2[1],6]],qz=P2[1]-Math.min(12,Math.abs(lane-P2[0]));
   if(qz>NTWZ+22)R.push([lane,qz,7]);R.push([lane,NTWZ+16,8]);for(let k=1;k<R.length;k++)line(R[k-1][0],R[k-1][1],R[k][0],R[k][1],.3,yLineM,-.008);
   S.dep=(op={})=>{const w=polyV([...R,[lane-16,NTWZ,10],[-1373,NTWZ,12],[-1388,NTWZ-14,6],[-1388,RWZ2+RWW/2+20,5]],9);w[w.length-1][3]=5;const iH=w.length-1,RR=runwayRun(w,RWZ2,false,op.lo,op.vlo,false);
@@ -2946,8 +2947,8 @@ function initUnits(lod,F){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]],f22ab=[[.55
   for(const S of WHAS)add(S.no+'호','f15e','H','H3',{sh:S,dep:whDep(S),arr:{ex:400,tail:whTail(S)},tow:{c:[S.x,S.z],hd:0}},`${S.no}호 엄체호 (서쪽)`);
   const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:apDep(x),arr:{ex:1388,tail:grp==='AW'?apTail(x,20):grp==='AC'?apTail(x,14.6):aeTail(x)}},`${nm} ${i+1}번`);});
   ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 F-35 차양');ap(APRON_C,'AC','F-22 랩터 차양');
-  if(F('f16'))TWINS.forEach(T=>T.bays.forEach(b=>add(b.no,'f16','A','HS',{bh:b.H,dep:b.dep,arr:{side:'S',tail:b.tail},tow:{c:[b.wx,b.wz],hd:T.th}},`남쪽 쌍둥이 격납고 ${b.no}`)));
-  if(F('f35'))FDOME.forEach(S=>add(S.no+'호','f35','H','HF',{sh:S,dep:S.dep,arr:{side:'S',tail:S.tail},tow:{c:[S.x,S.z],hd:S.hd}},`${S.no}호 엄체호 (F-35)`));MKJ=mk;}
+  if(F('f16'))TWINS.forEach(T=>T.bays.forEach(b=>add(b.no,'f16','A','HS',{bh:b.H,dep:b.dep,arr:{side:'S',tail:b.tail},tow:{c:[b.wx,b.wz],hd:T.th}},`쌍둥이 격납고 ${b.no} (단지 ${+b.no.slice(1)>14?2:1})`)));
+  if(F('f35'))FDOME.forEach(S=>add('F'+S.no.padStart(2,'0'),'f35','H','HF',{sh:S,dep:S.dep,arr:{side:'S',tail:S.tail},tow:{c:[S.x,S.z],hd:S.hd}},`F-35 엄체호 ${S.no}호 (단지 ${+S.no>8?2:1})`));MKJ=mk;}
 let MKJ=null;
 // 렉 줄이기: 문 닫힌 엄체호 · 격납고 안에 서 있는 기체는 밖(45m 넘게 떨어진 곳)에서 안 보이므로 그리지 않음
 // 렉 줄이기 2: 멀리 있는 작은 물체(가로등 · 표지판 · 작은 장비 등)는 화면에 몇 점밖에 안 되므로 그리지 않음 (지도 볼 때는 모두 그림)
@@ -3069,7 +3070,7 @@ function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type,D=C
     if(T.tgt)h+=`<div class="st">${'②③'[n++-2]} 표적</div><div class="bt">${TARGETS.map((t,i)=>`<button class="b u${D.tgt===i?' on':''}" data-a="optgt" data-i="${i}">${t.nm}<small>북쪽 ${Math.round(Math.hypot(t.x,t.z)/1000)}km${t.eff==='msl'?' · 미사일 전력':t.eff==='air'?' · 항공 전력':''}</small></button>`).join('')}</div>`;
     if(T.dest)h+=`<div class="st">${'②③'[n++-2]} 목적지</div><div class="bt">${TRN_DESTS.map((t,i)=>`<button class="b${(D.dest||0)===i?' on':''}" data-a="opdest" data-i="${i}">${t.name}</button>`).join('')}</div>`;
     h+=`<div class="st">${'②③④'[n-2]} 편대 구성 — 격납고 · 주기 위치를 골라(같은 기종 최대 4대 · 대형기 1대) 역할을 정하고 ‘편대 추가’</div>`;
-    for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11 · 28호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~27호, 서쪽)','H3'],['서쪽 주기장 — F-16','AW'],['남쪽 쌍둥이 격납고 — F-16 (S01~S28)','HS'],['남쪽 이글루 엄체호 — F-35 (29~44호)','HF'],['F-22 랩터 차양 주기장 (A · B)','AC'],['동쪽 차양 주기장 — F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],["수송기 계류장 — C-17 · C-5","T"],['공중급유기 대대 — KC-330','K']]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;
+    for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11 · 28호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~27호, 서쪽)','H3'],['서쪽 주기장 — F-16','AW'],['쌍둥이 격납고 단지 1 · 2 — F-16 (S01~S28)','HS'],['F-35 엄체호 단지 1 · 2 — F-35 (1~16호)','HF'],['F-22 랩터 차양 주기장 (A · B)','AC'],['동쪽 차양 주기장 — F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],["수송기 계류장 — C-17 · C-5","T"],['공중급유기 대대 — KC-330','K']]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;
       UNITS.forEach((U,i)=>{if(U.grp!==sd)return;const on=CMD.sel.includes(i),busy=uBusy(U)||pkgBusy(i);h+=`<button class="b u${on?' on':''}${busy?' dis':''}" data-a="pick" data-u="${i}">${sd==='B'||sd==='T'||sd==='K'?U.no.replace('호기',''):U.no}<small>${U.F?U.J.cs+' 작전 중':U.J.svc?SVC_PH[U.J.svc.ph].replace(/^\S+ /,''):pkgBusy(i)?'편성됨':ANAME[U.type]}</small></button>`;});h+='</div>';}
     h+=`<div class="st" style="margin-top:8px">선택: <b>${sel.length?sel.map(U=>U.no).join(', ')+` — ${ANAME[ty]} ${sel.length}기`:'없음'}</b></div><div class="bt">${T.roles.map(k=>{const ok=!ty||misOK(k,ty);return `<button class="b${CMD.mis===k?' on':''}${ok?'':' dis'}" data-a="mis" data-m="${k}">${MIS[k].n}</button>`;}).join('')}</div>`;
     h+=`<div class="bt"><span class="st" style="margin-right:6px">이륙 활주로</span>${['L','R'].map(r=>`<button class="b${CMD.rw===r?' on':''}" data-a="rw" data-r="${r}">13${r}${r==='L'?' (북쪽)':' (남쪽)'}</button>`).join('')}</div>`;
@@ -4045,7 +4046,7 @@ function openMap(v){mapOpen=v;$('map').hidden=!v;$('hud').hidden=v;
 let trBuf='',trTimer=0;function goBuf(){clearTimeout(trTimer);const d=TRAVEL[+trBuf-1];trBuf='';$('trBuf').textContent='';if(d)travelTo(d);}
 function travelTo(d){if(d[4]==='tower'){openMap(false);setTower(true);return;}if(towerMode)setTower(false);pos.set(d[1],1.7,d[2]);yaw=d[3];pitch=-.04;crouch=false;openMap(false);toast(d[0]);}
 renderer.domElement.addEventListener('wheel',e=>{if(!mapOpen){if(st.playing){e.preventDefault();setZoom(ZOOM*(1-e.deltaY*.0015));}return;}e.preventDefault();MV.h=Math.max(30,Math.min(1100,MV.h*(1+e.deltaY*.0012)));},{passive:false});
-let mapPts=null;const getPts=()=>mapPts||(mapPts=[...MAP_LABELS.map(([n,x,z])=>({n,x,z,go:null})),...[...TRAVEL,...HELIS.map(H=>[`헬기 ${H.no} (${H.cs})`,H.x,H.z-22,PI])].map((d,i)=>({n:`${i+1} · ${d[0]}`,x:d[1],z:d[2],go:d}))]);
+let mapPts=null;const getPts=()=>mapPts||(mapPts=[...MAP_LABELS.map(([n,x,z])=>({n,x,z,go:null})),...TRAVEL.map((d,i)=>({n:`${i+1} · ${d[0]}`,x:d[1],z:d[2],go:d}))]);
 function drawMapLabels(){const W=innerWidth,H=innerHeight,v=new THREE.Vector3();
   $('mapLabels').innerHTML=getPts().map((p,i)=>{v.set(p.x,0,p.z).project(mapCam);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return '';
     return `<div class="lb${p.go?' go':''}" data-i="${i}" style="left:${(v.x+1)/2*W}px;top:${(1-v.y)/2*H}px">${p.n}</div>`;}).join('')+liveLabels().map(p=>{v.set(p.x,0,p.z).project(mapCam);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return '';return `<div class="lb ${p.c}" style="left:${(v.x+1)/2*W}px;top:${(1-v.y)/2*H-16}px">${p.n}</div>`;}).join('');
@@ -4053,12 +4054,19 @@ function drawMapLabels(){const W=innerWidth,H=innerHeight,v=new THREE.Vector3();
   me.style.transform=`rotate(${Math.atan2(-Math.sin(yaw),Math.cos(yaw))}rad)`;}
 $('mapLabels').addEventListener('click',e=>{const b=e.target.closest('.lb.go');if(b)travelTo(getPts()[+b.dataset.i].go);});
 $('mapClose').onclick=()=>openMap(false);
-const TRAVEL=[['작전본부 · 합참의장실',HQ.x-8,HQ.z,-PI/2],["엄체호 07 (내 F-15K)",15,-8+DZ07,.49+PI/2],['알러트(비상대기) 단지',ACX+30,ACZ+30,PI/4],['제3 엄체호 단지 (20~27, 서쪽)',-1200,120,0],['제102전투비행대대 본부',-80,46,0],["유류 트럭 주차장",1025,62,0],["제1 엄체호 단지 (01~11 · 28)",-200,40,PI],['제2 엄체호 단지 (12~19)',300,40,PI],['서쪽 주기장 F-16',-765,80,PI],['동쪽 차양 주기장 F-35',330,84,PI],
-  ['폭격기 대대 주기장 (B-52 · B-1B)',-680,600,0],['B-2 격납고',-390,612,0],['B-52 폭격기',-811,675,0],["B-1B 폭격기",-721,675,0],['B-2 폭격기 (격납고)',-381,660,0],['남쪽 알러트 대기실',-1428,662,2.62],...SA_F22.map(([x,z],i)=>[`F-22 알러트 격납고 ${i+1} (스톰${i+1})`,-1446,z,PI/2]),...SA_F35.map(([x,z],i)=>[`F-35 알러트 격납고 ${i+1} (번개${i+1})`,x,670,PI]),...[-920,-1010,-1100].map((x,i)=>[`B-52 폭격기 ${i+2}호기 (서쪽)`,x+9,600,PI]),['항공기 종합정비동',-1212,700,PI],['공중급유기 주기장 (KC-330 ×4)',38,590,PI],...KCX.map((x,i)=>[`KC-330 ${i+1}호기`,x+14,595,PI]),['제261공중급유비행대대 본부',15,728,PI],['비행단 본부 정문 · 광장',HQ.x+8.2,HQ.z+26,0],['헬기 대대 (UH-60 · AH-64 · CH-47)',230+HO,600,PI],['남쪽 쌍둥이 격납고 (F-16)',480,612,PI],['라스트 찬스 점검 구역',-1180,150,PI*.85],['폭격기 대대 본부 · 생활관',-760,726,PI],["C-17 화물칸 (뒤 램프)",770,70,PI],["C-17 수송기 계류장",807,88,PI],["C-5 갤럭시 수송기",992,142,0],["제251수송비행대대 본부",922,-6,0],["방공포병대대 본부",1250,126,0],['관제탑',TWR.x,TWR.z+22,0],['활주로 13L 시단',-1360,RWZ,-PI/2],['활주로 13R 시단',-1360,RWZ2,-PI/2],
-  ['패트리어트 방공 포대',1240,72,0],['관제탑 관제석 (직접 관제)',TWR.x,TWR.z,PI,'tower'],...HAS_DEF.map(([no,lp,x,z,hd])=>{const S={x,z,c:Math.cos(hd),s:Math.sin(hd)},q=shW(S,6,FZ+FT+9);return [`엄체호 ${no}호`,q[0],q[1],hd+PI];}),...WHAS.map(S=>[`엄체호 ${S.no}호 (서쪽)`,S.x+6,S.z+FZ+FT+9,PI]),...FDOME.map(S=>{const q=shW(S,4,FZ+FT+9);return [`엄체호 ${S.no}호 (F-35)`,q[0],q[1],S.hd+PI];})];
+// 지도 바로 가기 (사령관 지정): 단지 · 구역마다 하나씩만
+const hasFront=(no,d)=>{const [,,x,z,hd]=HAS_DEF.find(h=>h[0]===no);return [x+Math.sin(hd)*(FZ+FT+d),z+Math.cos(hd)*(FZ+FT+d),hd];};
+const TRAVEL=[["엄체호 07 (내 F-15K)",15,-8+DZ07,.49+PI/2],['비행단 본부 정문 · 광장',HQ.x+8.2,HQ.z+26,0],['제102전투비행대대 본부',-80,46,0],['관제탑 관제석 (직접 관제)',TWR.x,TWR.z,PI,'tower'],['알러트(비상대기) 단지',ACX+30,ACZ+30,PI/4],
+  ['제1 엄체호 단지 (01~11 · 28)',...hasFront('06',22)],['제2 엄체호 단지 (12~19)',...hasFront('16',22)],['제3 엄체호 단지 (20~27, 서쪽)',-1200,120,0],['서쪽 주기장 F-16',-765,80,PI],
+  ['F-22 차양 A',-394,84,PI],['F-22 차양 B',-71,84,PI],['F-35 차양 A',178,84,PI],['F-35 차양 B',390,84,PI],['정비고',432,15,0],['소방대 · 공병대대',555,55,0],
+  ["유류 트럭 주차장",1025,62,0],["제251수송비행대대 본부",922,-6,0],['패트리어트 방공 포대',1240,72,0],
+  ['라스트 찬스 — 13L 서쪽 끝',-1180,150,PI*.85],['라스트 찬스 — 31R 동쪽 끝',1180,150,-PI*.85],['라스트 찬스 — 13R 서쪽 끝',-1180,575,PI*.15],['라스트 찬스 — 31L 동쪽 끝',1180,575,-PI*.15],
+  ['활주로 13L 시단',-1360,RWZ,-PI/2],['활주로 13R 시단',-1360,RWZ2,-PI/2],
+  ['공중급유기 주기장 (KC-330 ×4)',38,590,PI],['폭격기 대대 주기장 (B-52 · B-1B)',-680,600,0],['B-2 격납고',-325,605,PI],['남쪽 알러트 (F-22 · F-35)',-1400,650,PI*.75],['헬기 대대 (UH-60 · AH-64 · CH-47)',230+HO,600,PI],
+  ['쌍둥이 격납고 단지 1 (S01~S14)',306,690,PI],['쌍둥이 격납고 단지 2 (S15~S28)',498,699,PI],['F-35 엄체호 단지 1 (1~8호)',674.7,686,0],['F-35 엄체호 단지 2 (9~16호)',787.5,686,0]];
 const MAP_LABELS=[["엄체호 07",0,-8+DZ07],['비행단 본부',HQ.x,HQ.z],['남쪽 알러트 대기실',-1438,680],['공중급유기 대대',15,700],...HAS_DEF.map(([no,lp,x,z])=>[`HAS ${no}`,x,z]),['제1 엄체호 단지',-390,-300],['제2 엄체호 단지',180,-300],
   ['알러트 단지',ACX,ACZ],['제103전투비행대대',-1358,36],...WHAS.map(S=>[`HAS ${S.no}`,S.x,S.z]),['제102전투비행대대',-80,22],["유류 트럭",1025,26],['F-35 차양 A',178,100],['F-35 차양 B',390,100],["F-22 차양 A",-394,100],['F-22 차양 B',-71,100],['패트리어트 포대',1240,-8],['활주로 13R/31L',0,RWZ2-32],['활주로 13L/31R',0,RWZ-32],['평행 유도로',-700,NTWZ],
-  ['폭격기 대대',-680,BZ-50],['B-52',-820,BZ],['B-52',-920,BZ],['B-52',-1010,BZ],['B-52',-1100,BZ],['종합정비동',-1212,724],['남쪽 알러트 F-22',-1480,612],['남쪽 알러트 F-35',-1330,690],["B-1B",-730,BZ],["B-1B",-655,BZ],["B-1B",-580,BZ],["B-1B",-505,BZ],['B-2 격납고',-390,BZ],['B-2 격납고',-260,BZ],['F-16',-765,96],['헬기 대대',230+HO,640],['쌍둥이 격납고 (F-16)',470,690],['F-35 엄체호 (29~44)',730,598],['남쪽 비행대대 본부',378,601],['남쪽 격납고 정비동',586,607],...FDOME.map(S=>[`HAS ${S.no}`,S.x,S.z]),...TWINS.map((T,i)=>[`S${String(i*2+1).padStart(2,'0')}·${String(i*2+2).padStart(2,'0')}`,T.cx,T.cz]),['제110전투비행대대',146,44],['제123전투비행대대',-839,56],['제38항공정비대대',-697,56],['제111전투비행대대',-397,28],...Object.values(LCZONES).map(Z=>['라스트 찬스',...Z.P(-1243,192)]),["C-5 갤럭시",992,92],["수송대대",922,-28],["방공포병대대",1250,100],['F-16 주기장',-765,96],['대대 본부 · 생활관',-700,BNZ],["C-17 계류장",807,96],['관제탑',TWR.x,TWR.z],['소방대 · 공병대대',555,24],["정비고",432,-34],["유류 저장소",1025,-51],['유도로',-600,150]];
+  ['폭격기 대대',-680,BZ-50],['B-52',-820,BZ],['B-52',-920,BZ],['B-52',-1010,BZ],['B-52',-1100,BZ],['종합정비동',-1212,724],['남쪽 알러트 F-22',-1480,612],['남쪽 알러트 F-35',-1330,690],["B-1B",-730,BZ],["B-1B",-655,BZ],["B-1B",-580,BZ],["B-1B",-505,BZ],['B-2 격납고',-390,BZ],['B-2 격납고',-260,BZ],['F-16',-765,96],['헬기 대대',230+HO,640],['남쪽 비행대대 본부',378,601],['남쪽 격납고 정비동',586,607],...FDOME.map(S=>[`F-35 ${S.no}`,S.x,S.z]),...TWINS.map((T,i)=>[`S${String(i*2+1).padStart(2,'0')}·${String(i*2+2).padStart(2,'0')}`,T.cx,T.cz]),['제110전투비행대대',146,44],['제123전투비행대대',-839,56],['제38항공정비대대',-697,56],['제111전투비행대대',-397,28],...Object.values(LCZONES).map(Z=>['라스트 찬스',...Z.P(-1243,192)]),["C-5 갤럭시",992,92],["수송대대",922,-28],["방공포병대대",1250,100],['F-16 주기장',-765,96],['대대 본부 · 생활관',-700,BNZ],["C-17 계류장",807,96],['관제탑',TWR.x,TWR.z],['소방대 · 공병대대',555,24],["정비고",432,-34],["유류 저장소",1025,-51],['유도로',-600,150]];
 // 3인칭 시점: 내 모습(사령관)을 뒤에서 비춤. 벽에 막히면 카메라가 앞으로 당겨짐
 let TP=false;const AV={g:new THREE.Object3D(),v:0,x:0,z:0,P:null};
 function tpTick(dt){const on=TP&&!boarded&&!towerMode;if(on&&!AV.P){AV.P=mkPerson(pos.x,pos.z,yaw+PI,{uni:pM.olive});AV.P.mode='idle';AV.x=pos.x;AV.z=pos.z;}const P=AV.P;if(!P)return;P.g.visible=on;if(!on){P.att=null;return;}
