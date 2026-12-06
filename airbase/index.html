@@ -551,7 +551,7 @@ for(const s of[-1,1])for(const dz of[-7,7])line(s*(RWL/2-400)-30,RWZ+dz,s*(RWL/2
 // 칸마다 정비사 둘(라스트 찬스 크루): 날개 끝 바깥에서 대기하다 기체가 서면 다가간다
 line(-1400,TWZ,1400,TWZ,.3,yLineM,-.008);
 for(const x of HCON)line(x,52,x,138,.3,yLineM,-.007);
-for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[770,845,945,1040])line(x,70,x,138,.3,yLineM,-.01);line(650,88,650,138,.3,yLineM,-.01);line(100,88,650,88,.3,yLineM,-.01);
+for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[770,845,945,1040])line(x,70,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(100,82,650,82,.3,yLineM,-.01);
 for(const x of[-1388,-400,400,1388])line(x,162,x,RWZ-RWW/2,.3,yLineM,-.009);
 line(0,FZ+FT,0,LANEZ,.3,yLineM,-.01);
 {const hs=canvasTex(256,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#d2a21c';g.fillRect(0,4,w,5);g.fillRect(0,14,w,5);for(let x=0;x<w;x+=24){g.fillRect(x,28,14,5);g.fillRect(x,38,14,5);}});
@@ -819,7 +819,7 @@ building(640,20,48,9,18,16,3);building(760,22,26,8,16,8,2);building(860,-30,60,1
   line(x,0,x,62,.3,yLineM,-.008);line(305,24,x-6,24,.3,yLineM,-.008);for(const sx of[-1,1])line(x+sx*40,4,x+sx*40,50,.2,wLineM,-.008);}
 // 비행대기선 차양(선쉐이드) 3칸
 // 차양 주기장(선쉐이드): 칸마다 독립된 캔틸레버 지붕 — 뒤쪽 H형강 기둥 + 테이퍼 보 + 경사 버팀대 + 골강판 지붕(뒤로 물매) + 앞 처마(칸 번호 · 파란 띠) + 빗물받이 + 천장 조명
-function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=79,zf=129,D=zf-zb+3,zc=(zb+zf)/2+1.5,H=9.2,sl=-.035;
+function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=79,zf=112,D=zf-zb+3,zc=(zb+zf)/2+1.5,H=9.2,sl=-.035;
   const ribT=canvasTex(256,64,(g,w,h)=>{for(let x=0;x<w;x+=16){const gr=g.createLinearGradient(x,0,x+16,0);gr.addColorStop(0,'#8f9496');gr.addColorStop(.45,'#dfe3e4');gr.addColorStop(1,'#8f9496');g.fillStyle=gr;g.fillRect(x,0,16,h);}stain(g,w,h,4,'rgba(80,70,50,A)',.12);},[bw/4,1]);
   const deckM=M(0xffffff,.42,.62,{map:ribT}),under=M(0xa4a9ad,.7,.4),stl=M(0x46505a,.42,.72),fas=M(0x262d33,.55,.45),strip=M(0x2456a8,.45,.3),hz=M(0xe3b21f,.6,.2);
   for(let i=0;i<=n;i++){const x=x0+bw*i;
@@ -833,14 +833,14 @@ function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=79,zf=129,D=zf-
     const t=canvasTex(256,96,(g,W,Hh)=>{g.fillStyle='#262d33';g.fillRect(0,0,W,Hh);g.fillStyle='#ffd23a';g.font='bold 56px sans-serif';g.textAlign='center';g.fillText(`${tag} ${String(first+i).padStart(2,'0')}`,W/2,68);});
     const s=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.15),new THREE.MeshBasicMaterial({map:t}));s.position.set(cx,H+.66+(D/2)*.035,zf+3.17);scene.add(s);
     for(const dz of[-14,0,14])for(const dx of[-bw/4,bw/4])LL.push([cx+dx,H+.88+(zc+dz-zc)*.035,zc+dz]);
-    line(cx-3.5,119,cx+3.5,119,.35,wLineM,-.006);}
+    line(cx-3.5,111,cx+3.5,111,.35,wLineM,-.006);}
   inst(new THREE.BoxGeometry(1.5,.1,.55),lampM,LL);
   const t=canvasTex(1024,112,(g,W,Hh)=>{g.fillStyle='#16283a';g.fillRect(0,0,W,Hh);g.fillStyle='#fff';g.font='bold 60px sans-serif';g.textAlign='center';g.fillText(title,W/2,78);});
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(x1-x0-6,26),2.85),new THREE.MeshBasicMaterial({map:t}));sg.position.set((x0+x1)/2,H+3.1+(D/2)*.035,zf+2.6);scene.add(sg);
   for(const sx of[-1,1])box(.3,2.4,.3,stl,(x0+x1)/2+sx*Math.min(x1-x0-6,26)/2.2,H+1.9+(D/2)*.035,zf+2.5);}
 sunshade(102.5,252.5,6,'F-35',1,'F-35 라이트닝 차양 주기장 A');sunshade(325,455,5,'F-35',7,'F-35 라이트닝 차양 주기장 B');
 // F-22 랩터 차양 주기장 (제1 엄체호 단지 아래 빈 주기장): 뒤쪽 기둥 캔틸레버 + 칸마다 둥근 볼트 지붕 + 앞 처마 LED 띠 + 칸 번호 · 대형 간판
-function sunshadeR(x0,x1,n,first,title){const bw=(x1-x0)/n,zb=75,zf=130,D=zf-zb,H=10.5,zc=(zb+zf)/2,rise=1.9,stl=M(0x3a434c,.38,.78),fas=M(0x1b2229,.5,.5),gd=M(0xe3b21f,.6,.2);
+function sunshadeR(x0,x1,n,first,title){const bw=(x1-x0)/n,zb=75,zf=113,D=zf-zb,H=10.5,zc=(zb+zf)/2,rise=1.9,stl=M(0x3a434c,.38,.78),fas=M(0x1b2229,.5,.5),gd=M(0xe3b21f,.6,.2);
   const deckT=canvasTex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#98a0a6');gr.addColorStop(.5,'#eef1f3');gr.addColorStop(1,'#98a0a6');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(60,70,80,.22)';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,2);},[1,4]);
   const deckM=M(0xffffff,.4,.55,{map:deckT,side:THREE.DoubleSide}),ledM=new THREE.MeshBasicMaterial({color:0x6cc8ff});
   for(let i=0;i<=n;i++){const x=x0+bw*i;
@@ -857,8 +857,8 @@ function sunshadeR(x0,x1,n,first,title){const bw=(x1-x0)/n,zb=75,zf=130,D=zf-zb,
     box(w,1.1,.35,fas,cx,H+.75,zf+2);
     const t=canvasTex(256,96,(g,W,Hh)=>{g.fillStyle='#1b2229';g.fillRect(0,0,W,Hh);g.fillStyle='#7fd0ff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText(`F-22 ${String(first+i).padStart(2,'0')}`,W/2,68);});
     const s=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.0),new THREE.MeshBasicMaterial({map:t}));s.position.set(cx,H+.75,zf+2.19);scene.add(s);
-    for(const dz of[-18,-4,10,22])LL.push([cx,H+.85+rise,zc+dz]);
-    line(cx-3.5,119,cx+3.5,119,.35,wLineM,-.006);line(cx,96,cx,138,.3,yLineM,-.01);}
+    for(const dz of[-14,-2,10])LL.push([cx,H+.85+rise,zc+dz]);
+    line(cx-3.5,111,cx+3.5,111,.35,wLineM,-.006);line(cx,96,cx,138,.3,yLineM,-.01);}
   inst(new THREE.BoxGeometry(1.6,.1,.6),lampM,LL);
   box(x1-x0+.8,.12,.14,ledM,(x0+x1)/2,H+.14,zf+2.22);box(x1-x0+.8,.08,.12,ledM,(x0+x1)/2,H+1.36,zf+2.22);   // 앞 처마 LED 띠 (위 · 아래)
   const tt=canvasTex(1024,160,(g,W,Hh)=>{g.fillStyle='#0f161c';g.fillRect(0,0,W,Hh);g.fillStyle='#4fb8ff';g.fillRect(0,Hh-10,W,10);g.fillStyle='#fff';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(title,W/2,90);g.fillStyle='#9fb4c4';g.font='28px sans-serif';g.fillText('ROKAF 11TH FIGHTER WING · F-22 RAPTOR',W/2,136);});
@@ -1202,7 +1202,7 @@ function loftMesh(S,map,mat,uvf){const R=AF.length,pos=[],uv=[],idx=[];
   const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;return m;}
 let C5MAT=null;const C5S=[];
 function c5Galaxy(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
-  if(!C5MAT){const pan=canvasTex(1024,512,(q,w,h)=>{q.fillStyle='#7b8187';q.fillRect(0,0,w,h);q.strokeStyle='rgba(38,42,46,.38)';q.lineWidth=1.3;
+  if(!C5MAT){const pan=canvasTex(1024,512,(q,w,h)=>{q.fillStyle="#8a9096";q.fillRect(0,0,w,h);q.strokeStyle="rgba(38,42,46,.38)";q.lineWidth=1.3;
       for(let i=0;i<=w;i+=w/40){q.beginPath();q.moveTo(i,0);q.lineTo(i,h);q.stroke();}for(let j=0;j<=h;j+=h/8){q.beginPath();q.moveTo(0,j);q.lineTo(w,j);q.stroke();}
       q.fillStyle='rgba(34,38,42,.22)';for(let i=0;i<w;i+=w/40)for(let j=0;j<h;j+=6)q.fillRect(i+3,j,1.4,1.4);
       for(let i=0;i<14;i++){q.fillStyle=`rgba(${100+Math.random()*30|0},${106+Math.random()*30|0},${112+Math.random()*30|0},.25)`;q.fillRect(Math.random()*w,Math.random()*h,w/40*(1+Math.random()*3),h/8);}
@@ -1213,8 +1213,8 @@ function c5Galaxy(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rota
   // 동체 단면: [반폭, 바닥 높이, 지붕 높이] — 무릎 꿇는 착륙장치라 바닥이 낮음 · 뒤는 위로 솟는 꼬리 원뿔 · 앞은 둥근 기수(바이저)
   // 기수(z 27~): 평평한 지붕 → 조종석 앞유리에서 가파르게 꺾임(u .4~.58) → 그 아래 완만하고 길게 뾰족해짐. 바닥은 평평하다 앞에서 올라감. 평면도는 일찍부터 좁아져 끝이 뾰족
   const sec=zz=>{if(zz>=27){const u=Math.min(1,(zz-27)/(ZN-27)),cl=v=>Math.max(0,Math.min(1,v)),sm=v=>v*v*(3-2*v);
-      const yt=u<.4?10.25-.25*sm(cl(u/.4)):u<.58?10.0-1.45*((u-.4)/.18)-.0*0:8.55-2.55*Math.pow((u-.58)/.42,1.35);
-      return [3.55*Math.pow(Math.max(0,1-Math.pow(cl((u-.2)/.8),1.7)),.6),2.05+3.6*Math.pow(cl((u-.35)/.65),2.2),yt];}   // 실제 C-5 기수: 바닥은 거의 평평하다가 끝에서 둥글게 올라가고, 윗선은 조종석 창 뒤에서 완만히 → 창 앞에서 둥글게 내려와 뭉툭한 기수 끝이 동체 가운데보다 약간 낮음
+      const yc=5.6,el=v=>Math.sqrt(Math.max(0,1-v*v)),yt=u<.45?10.25-.2*sm(cl(u/.45)):u<.6?10.05-1.15*((u-.45)/.15):yc+(8.9-yc)*el((u-.6)/.4);   // 사진 기준: 평평한 지붕 → 가파른 조종석 앞유리 → 둥글게 내려오는 뭉툭한 바이저 기수
+      return [3.55*Math.pow(Math.max(0,1-Math.pow(cl((u-.15)/.85),2.4)),.5),yc-(yc-2.05)*Math.pow(Math.max(0,1-Math.pow(cl((u-.25)/.75),2.2)),.5),yt];}   // 실제 C-5 기수: 바닥은 거의 평평하다가 끝에서 둥글게 올라가고, 윗선은 조종석 창 뒤에서 완만히 → 창 앞에서 둥글게 내려와 뭉툭한 기수 끝이 동체 가운데보다 약간 낮음
     if(zz>=-14)return [3.55,2.05,10.25];const t=(-14-zz)/(-14-ZT);return [3.55*(1-.82*Math.pow(t,1.15)),2.05+6.6*Math.pow(t,1.25),10.25-.9*t];};
   const E=2/2.4,NS=110,NR=40,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const s=i/NS,zz=ZT+(ZN-ZT)*(.5-.5*Math.cos(PI*s)),[a,yb,yt]=sec(zz),yc=(yb+yt)/2,hh=(yt-yb)/2,E1=zz<27?E:2/(2.4-.5*Math.min(1,(zz-27)/(ZN-27)));   // 기수 끝으로 갈수록 둥근 단면
@@ -1440,7 +1440,7 @@ for(const S of HAS){const hd=heading(S);
 for(const [x] of APRON_W)for(const sd of[-1,1]){const xs=x+sd*9.8;let z=104+rnd()*2;for(let i=0;i<2+(rnd()<.5);i++){const n=pick(OUT.filter(q=>q!=='msl'&&q!=='tug')),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>129)break;add(n,xs,zc,rnd()<.5?0:PI);z=zc+t.fz+1.2+rnd()*2;}
   add('cone',x+sd*6.6,117,0,false);}
 // 동쪽 차양: 칸 사이(25m) 가운데
-for(const [x] of [...APRON_E,[475],[600]]){const xs=x+12.5;if(xs>395&&xs<445)continue;if(xs>612)continue;let z=106+rnd()*1.5;for(let i=0;i<2;i++){const n=pick(['tool','fire','n2','drums','ammo','acu','hyd','crate']),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>121.5)break;add(n,xs,zc,0);z=zc+t.fz+1.0+rnd()*1.5;}}
+for(const [x] of [...APRON_E,[475],[600]]){const xs=x+12.5;if(xs>395&&xs<445)continue;if(xs>612)continue;let z=98+rnd()*1.5;for(let i=0;i<2;i++){const n=pick(['tool','fire','n2','drums','ammo','acu','hyd','crate']),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>113.5)break;add(n,xs,zc,0);z=zc+t.fz+1.0+rnd()*1.5;}}
 for(const x of[475,600])add('chockS',x,113.6,0,false);
 // 폭격기: 오른쪽 날개 아래 · B-2 격납고 벽 쪽
 // 폭격기 사이(날개 끝 바깥) 정비 구역 — 출발·도착 경로 밖
@@ -1474,7 +1474,7 @@ for(const S of HAS){const hd=heading(S),c=shW(S,0,0);
   if(S.open){const q=shW(S,10,30);per(q[0],q[1],hd+.4,{uni:pM.cover,mode:'talk'});const q2=shW(S,11.3,31);per(q2[0],q2[1],hd+PI+.4,{uni:pM.flight,mode:'talk'});}}
 // 주기 기체 옆 (날개 끝 바깥 — 기체가 움직여도 비켜 있는 자리)
 for(const [x] of APRON_W){per(x-7.3,118,face(x-7.3,118,x,112),{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});if(rnd()<.75)per(x+7.3,108+rnd()*12,-PI/2,{uni:pick(UN),mode:pick(['work','idle','kneel'])});}
-for(const [x] of APRON_E){per(x+7.8,117,face(x+7.8,117,x,112),{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});if(rnd()<.6)per(x-7.8,106+rnd()*10,PI/2,{uni:pick(UN),mode:pick(['work','kneel'])});}
+for(const [x] of APRON_E){per(x+7.8,109,face(x+7.8,109,x,104),{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});if(rnd()<.6)per(x-7.8,98+rnd()*10,PI/2,{uni:pick(UN),mode:pick(['work','kneel'])});}
 for(const [x,sp] of[[-1100,28.5],[-1010,28.5],[-920,28.5],[-820,28.5],[-730,21.3],[-655,21.3],[-580,21.3],[-505,21.3]]){per(x-sp-4,BZ-14,PI,{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});per(x+sp+2.5,BZ-3,-PI/2,{uni:pM.cover,mode:'work'});per(x+sp+2.8,BZ+4,-PI/2,{uni:pM.olive,vest:pM.vest,mode:'kneel'});}
 for(const xm of[-766,-675,-585]){per(xm+1,BZ+12,.3,{uni:pM.flight,mode:'talk'});per(xm+2.4,BZ+13.2,PI+.3,{uni:pM.flight,mode:'talk'});per(xm-1.5,BZ-14,PI/2,{uni:pick(UN),mode:'work'});}
 for(const H of B2H){per(H.x+30.5,H.z+2,-PI/2,{uni:pM.cover,mode:'work'});per(H.x-30.5,H.z-4,PI/2,{uni:pM.olive,mode:'kneel'});per(H.x-31,H.z+6,PI/2,{uni:pM.cover,vest:pM.vest,mode:'idle'});per(H.x+H.W/2-4,H.z+H.D/2+4,0,{uni:armyM,helm:pM.helm,rifle:true});}
@@ -1634,10 +1634,10 @@ const kcTail=x=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[x+44,NTWZ,8],[x,NTWZ+36,4
 // KC-330 (A330 MRTT) — 기본 도형으로 만든 모델 (기수 +z). 공군 회색 도장(저시인성 표식) · 매끈한 동체(회전체) · 엔진 나셀 · 날개 끝 윙렛 · 급유 포드 · 붐. 바퀴는 따로 만들어 굴러감
 const KC_ZN=29.4,KC_ZT=-31.2;
 const kcSkin=canvasTex(1024,2048,(g,W,H)=>{const V=z=>(1-(z-KC_ZT)/(KC_ZN-KC_ZT))*H,U=u=>u*W;
-  g.fillStyle='#737b82';g.fillRect(0,0,W,H);
+  g.fillStyle="#bcc1c5";g.fillRect(0,0,W,H);
   const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(40,44,48,.28)');gr.addColorStop(.2,'rgba(40,44,48,0)');gr.addColorStop(.8,'rgba(40,44,48,0)');gr.addColorStop(1,'rgba(40,44,48,.28)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.fillStyle='#7d858c';g.fillRect(0,0,W,V(28.0));g.fillStyle='rgba(30,34,38,.28)';g.fillRect(0,V(28.0)-1,W,2);   // 레이돔 (기수 끝만)
-  g.strokeStyle='rgba(30,34,38,.22)';g.lineWidth=1.4;for(let z=-26;z<27;z+=1.6){g.beginPath();g.moveTo(0,V(z));g.lineTo(W,V(z));g.stroke();}
+  g.fillStyle="#c4c8cb";g.fillRect(0,0,W,V(28.3));g.fillStyle='rgba(30,34,38,.28)';g.fillRect(0,V(28.0)-1,W,2);   // 레이돔 (기수 끝만)
+  g.strokeStyle="rgba(30,34,38,.1)";g.lineWidth=1.2;for(let z=-26;z<27;z+=1.6){g.beginPath();g.moveTo(0,V(z));g.lineTo(W,V(z));g.stroke();}
   for(const u of[.12,.22,.4,.6,.78,.88]){g.beginPath();g.moveTo(U(u),V(27));g.lineTo(U(u),V(-26));g.stroke();}
   for(const [u0,dir] of[[.3018,1],[.6982,-1]]){
     g.fillStyle='#24292e';for(let z=-15.5;z<19.5;z+=.53){if(Math.abs(z-6.5)<1.2||Math.abs(z+3)<.7)continue;g.fillRect(U(u0)-8,V(z)-5,16,10);}
@@ -1652,7 +1652,7 @@ const kcSkin=canvasTex(1024,2048,(g,W,H)=>{const V=z=>(1-(z-KC_ZT)/(KC_ZN-KC_ZT)
     g.fillStyle='#3a4046';g.fillRect(U(.5)-3,V(26.38),6,V(25.62)-V(26.38));}
   g.fillStyle='rgba(225,180,40,.55)';g.fillRect(U(.5)-3,V(-15),6,V(-24)-V(-15));
   stain(g,W,H,18,'rgba(60,62,60,A)',.08);speck(g,W,H,9000,.05);});
-function mkKC(no=1){const G=new THREE.Group(),body=M(0xffffff,.5,.32,{map:kcSkin}),grey=M(0x6f777e,.5,.32),dk=M(0x1e2226,.4,.4),eng=M(0x6a7278,.42,.5),lip=M(0xb8bdc1,.3,.8),tyre=M(0x1b1b1b,.9,0),hub=M(0xd0d0d0,.5,.4),wM=M(0x737b82,.52,.32);wM.side=THREE.DoubleSide;const whl=[];G.userData.whl=whl;
+function mkKC(no=1){const G=new THREE.Group(),body=M(0xffffff,.5,.32,{map:kcSkin}),grey=M(0xa9aeb2,.5,.3),dk=M(0x1e2226,.4,.4),eng=M(0xb3b8bc,.42,.4),lip=M(0xb8bdc1,.3,.8),tyre=M(0x1b1b1b,.9,0),hub=M(0xd0d0d0,.5,.4),wM=M(0xb0b5b9,.5,.3);wM.side=THREE.DoubleSide;const whl=[];G.userData.whl=whl;
   const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o;};
   const plan=(pts,th,bv=0)=>{const s=new THREE.Shape();pts.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));return new THREE.ExtrudeGeometry(s,bv?{depth:th,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:2}:{depth:th,bevelEnabled:false});};
   // 동체: 회전체 + 꼬리 위로 치켜든 형상(업스윕)
@@ -1660,8 +1660,7 @@ function mkKC(no=1){const G=new THREE.Group(),body=M(0xffffff,.5,.32,{map:kcSkin
   const fg=new THREE.LatheGeometry(prof.map(([z,r])=>new THREE.Vector2(r,z)),48);fg.rotateX(PI/2);
   // A330 기수: 윗선은 조종석 창에서 비스듬히 내려가고 아랫선은 완만히 올라가 기수 끝이 중심선보다 낮음 (단면: 윗선 · 아랫선 · 반폭)
   // 지붕선이 조종석 창 위에서 꺾여 가파른 앞유리 → 창 아래에서 다시 꺾여 완만하고 길게 뾰족해지는 기수 (평면도도 일찍부터 좁아짐)
-  const NOSE=[[20,2.82,-2.82,2.82],[23.6,2.8,-2.8,2.8],[24.3,2.74,-2.78,2.76],[24.6,2.64,-2.76,2.72],[25.5,2.08,-2.7,2.58],[26.4,1.4,-2.6,2.36],[27.0,1.06,-2.45,2.12],[27.6,.72,-2.22,1.82],
-    [28.2,.36,-1.92,1.44],[28.7,.04,-1.58,1.04],[29.05,-.24,-1.24,.66],[29.28,-.46,-.94,.32],[KC_ZN,-.66,-.74,0]];
+  const NOSE=[[20,2.82,-2.82,2.82]];{const z0=22.6,yc=-.5;for(let k=1;k<=30;k++){const t=k/30,z=z0+(KC_ZN-z0)*t;NOSE.push([z,yc+(2.8-yc)*Math.pow(Math.max(0,1-Math.pow(t,1.55)),.6),yc+(-2.8-yc)*Math.pow(Math.max(0,1-Math.pow(t,2.4)),.5),2.82*Math.pow(Math.max(0,1-Math.pow(t,2.1)),.5)]);}}   // 사진 기준 A330 기수: 둥근 총알형, 윗선은 조종석 창에서 일찍 내려오고 끝은 중심선보다 약간 아래
   const noseAt=z=>{for(let k=1;k<NOSE.length;k++)if(z<=NOSE[k][0]+1e-4){const a=NOSE[k-1],c=NOSE[k],t=(z-a[0])/(c[0]-a[0]);return [0,1,2,3].map(j=>a[j]+(c[j]-a[j])*t);}return NOSE[NOSE.length-1];};
   {const p=fg.attributes.position,uv=fg.attributes.uv;for(let i=0;i<p.count;i++){const z=p.getZ(i);let x=p.getX(i),y=p.getY(i);if(z<-14)y+=Math.pow((-14-z)/17.2,1.4)*1.5;
     if(z>20){const r=Math.hypot(x,y),[,tp,bt,hw]=noseAt(z),nx=r>1e-5?x/r:0,ny=r>1e-5?y/r:1;x=nx*hw;y=(tp+bt)/2+ny*(tp-bt)/2;p.setX(i,x);}
@@ -1686,7 +1685,7 @@ function mkKC(no=1){const G=new THREE.Group(),body=M(0xffffff,.5,.32,{map:kcSkin
     add(plan([[1.1*sd,-22.6],[10*sd,-28.3],[10*sd,-30.2],[1.1*sd,-28.6]],.22,.08),wM,0,6.55,0,PI/2);}
   // 수직 꼬리날개 + 기번
   add(plan([[-19.6,7.2],[-28,7.2],[-30.6,16.6],[-27.6,16.6]],.36,.1),wM,.18,0,0,0,-PI/2);
-  {const t=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#737b82';g.fillRect(0,0,w,h);g.fillStyle='rgba(44,50,56,.9)';g.font='bold 88px sans-serif';g.textAlign='center';g.fillText(`19-00${no}`,w/2,150);g.font='bold 34px sans-serif';g.fillText('KC-330 시그너스',w/2,210);
+  {const t=canvasTex(512,256,(g,w,h)=>{g.fillStyle="#b0b5b9";g.fillRect(0,0,w,h);g.fillStyle="rgba(44,50,56,.9)";g.font='bold 88px sans-serif';g.textAlign='center';g.fillText(`19-00${no}`,w/2,150);g.font='bold 34px sans-serif';g.fillText('KC-330 시그너스',w/2,210);
       g.save();g.translate(w/2,52);g.fillStyle='rgba(60,66,72,.95)';g.beginPath();g.arc(0,0,30,0,PI*2);g.fill();g.fillStyle='rgba(110,118,124,1)';g.beginPath();g.arc(0,0,23,PI,0);g.fill();g.fillStyle='rgba(38,44,50,1)';g.beginPath();g.arc(0,0,23,0,PI);g.fill();g.restore();});
     for(const sd of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.1),new THREE.MeshStandardMaterial({map:t,roughness:.55,metalness:.3,transparent:false}));p.position.set(sd*.33,11.6,-26.8);p.rotation.y=sd*PI/2;G.add(p);}}
   // 공중급유 붐 (꼬리 밑, 접어 올린 위치) + 러더베이터
@@ -1803,7 +1802,7 @@ const NIGHT=[];
 {const pool=[],pole=[],head=[],glow=[];const L=(x,z,r)=>pool.push([x,.06,z,0,r]);const Pl=(x,z,h=16)=>{pole.push([x,h/2,z,0,1,h/18]);head.push([x,h,z]);glow.push(x,h-.3,z);};
   for(const S of SHELTERS){const q=shW(S,0,FZ+FT+13);L(q[0],q[1],27);const p=shW(S,-18,FZ+FT+2.5);Pl(p[0],p[1],12);}
   for(const [x] of APRON_W){L(x,108,24);Pl(x,74);}
-  for(const [x] of[...APRON_C,...APRON_E])L(x,104,17);
+  for(const [x] of[...APRON_C,...APRON_E])L(x,97,17);
   for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<50)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
   for(let x=-880;x<=-260;x+=70){L(x,BREAR+15,26);glow.push(x,17.7,BREAR+15);}
   for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505,-390,-260])L(x,BZ-6,30);
@@ -2001,9 +2000,9 @@ function hasTail(S){const Rd=LOOPS[S.loop],J=S.J,x0=Rd[0][0],P=[[400,TWZ+12,8],[
 // 귀환: 엄체호 앞마당으로 곧장 들어와 입구 앞에 기수를 안쪽으로 두고 멈춤 → 토잉카가 돌려서 꼬리부터 밀어 넣음
 function hasTurn(S){const L=FZ+FT;return [[0,L+26,4],[0,L+20,1.2]].map(([x,z,v])=>[...shW(S,x,z),v]);}
 // 야외 주기장: 기수가 유도로 쪽 → 곧바로 평행 유도로
-const apDep=x=>(o={})=>depNorth([[x,108,2],[x,128,6],[x,TWZ,8],[-1373,TWZ,15]],o);
-function aeTail(x){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[662,TWZ,13],[650,TWZ-14,6],[650,98,5],[640,88,4],[x+15,88,5],[x+5,91,3.5],[x,100,3],[x,108,1.2]],7).slice(1);}
-function apTail(x,h=30){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+h+12,TWZ,13],[x+h,TWZ-14,6],[x+h,92,5],[x+h-10,84,4],[x+4,87,3.5],[x,98,3],[x,108,1.2]],8).slice(1);}
+const apDep=(x,pz=108)=>(o={})=>depNorth([[x,pz,2],[x,128,6],[x,TWZ,8],[-1373,TWZ,15]],o);
+function aeTail(x){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[662,TWZ,13],[650,TWZ-14,6],[650,98,5],[640,82,4],[x+15,82,5],[x+5,85,3.5],[x,93,3],[x,100,1.2]],7).slice(1);}
+function apTail(x,h=30,pz=108){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+h+12,TWZ,13],[x+h,TWZ-14,6],[x+h,pz-16,5],[x+h-10,pz-26,4],[x+4,pz-24,3.5],[x,pz-14+(pz<108?4:4),3],[x,pz,1.2]],8).slice(1);}
 // 수송기 계류장: 기수 남쪽 → 앞으로 나가 평행 유도로. 돌아올 때는 옆 통로(cx)로 북쪽까지 올라갔다가 기수부터 자리로
 const TPZ=92;   // 수송기 주기 위치(기체 중심 z)
 const tDep=(x,lo,vlo)=>(o={})=>depNorth([[x,TPZ,2],[x,TPZ+24,4],[x,TWZ,5],[-1373,TWZ,11]],{...o,heavy:true,lo,vlo,lc:false});
@@ -3120,8 +3119,8 @@ function loftGeo(S,seg=20){const pos=[],idx=[],ring=seg;
 function plateGeo(P,t){const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,-t/2,0);g.computeVertexNormals();return g;}
 let F18T=null;
 function buildF18(){if(F18T)return F18T;const root=new THREE.Group();root.name='f18';
-  const top=M(0x5d646a,.62,.24),bot=M(0x787f85,.6,.22),dk=M(0x2b2f33,.55,.5),noz=M(0x5a524b,.42,.8),gl=new THREE.MeshStandardMaterial({color:0x2a3a44,roughness:.05,metalness:.7,transparent:true,opacity:.7}),
-    tire=M(0x111111,.9,0),strut=M(0xd4d7da,.35,.6),wht=M(0xe6e6e2,.5,.1),rad=M(0x8c9296,.55,.15),edge=M(0x4a5157,.6,.3),gold=M(0x8a6a28,.2,.9),seat=M(0x1c1f22,.8,.1),well=M(0xcfd2d4,.6,.2);
+  const top=M(0x939ba1,.6,.22),bot=M(0xaab0b5,.6,.2),dk=M(0x2b2f33,.55,.5),noz=M(0x5a524b,.42,.8),gl=new THREE.MeshStandardMaterial({color:0x2a3a44,roughness:.05,metalness:.7,transparent:true,opacity:.7}),
+    tire=M(0x111111,.9,0),strut=M(0xd4d7da,.35,.6),wht=M(0xe6e6e2,.5,.1),rad=M(0x8c9296,.55,.15),edge=M(0x7d848a,.6,.3),gold=M(0x8a6a28,.2,.9),seat=M(0x1c1f22,.8,.1),well=M(0xcfd2d4,.6,.2);
   paintMat(top,[1.15,1,.9]);paintMat(bot,[1.15,1,.8]);
   const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);root.add(m);return m;};
   const plate=(P,t,mat,y,flip)=>{const Q=flip?P.map(([x,z])=>[-x,z]).reverse():P;return add(plateGeo(Q,t),mat,0,y,0);};
@@ -3132,10 +3131,10 @@ function buildF18(){if(F18T)return F18T;const root=new THREE.Group();root.name='
   // 차인(앞동체 옆 날카로운 모서리) — 기수에서 LEX로 이어짐
   for(const s of[1,-1])plate([[.05,8.6],[.66,6.4],[.84,4.6],[1.0,3.2],[.9,3.2],[.72,4.6],[.55,6.4],[.0,8.6]],.05,top,2.0,s<0);
   // 캐노피(물방울형) · 앞유리 틀 · 뒤 틀 · 사출좌석 머리받이 · 계기판 덮개 · 등줄기
-  {const c=new THREE.Mesh(new THREE.SphereGeometry(1,28,14,0,PI*2,0,PI/2),gl);c.scale.set(.58,.55,1.95);c.position.set(0,2.8,4.05);root.add(c);
-   const fr=(z,w,h)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(1,.05,6,20,PI),edge);t.scale.set(w,h,1);t.position.set(0,2.8,z);root.add(t);};fr(5.35,.42,.33);fr(3.55,.56,.53);
-   box(.08,.07,3.0,edge,0,3.34,4.0,root);box(.5,.62,.4,seat,0,3.0,3.35,root);box(.62,.16,.5,dk,0,2.98,5.1,root);box(.05,.2,.35,gold,0,3.12,5.32,root);   // HUD 유리판
-   add(loftGeo([[2.4,.52,.44,2.76,2.2],[0,.46,.32,2.72,2.2],[-3.8,.3,.2,2.58,2]]),top);}
+  {const c=new THREE.Mesh(new THREE.SphereGeometry(1,28,14,0,PI*2,0,PI/2),gl);c.scale.set(.58,.56,2.65);c.position.set(0,2.8,3.45);root.add(c);   // F형 복좌기: 앞 · 뒤 조종석을 덮는 긴 캐노피
+   const fr=(z,w,h)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(1,.05,6,20,PI),edge);t.scale.set(w,h,1);t.position.set(0,2.8,z);root.add(t);};fr(5.35,.42,.33);fr(3.3,.57,.55);fr(1.3,.5,.45);
+   box(.08,.07,4.4,edge,0,3.35,3.3,root);for(const sz of[4.15,2.35])box(.5,.62,.4,seat,0,3.0,sz,root);box(.5,.2,.35,dk,0,2.95,3.0,root);   // 앞 · 뒤 사출좌석 + 뒷좌석 계기판box(.62,.16,.5,dk,0,2.98,5.1,root);box(.05,.2,.35,gold,0,3.12,5.32,root);   // HUD 유리판
+   add(loftGeo([[1.1,.5,.42,2.76,2.2],[-.6,.44,.3,2.7,2.2],[-3.8,.3,.2,2.58,2]]),top);}
   // LEX: 조종석 옆부터 주날개 앞전까지 크게 굽은 판 + 위 펜스(작은 세로판)
   for(const s of[1,-1]){plate([[.7,6.0],[.95,5.2],[1.25,4.2],[1.55,3.0],[1.8,1.8],[1.95,.9],[1.95,.2],[1.0,.2],[.75,3.0]],.12,top,2.36,s<0);box(.04,.28,.9,top,s*1.45,2.55,1.0,root);}
   // 공기흡입구(사다리꼴 캐럿형): 동체 옆으로 붙은 각진 덕트 + 앞쪽으로 기운 입구 · 안쪽 검은 덕트 · 경계층 분리판
@@ -3198,7 +3197,7 @@ function initUnits(lod,F){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]],f22ab=[[.55
   const add=(no,ty,side,grp,home,label)=>{const J=mk(ty);J.home=home;J.type=ty;if(ty==='f16')f16Tanks(J.g);else if(ty!=='f18')setLoadout(J.g,ty,ty==='f15e'?'TR':'NONE');if(ty==='f35')insPut(J.g.children[0],'f35',grp==='AE'?'uslow':'roklow');regFlightJet(J,ty);const U={no,type:ty,side,grp,J,F:null,label};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,home);};
   for(const S of HAS)add(S.no+'호','f15e','H',S.loop==='W'?'H1':'H2',{sh:S,dep:hasDep(S),arr:{ex:400,tail:hasTail(S)},tow:{c:[S.x,S.z],hd:S.hd}},`${S.no}호 엄체호`);
   for(const S of WHAS)add(S.no+'호','f15e','H','H3',{sh:S,dep:whDep(S),arr:{ex:400,tail:whTail(S)},tow:{c:[S.x,S.z],hd:0}},`${S.no}호 엄체호 (서쪽)`);
-  const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&ty!=='f18'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:apDep(x),arr:{ex:1388,tail:grp==='AW'?apTail(x,20):grp==='AC'?apTail(x,14.6):aeTail(x)}},`${nm} ${i+1}번`);});
+  const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&ty!=='f18'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:apDep(x,grp==="AW"?108:100),arr:{ex:1388,tail:grp==="AW"?apTail(x,20):grp==="AC"?apTail(x,14.6,100):aeTail(x)}},`${nm} ${i+1}번`);});
   ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 F-35 차양');ap(APRON_C,'AC','F-22 랩터 차양');
   if(F('f16'))TWINS.forEach(T=>T.bays.forEach(b=>add(b.no,'f16','A','HS',{bh:b.H,dep:b.dep,arr:{side:'S',lcS:true,tail:b.tail},tow:{c:[b.wx,b.wz],hd:T.th}},`쌍둥이 격납고 ${b.no} (단지 ${+b.no.slice(1)>14?2:1})`)));
   if(F('f35'))FDOME.forEach(S=>add('F'+S.no.padStart(2,'0'),'f35','H','HF',{sh:S,dep:S.dep,arr:{side:'S',lcS:true,tail:S.tail},tow:{c:[S.x,S.z],hd:S.hd}},`F-35 엄체호 ${S.no}호 (단지 ${+S.no>8?2:1})`));MKJ=mk;}
@@ -3841,6 +3840,9 @@ function cart(type,x,z){
   interact.push({kind:'cart',type,pos:new THREE.Vector3(x+.8,.9,z)});
   boxes.push([x-.75,x+.75,z-len/2,z+len/2]);
 }
+/* 아이패드 · 아이폰 · 맥 사파리: three r128의 GLTFLoader는 사파리에서도 ImageBitmap으로 텍스처를 읽는데, 사파리는 이 방식의 옵션을 무시해
+   도장 텍스처가 빈(검은) 그림으로 올라감 → 기체가 통째로 시커멓게 보임. 최신 three.js처럼 사파리에선 일반 이미지 로더를 쓰게 한다. */
+try{const ua=navigator.userAgent;if(/^((?!chrome|android).)*safari/i.test(ua)||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))window.createImageBitmap=undefined;}catch(e){}
 function loadGLB(urls,ok,key,fail,i=0){
   new THREE.GLTFLoader().load(urls[i],ok,
     x=>{if(x.total){LP[key]=x.loaded/x.total;if(!ready)$('go').textContent=`기체 불러오는 중… ${Math.round((LP.a+LP.b)/2*100)}%`;}},
