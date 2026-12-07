@@ -76,7 +76,7 @@ function todTick(dt){TOD=TODLOCK?TODLK[TODLOCK]:(TOD+dt*TOD_RATE)%24;const el=Ma
   const u=skyU;u.top.value.copy(SKY_N.top).lerp(SKY_D.top,f).lerp(SKY_S.top,tw*.45);u.hor.value.copy(SKY_N.hor).lerp(SKY_D.hor,f).lerp(SKY_S.hor,tw*.75);u.bot.value.copy(SKY_N.bot).lerp(SKY_D.bot,f);
   scene.fog.color.copy(SKY_N.fog).lerp(SKY_D.fog,f).lerp(SKY_S.hor,tw*.3);scene.fog.near=250+650*f;scene.fog.far=4200+3800*f;u.sunAmt.value=Math.max(f,tw*.6);
   const az=PI*Math.max(0,Math.min(1,(TOD-6)/13));u.sunDir.value.set(Math.cos(az),Math.max(.03,el)*1.5,.55).normalize();
-  sun.intensity=2.4*f;sun.color.copy(SUN_W).lerp(SKY_S.sun,tw*.8);const day=f>.3;if(day!==DAY)setTime(day);}
+  sun.intensity=2.4*f;sun.color.copy(SUN_W).lerp(SKY_S.sun,tw*.8);const day=f>.3;if(day!==DAY)setTime(day);wxApply(f);}
 const todStr=()=>`${String(Math.floor(TOD)).padStart(2,'0')}:${String(Math.floor(TOD%1*60)).padStart(2,'0')}`;
 scene.background=null;
 

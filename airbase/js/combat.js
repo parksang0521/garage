@@ -193,7 +193,7 @@ const OPDEF=[
   {k:'CMD',code:'참수',n:'야간 적 지휘부 벙커 파괴',night:true,tgt:{x:-4000,z:-52000,nm:'적 전방 지휘부 지하 벙커'},d:'지하 깊은 벙커 — 대형 관통탄을 실은 B-2 스텔스 폭격기만 가능. 야간에 은밀히 침투하라.',eff:'msl',
     need:[{m:'STRIKE',t:['b2'],n:1,l:'B-2 스텔스 폭격기'},{m:'ESC',t:['f22'],n:2,l:'F-22 호위 2기 이상'},{m:'TNK',t:['kc330'],n:1,l:'공중급유기 (선택)',opt:true}]}];
 /* ---- 작전 (합참의장이 직접 구성): 작전 유형 · 표적(목적지) 지정 → 편대 패키지 구성 → 작전 개시 → 결과 판정 */
-const TARGETS=OPDEF.filter(o=>o.tgt).map(o=>Object.assign({},o.tgt,{eff:o.eff}));
+const TARGETS=[];   // 캠페인(campaign.js)이 아직 파괴되지 않은 적 기지로 채움
 const TRN_DESTS=[{x:-46000,z:-34000,name:'원주 기지'},{x:-30000,z:-52000,name:'전방 기지 (철원)'},{x:42000,z:-20000,name:'강릉 기지'}];
 const OPTYPE={STRIKE:{n:'적 표적 타격',ic:'💥',roles:['STRIKE','ESC','TNK','CAP'],main:'STRIKE',tgt:true},
   CAP:{n:'전투초계 (공중 방어)',ic:'🛡',roles:['CAP','CAPR','TNK'],main:'CAP'},
@@ -221,10 +221,9 @@ function opTick(dt){for(const O of WAR.ops){O.T+=dt;if(O.st!=='act')continue;con
     if(!O.res&&mf.some(F=>(O.type==='STRIKE'&&F.wcall&&F.order.some(J=>J.passes>0))||(O.type==='RECON'&&F.rcDone)||(O.type==='TRN'&&F.trn===2))){O.res='ok';WAR.opOk++;ordUpd=1;
       radio(O.type==='STRIKE'?`${mf[0].cs}1`:'합동참모본부',O.type==='STRIKE'?'표적 명중! 2차 폭발 다수 — 표적 파괴 확인.':O.type==='RECON'?'정찰 영상 분석 완료 — 적 지휘소 · 발사 진지 위치 확정.':`${O.dest.name} 화물 하역 완료. 전방 부대 보급 성공!`);
       setTimeout(()=>radio('합동참모본부',`작전 '${O.code}' 목표 달성! 편대 귀환 명령을 내리십시오.`),3500);
-      if(O.tgt&&O.tgt.eff==='msl'){WAR.mMul*=.6;setTimeout(()=>radio('합동참모본부','적 미사일 전력 감소 — 미사일 공습 빈도가 줄어들 것이다.'),8000);}
-      if(O.tgt&&O.tgt.eff==='air'){WAR.aMul*=.6;setTimeout(()=>radio('합동참모본부','적 항공 전력 감소 — 적기 침투 빈도가 줄어들 것이다.'),8000);}
+      if(O.tgt)campHit(O,mf);
       if(O.tgt)for(let i=0;i<5;i++)setTimeout(()=>airBoom(O.tgt.x+(Math.random()-.5)*400,40+Math.random()*80,O.tgt.z+(Math.random()-.5)*400,2.2),1500+i*900);}
     if(!O.fl.some(F=>FLIGHTS.includes(F)&&F.st!=='park')){O.st='done';O.endT=O.T;ordUpd=1;
-      if(!O.res){if(T.main&&['STRIKE','RECON','TRN'].includes(O.type)){O.res='fail';WAR.opFail++;radio('합동참모본부',`작전 '${O.code}' — 목표 미달성으로 종료.`);}else{O.res='ok';radio('합동참모본부',`작전 '${O.code}' 종료. 전 편대 귀환 완료.`);}}
+      if(!O.res){if(T.main&&['STRIKE','RECON','TRN'].includes(O.type)){O.res='fail';WAR.opFail++;campOpFail(O);radio('합동참모본부',`작전 '${O.code}' — 목표 미달성으로 종료.`);}else{O.res='ok';radio('합동참모본부',`작전 '${O.code}' 종료. 전 편대 귀환 완료.`);}}
       else radio('합동참모본부',`작전 '${O.code}' 종료 — 전 편대 귀환 완료. 수고했다.`);}}
   WAR.ops=WAR.ops.filter(O=>O.st==='act'||O.T-O.endT<90);}

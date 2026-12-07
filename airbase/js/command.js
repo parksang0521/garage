@@ -73,7 +73,7 @@ $('atc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('crashOk').addEventListener('click',resolveCrash);
 let uiOpen=false,acT=null,cmdLast='',cmdT=0;
 function uiMode(on){uiOpen=on;if(on){if(document.pointerLockElement)document.exitPointerLock();}else if(!TOUCH&&st.playing&&!towerMode&&!mapOpen)lock();}
-function toggleCmd(){const h=$('cmd').hidden;$('cmd').hidden=!h;$('acp').hidden=true;$('bOps').classList.toggle('on',h);uiMode(h);cmdLast='';cmdTick(performance.now(),true);}
+function toggleCmd(){const h=$('cmd').hidden;$('cmd').hidden=!h;if(h){$('setp').hidden=true;$('bSet').classList.remove('on');}$('acp').hidden=true;$('bOps').classList.toggle('on',h);uiMode(h);cmdLast='';cmdTick(performance.now(),true);}
 /* ---------- 사령관 지휘소: 격납고 선택 → 편대 편성 → 임무 → 출격 / 귀환 명령 ---------- */
 const CMD={sel:[],mis:null,rw:'L',op:{type:null,tgt:null,dest:0,pkg:[]},chg:null,rfT:[]};let FIDN=0,PKN=0;
 const fstate=F=>({park:F.alert?(F.jets.some(J=>J.svc)?'⛽ 재급유 · 재무장 중 — 출격 불가':'5분 비상대기'):'주기 · 정비',prep:'출격 준비 — '+PREP_TXT(F),scr:'🚨 비상출격 — '+PREP_TXT(F),dep:F.holdGo&&!F.goCmd&&F.order[0].waitG==='go'?`🛫 활주로 ${RWN(F.order[0].rwz)} 정렬 완료 — 이륙 명령 대기`:F.order.some(J=>J.lcPh===1)?'라스트 찬스 점검 중':F.order.every(J=>J.kin)?'임무 공역으로 이동':'택싱 · 이륙',msn:F.ms||'임무 비행 중',rtb:F.ms||'귀환 비행',ret:'오버헤드 · 착륙',cxl:'✖ 출격 취소 — 주기 위치로 복귀 중',crash:'사고'}[F.st]||F.st);
@@ -100,7 +100,7 @@ function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type,D=C
   FLIGHTS.filter(F=>!F.alert&&!F.op).forEach(F=>h+=flightRow(F));
   h+=`<h4>🗺 새 작전 구성</h4><div class="st">① 작전 유형</div><div class="bt">${Object.keys(OPTYPE).map(k=>`<button class="b${D.type===k?' on':''}" data-a="optype" data-t="${k}">${OPTYPE[k].ic} ${OPTYPE[k].n}</button>`).join('')}</div>`;
   if(T){let n=2;
-    if(T.tgt)h+=`<div class="st">${'②③'[n++-2]} 표적</div><div class="bt">${TARGETS.map((t,i)=>`<button class="b u${D.tgt===i?' on':''}" data-a="optgt" data-i="${i}">${t.nm}<small>북쪽 ${Math.round(Math.hypot(t.x,t.z)/1000)}km${t.eff==='msl'?' · 미사일 전력':t.eff==='air'?' · 항공 전력':''}</small></button>`).join('')}</div>`;
+    if(T.tgt)h+=`<div class="st">${'②③'[n++-2]} 표적</div><div class="bt">${TARGETS.map((t,i)=>`<button class="b u${D.tgt===i?' on':''}" data-a="optgt" data-i="${i}">${t.nm}<small>북쪽 ${Math.round(Math.hypot(t.x,t.z)/1000)}km${t.eff==='msl'?' · 미사일 전력':t.eff==='air'?' · 항공 전력':''}${t.max?` · 남은 전력 ${Math.round(t.hp/t.max*100)}%`:''}</small></button>`).join('')}</div>`;
     if(T.dest)h+=`<div class="st">${'②③'[n++-2]} 목적지</div><div class="bt">${TRN_DESTS.map((t,i)=>`<button class="b${(D.dest||0)===i?' on':''}" data-a="opdest" data-i="${i}">${t.name}</button>`).join('')}</div>`;
     h+=`<div class="st">${'②③④'[n-2]} 편대 구성 — 격납고 · 주기 위치를 골라(같은 기종 최대 4대 · 대형기 1대) 역할을 정하고 ‘편대 추가’</div>`;
     for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11 · 28호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~27호, 서쪽)','H3'],['서쪽 주기장 — F/A-18E 슈퍼호넷 (미 해군)','AW'],['쌍둥이 격납고 단지 1 · 2 — F-16 (S01~S28)','HS'],['F-35 엄체호 단지 1 · 2 — F-35 (1~16호)','HF'],['F-22 랩터 차양 주기장 (A · B)','AC'],['동쪽 차양 주기장 — F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],["수송기 계류장 — C-17 · C-5","T"],['공중급유기 대대 — KC-330','K']]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;

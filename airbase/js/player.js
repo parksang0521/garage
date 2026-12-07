@@ -207,7 +207,7 @@ $('toMenu').onclick=toMenu;$('dMenu').onclick=toMenu;
 $('dStay').onclick=()=>{$('done').hidden=true;play();};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&st.playing&&!fallback&&!mapOpen&&!uiOpen)pause();});
 document.addEventListener('pointerlockerror',()=>{fallback=true;});
-function pause(){st.playing=false;$('touch').hidden=true;$('topbar').hidden=true;toggleRadar(false);joyReset();Object.keys(keys).forEach(k=>keys[k]=false);eDown=false;
+function pause(){st.playing=false;$('touch').hidden=true;$('topbar').hidden=true;toggleRadar(false);$('setp').hidden=true;$('bSet').classList.remove('on');joyReset();Object.keys(keys).forEach(k=>keys[k]=false);eDown=false;
   $('pInfo').textContent=`합동참모의장 · 대장 ★★★★ · 근무 ${fmtT(performance.now()-st.t0)} · 작전 중 편대 ${FLIGHTS.filter(F=>F.st!=='park').length} · 돌발상황 대응 ${EV.ok}건`;$('pause').hidden=false;}
 renderer.domElement.addEventListener('click',()=>{if(st.started&&st.playing&&!locked&&!fallback)lock();});
 renderer.domElement.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
@@ -250,9 +250,19 @@ const RUN={on:false};let runShow=false,runShown=false;
 let tbKey='';const TB=k=>document.querySelector(`#tbtns [data-k="${k}"]`);
 function tbUpdate(){if(!TOUCH||!st.playing)return;const k=[!!boarded,!!st.held,crouch,mapOpen,towerMode].join();if(k===tbKey)return;tbKey=k;
   TB('KeyQ').style.visibility=st.held&&!boarded?'visible':'hidden';TB('KeyR').style.visibility=boarded?'visible':'hidden';
-  TB('KeyE').innerHTML=boarded?'<b>E</b>내리기':'<b>E</b>사용<br><small style="font-size:11px">길게: 장착</small>';
-  TB('KeyC').innerHTML=crouch?'<b>C</b>일어서기':'<b>C</b>앉기';TB('KeyC').style.visibility=boarded?'hidden':'visible';
-  TB('KeyM').innerHTML=mapOpen?'<b>M</b>지도 닫기':'<b>M</b>지도';$('joy').style.visibility=boarded||mapOpen||towerMode?'hidden':'visible';$('tbtns').style.visibility=towerMode?'hidden':'visible';}
+  TB('KeyE').style.visibility=boarded?'visible':'hidden';
+  $('joy').style.visibility=boarded||mapOpen||towerMode?'hidden':'visible';$('tbtns').style.visibility=towerMode?'hidden':'visible';}
+// 화면 톡 치기 = E(사용) · 손가락을 가만히 누르고 있기 = E 길게(장착 · 분리) — 오른쪽 아래 버튼 대신
+{const TAP={id:null,x:0,y:0,t:0,held:false,tm:0};
+  const can=()=>st.playing&&!boarded&&!mapOpen&&!towerMode;
+  renderer.domElement.addEventListener('touchstart',e=>{if(!can()||e.touches.length>1){clearTimeout(TAP.tm);TAP.id=null;return;}const t=e.changedTouches[0];
+    Object.assign(TAP,{id:t.identifier,x:t.clientX,y:t.clientY,t:performance.now(),held:false});clearTimeout(TAP.tm);
+    TAP.tm=setTimeout(()=>{if(TAP.id!=null&&can()){TAP.held=true;fireKey('KeyE','keydown');}},420);},{passive:true});
+  renderer.domElement.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===TAP.id&&Math.hypot(t.clientX-TAP.x,t.clientY-TAP.y)>14){clearTimeout(TAP.tm);if(!TAP.held)TAP.id=null;}},{passive:true});
+  const tapEnd=e=>{for(const t of e.changedTouches){if(t.identifier!==TAP.id)continue;clearTimeout(TAP.tm);
+    if(TAP.held)fireKey('KeyE','keyup');else if(performance.now()-TAP.t<350&&can()){fireKey('KeyE','keydown');setTimeout(()=>fireKey('KeyE','keyup'),60);}
+    TAP.id=null;TAP.held=false;}};
+  renderer.domElement.addEventListener('touchend',tapEnd);renderer.domElement.addEventListener('touchcancel',tapEnd);}
 const fireKey=(code,type)=>dispatchEvent(new KeyboardEvent(type,{code,key:code}));
 document.querySelectorAll('#tbtns .tb').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('touchstart',e=>{e.preventDefault();b.classList.add('on');fireKey(k,'keydown');},{passive:false});

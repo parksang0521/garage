@@ -5,7 +5,8 @@ function toggleRadar(on=!radarOpen()){if(on===radarOpen())return;$('bigrad').hid
   if(on){$('cmd').hidden=true;$('acp').hidden=true;$('bOps').classList.remove('on');uiMode(true);brLoop();}else uiMode(!$('cmd').hidden);tone(900,900,.04,'square',.03);}
 function brLoop(){if(!radarOpen())return;const now=performance.now();if(now-BR.t>60){BR.t=now;drawRadar(now,$('radar2'),BR.range);}requestAnimationFrame(brLoop);}
 $('brRng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r;if(!r){toggleRadar(false);return;}BR.range=r;for(const x of $('brRng').children)x.classList.toggle('on',x===b);});
-for(const [id,fn] of[['bOps',()=>{if(radarOpen())toggleRadar(false);toggleCmd();}],['bRad',()=>toggleRadar()]]){const el=$(id);
+for(const [id,fn] of[['bSet',()=>{if(radarOpen())toggleRadar(false);toggleSet();}],['bOps',()=>{if(radarOpen())toggleRadar(false);toggleSet(false);toggleCmd();}],['bMap',()=>{toggleRadar(false);toggleSet(false);if(!$('cmd').hidden)toggleCmd();if(!boarded)openMap(true);}],['bRad',()=>{toggleSet(false);toggleRadar();}],
+  ['mapX',()=>openMap(false)],['mapTh',()=>mapView(true)],['mapHome',()=>mapView(false)]]){const el=$(id);
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn();},{passive:false});}
 // 화면 드래그: 시선 회전 / 지도에서는 이동, 두 손가락 벌리기로 확대
 const LOOK={};let pinch=0;
@@ -13,7 +14,7 @@ renderer.domElement.addEventListener('touchstart',e=>{e.preventDefault();for(con
   const ids=Object.keys(LOOK);if(ids.length===2){const [a,b]=ids.map(i=>LOOK[i]);pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);}},{passive:false});
 renderer.domElement.addEventListener('touchmove',e=>{e.preventDefault();if(!st.playing)return;const ids=Object.keys(LOOK);
   if(ids.length>=2){for(const t of e.changedTouches)if(LOOK[t.identifier])LOOK[t.identifier]=[t.clientX,t.clientY];const [a,b]=ids.slice(0,2).map(i=>LOOK[i]);const d=Math.hypot(a[0]-b[0],a[1]-b[1]);
-    if(pinch>0){if(mapOpen)MV.h=Math.max(30,Math.min(1100,MV.h*pinch/d));else setZoom(ZOOM*d/pinch);}pinch=d;return;}
+    if(pinch>0){if(mapOpen)MV.h=Math.max(30,Math.min(MAPMAX,MV.h*pinch/d));else setZoom(ZOOM*d/pinch);}pinch=d;return;}
   for(const t of e.changedTouches){const L=LOOK[t.identifier];if(!L)continue;const mx=t.clientX-L[0],my=t.clientY-L[1];LOOK[t.identifier]=[t.clientX,t.clientY];
     if(mapOpen){const k=2*MV.h/innerHeight;MV.cx-=mx*k;MV.cz-=my*k;}
     else{yaw-=mx*.0048/ZOOM;pitch=Math.max(-1.45,Math.min(1.35,pitch-my*.0048/ZOOM));}}},{passive:false});
@@ -39,14 +40,15 @@ function openMap(v){mapOpen=v;$('map').hidden=!v;$('hud').hidden=v;
   if(v){MV.cx=pos.x;MV.cz=pos.z;MV.h=Math.max(MV.h,260);try{document.exitPointerLock();}catch(e){}}else lock();}
 let trBuf='',trTimer=0;function goBuf(){clearTimeout(trTimer);const d=TRAVEL[+trBuf-1];trBuf='';$('trBuf').textContent='';if(d)travelTo(d);}
 function travelTo(d){if(d[4]==='tower'){openMap(false);setTower(true);return;}if(towerMode)setTower(false);pos.set(d[1],1.7,d[2]);yaw=d[3];pitch=-.04;crouch=false;openMap(false);toast(d[0]);}
-renderer.domElement.addEventListener('wheel',e=>{if(!mapOpen){if(st.playing){e.preventDefault();setZoom(ZOOM*(1-e.deltaY*.0015));}return;}e.preventDefault();MV.h=Math.max(30,Math.min(1100,MV.h*(1+e.deltaY*.0012)));},{passive:false});
+renderer.domElement.addEventListener('wheel',e=>{if(!mapOpen){if(st.playing){e.preventDefault();setZoom(ZOOM*(1-e.deltaY*.0015));}return;}e.preventDefault();MV.h=Math.max(30,Math.min(MAPMAX,MV.h*(1+e.deltaY*.0012)));},{passive:false});
 let mapPts=null;const getPts=()=>mapPts||(mapPts=[...MAP_LABELS.map(([n,x,z])=>({n,x,z,go:null})),...TRAVEL.map((d,i)=>({n:`${i+1} · ${d[0]}`,x:d[1],z:d[2],go:d}))]);
 function drawMapLabels(){const W=innerWidth,H=innerHeight,v=new THREE.Vector3();
-  $('mapLabels').innerHTML=getPts().map((p,i)=>{v.set(p.x,0,p.z).project(mapCam);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return '';
-    return `<div class="lb${p.go?' go':''}" data-i="${i}" style="left:${(v.x+1)/2*W}px;top:${(1-v.y)/2*H}px">${p.n}</div>`;}).join('')+liveLabels().map(p=>{v.set(p.x,0,p.z).project(mapCam);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return '';return `<div class="lb ${p.c}" style="left:${(v.x+1)/2*W}px;top:${(1-v.y)/2*H-16}px">${p.n}</div>`;}).join('');
+  const far=MV.h>2500;   // 전역 지도(멀리 본 모습): 기지 안 이름표는 숨기고 적 기지 · 날아가는 편대만
+  $('mapLabels').innerHTML=(far?[]:getPts()).map((p,i)=>{v.set(p.x,0,p.z).project(mapCam);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return '';
+    return `<div class="lb${p.go?' go':''}" data-i="${i}" style="left:${(v.x+1)/2*W}px;top:${(1-v.y)/2*H}px">${p.n}</div>`;}).join('')+campLabels(v,W,H,far)+liveLabels().filter(p=>!far||p.c==='ac').map(p=>{v.set(p.x,0,p.z).project(mapCam);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)return '';return `<div class="lb ${p.c}" style="left:${(v.x+1)/2*W}px;top:${(1-v.y)/2*H-16}px">${p.n}</div>`;}).join('');
   v.set(pos.x,0,pos.z).project(mapCam);const me=$('mapMe');me.style.left=`${(v.x+1)/2*W-8}px`;me.style.top=`${(1-v.y)/2*H-11}px`;
   me.style.transform=`rotate(${Math.atan2(-Math.sin(yaw),Math.cos(yaw))}rad)`;}
-$('mapLabels').addEventListener('click',e=>{const b=e.target.closest('.lb.go');if(b)travelTo(getPts()[+b.dataset.i].go);});
+$('mapLabels').addEventListener('click',e=>{const en=e.target.closest('.lb.en');if(en){campFocus(+en.dataset.e);return;}const b=e.target.closest('.lb.go');if(b)travelTo(getPts()[+b.dataset.i].go);});
 $('mapClose').onclick=()=>openMap(false);
 // 지도 바로 가기 (사령관 지정): 단지 · 구역마다 하나씩만
 const hasFront=(no,d)=>{const [,,x,z,hd]=HAS_DEF.find(h=>h[0]===no);return [x+Math.sin(hd)*(FZ+FT+d),z+Math.cos(hd)*(FZ+FT+d),hd];};
@@ -164,7 +166,7 @@ function loop(){
   updateDust(dt,now);
   if(runShow!==runShown){runShown=runShow;$('runInd').classList.toggle('on',runShow&&TOUCH);}
   tbUpdate();updateAlert(Math.min(raw,.1),now);updShelters(Math.min(raw,.1));updC17(Math.min(raw,.1));updateScramble(dt);
-  atcTick(now);cmdTick(now);ordTick(now);hqBoardTick(now);evTick(dt);warTick(dt);if(st.playing)todTick(dt);{const fv=68/ZOOM;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix();}}
+  atcTick(now);cmdTick(now);ordTick(now);hqBoardTick(now);evTick(dt);warTick(dt);if(st.playing)todTick(dt);wxTick(dt,inNow);campTick(dt);{const fv=68/ZOOM;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix();}}
   updVehicles(dt);updPeople(dt);updProps();updateJetAudio();for(const f of FLAGS){const p=f.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+1.5;p.setZ(i,Math.sin(x*2.2-now*.004)*.18*x/3);}p.needsUpdate=true;}
   {const near=updTraffic(dt);if(jetG&&ac)jetG.gain.setTargetAtTime(Math.min(.5,60/(near+40)),ac.currentTime,.3);}
   parkCull(now);let cam=camera;
