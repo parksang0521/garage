@@ -397,7 +397,7 @@ function klaxTick(F){if(!F.kx||!ac)return;const d=Math.hypot(camera.position.x-A
 function prepTick(F,dt){const t=F.t,A=F.alert;
   if(A){if(F.klax>0){F.klax-=dt;klaxTick(F);}if(F.step===0){F.step=2;F.doorAt=1.5;}}
   else{if(F.step===0){F.step=1;F.doorAt=1.2;spawnPrepCrew(F);prepConvoy(F);}
-    if(F.step===1&&t>30&&(!F.armN||t>420)){F.step=2;armDone(F);spawnPilots(F);}}   // 무장 차량이 탄약고에서 도착해야 장착 완료
+    if(F.step===1&&t>30&&(!F.armN||t>150)){F.step=2;armDone(F);spawnPilots(F);}}   // 무장 차량이 탄약고에서 도착해야 장착 완료
   if(F.doorAt&&t>=F.doorAt){F.doorAt=0;F.jets.forEach(J=>spOpen(J.home));if(A)radio('알러트 정비',`${F.cs} 엄체호 문 개방!`);}
   if(F.step>=2){F.jets.forEach((J,k)=>{if(J.pilotIn&&J.engT==null&&F.t>J.inT+(A?3:6)+k*(A?2.5:4)){J.engT=F.t;ladder(J,false);const p=J.g.position,d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z);
         if(ac&&d<700){const pg=ac.createGain();pg.gain.value=0;pg.connect(master);J.eng={o:engStart(pg),pg};}const c=F.crew[k];if(c)c.mode='work';

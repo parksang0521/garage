@@ -4,8 +4,8 @@
 const SA_F22=[[-1478,603],[-1478,631]],SA_F35=[-1372,-1348,-1324,-1300].map(x=>[x,700]),SA_PANELS=[];
 const saMetT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#868b82';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=10){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(i,0,2,h);g.fillStyle='rgba(255,255,255,.09)';g.fillRect(i+2,0,2,h);}stain(g,w,h,10,'rgba(62,58,48,A)',.2);speck(g,w,h,1500,.08);},[6,1.8]);
 const saDoorT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#7c837d';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(i,0,3,h);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(i+3,0,2,h);}
-  for(let j=1;j<4;j++){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,j*h/4-2,w,4);}for(let i=-h;i<w;i+=26){g.fillStyle='#e0b020';g.beginPath();g.moveTo(i,h);g.lineTo(i+13,h);g.lineTo(i+13+22,h-22);g.lineTo(i+22,h-22);g.fill();}
-  g.fillStyle='#1d1f20';for(let i=-h;i<w;i+=26){g.beginPath();g.moveTo(i+13,h);g.lineTo(i+26,h);g.lineTo(i+26+22,h-22);g.lineTo(i+13+22,h-22);g.fill();}stain(g,w,h,6,'rgba(50,45,38,A)',.18);});
+  for(let j=1;j<4;j++){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,j*h/4-2,w,4);}
+  stain(g,w,h,6,'rgba(50,45,38,A)',.18);});
 // 남쪽 알러트 격납고 벽 · 지붕: 거푸집 자국(패널 이음 · 타이 구멍) · 빗물 얼룩이 있는 노출 콘크리트 (북쪽 알러트처럼 단단해 보이게)
 const saConcT=canvasTex(512,512,(g,w,h)=>{concDraw(g,w,h);g.fillStyle='rgba(30,30,28,.28)';for(let i=1;i<4;i++)g.fillRect(0,i*h/4-1,w,3);for(let i=1;i<3;i++)g.fillRect(i*w/3-1,0,3,h);
   g.fillStyle='rgba(25,25,22,.45)';for(let i=0;i<6;i++)for(let j=0;j<8;j++){g.beginPath();g.arc(w/12+i*w/6,h/16+j*h/8,3.2,0,7);g.fill();}
@@ -137,10 +137,11 @@ function initAlert2(mk){if(!mk)return;
 pave(-132.5,(NTWZ+12+BREAR-11)/2,675,BREAR-11-NTWZ-12,concMat(675,BREAR-11-NTWZ-12),-.015);
 bldg(15,748,70,16,2,PI,'제394폭격비행대대 본부 (B-2)');
 // 헬기 대대 (활주로 남쪽 · 폭격기 대대 동쪽): UH-60 블랙호크 ×4 · AH-64 아파치 ×4 · CH-47 치누크 ×2
-const HZ0=640,HO=900,HELI_SPOTS=[['uh60',0,HZ0],['uh60',40,HZ0],['uh60',80,HZ0],['uh60',120,HZ0],['ah64',196,HZ0],['ah64',234,HZ0],['ah64',272,HZ0],['ah64',310,HZ0],['ch47',395,HZ0+2],['ch47',458,HZ0+2]].map(([n,x,z])=>[n,x+HO,z]);   // 헬기 대대는 남쪽 주기장 동쪽 끝으로 옮김 — 옛 자리에는 F-16 쌍둥이 격납고
+const HZ0=640,HO=900,HELI_SPOTS=[['uh60',0,HZ0],['uh60',40,HZ0],['uh60',80,HZ0],['uh60',120,HZ0],['ah64',196,HZ0],['ah64',234,HZ0],['ah64',272,HZ0],['ah64',310,HZ0],['ch47',395,HZ0+2],['ch47',458,HZ0+2],
+  ['uh60',0,HZ0+40],['uh60',40,HZ0+40],['uh60',80,HZ0+40],['uh60',120,HZ0+40],['ah64',290,HZ0+40],['ah64',328,HZ0+40],['ch47',395,HZ0+44],['ch47',458,HZ0+44]].map(([n,x,z])=>[n,x+HO,z]);   // 헬기 대대는 남쪽 주기장 동쪽 끝으로 옮김 — 옛 자리에는 F-16 쌍둥이 격납고  // 뒷줄 8대 추가 (2026-12-07): 급유 트럭 · 정비고 앞은 비움
 {const pad=canvasTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#e8e6dc';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2,w/2-10,0,PI*2);g.stroke();g.fillStyle='#e8e6dc';g.font='bold 150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',w/2,h/2+8);});
   const padY=canvasTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#e3b21f';g.lineWidth=12;g.beginPath();g.arc(w/2,h/2,w/2-10,0,PI*2);g.stroke();g.fillStyle='#e8e6dc';g.font='bold 150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',w/2,h/2+8);});
-  HELI_SPOTS.forEach(([n,x,z])=>{decal(n==='ch47'?padY:pad,x,z,n==='ch47'?26:20,n==='ch47'?26:20,PI/2,-.006);});
+  HELI_SPOTS.forEach(([n,x,z])=>{decal(n==='ch47'?padY:pad,x,z,n==='ch47'?26:20,n==='ch47'?26:20,0,-.006);});
   line(-20+HO,HZ0-26,490+HO,HZ0-26,.3,yLineM,-.008);
   // 정비고(아치 지붕) · 대대 본부
   const hm=M(0xb9bbb6,.75,.2),dm=M(0x6c7072,.6,.4);const HX=230+HO,HZZ=722;box(80,9,32,hm,HX,4.5,HZZ);const roof=new THREE.Mesh(new THREE.CylinderGeometry(16.6,16.6,80,24,1,false,0,PI),M(0x9da1a3,.7,.3));roof.rotation.set(0,0,PI/2);roof.position.set(HX,9,HZZ);roof.scale.set(.45,1,1);roof.castShadow=roof.receiveShadow=true;scene.add(roof);

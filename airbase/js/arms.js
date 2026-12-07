@@ -183,7 +183,7 @@ function armVehHome(g,tr,route,v){const d=dvGo(g,route.slice().reverse(),v,()=>{
 // 출격 준비: 기체마다 무장 차량이 탄약고에서 출발 → 기수 옆 도착 → (장착 끝나면) 탄약고로 복귀
 function prepConvoy(F){F.armN=0;if(F.trans||F.ac==='kc330'||F.alert)return;F.armV=[];
   F.jets.forEach((J,k)=>{const big=BOMBER_T.has(J.type),nz=(NOSE[J.type]||10)+(big?9:7),fr=loc(J,big?-10:-5,nz),rt=depRoute(J,fr);if(!rt)return;F.armN++;
-    setTimeout(()=>{if(!FLIGHTS.includes(F)){F.armN--;return;}const V=armVeh(rt,14,()=>{F.armN--;});V.rt=rt;F.armV.push(V);},k*5000);});
+    setTimeout(()=>{if(!FLIGHTS.includes(F)){F.armN--;return;}let L=0;for(let q=1;q<rt.length;q++)L+=Math.hypot(rt[q][0]-rt[q-1][0],rt[q][1]-rt[q-1][1]);const V=armVeh(rt,Math.max(14,Math.min(34,L/70)),()=>{F.armN--;});V.rt=rt;F.armV.push(V);},k*5000);});   // 먼 주기장(폭격기 · 남쪽)은 외곽 도로를 빠르게 달려 70초 안팎에 도착
   if(F.armN)setTimeout(()=>radio('탄약정비중대',`${F.cs} 편대 무장 ${loadName(F.ac,F.jets[0].g.userData.lk).split(' (')[0]} — 탄약고에서 출고, 무장 차량 이동 중.`),2500);}
 function prepConvoyHome(F){(F.armV||[]).forEach(V=>armVehHome(V.g,V.tr,V.rt,14));F.armV=[];}
 

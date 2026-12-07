@@ -1,12 +1,13 @@
 // ---- 폭격기 대대 (활주로 남쪽): 야외 주기장(B-52 1 · B-1B 3) + B-2 전용 대형 격납고 2동 + 뒤쪽 출발 유도로
-const BZ=640,BREAR=705;
+const BZ=662,BREAR=727;   // 2026-12-07: 폭격기 · B-2 격납고를 22m 뒤로 (뒤쪽 대대 건물 앞까지)
 pave(-685,(NTWZ+12+BREAR-11)/2,430,BREAR-11-NTWZ-12,concMat(430,BREAR-11-NTWZ-12),-.015);
 for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505])line(x,NTWZ+12,x,BREAR-11,.3,yLineM,-.01);
 // 서쪽 확장: B-52 3대 추가 주기 + 뒤쪽 출발 유도로 연장 · 남쪽 알러트와 폭격기 주기장 사이 정비동
 
 bldg(-1212,724,46,22,2,PI,'항공기 종합정비동',0xd2cbbb);
 const BH=[];
-const b2DoorM=M(0xe9ecee,.32,.12);
+const b2DoorT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#7f8781';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(i,0,3,h);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(i+3,0,2,h);}stain(g,w,h,5,'rgba(70,64,55,A)',.12);},[12,1]);
+const b2DoorM=M(0xffffff,.62,.38,{map:b2DoorT});   // 앞문: 벽보다 조금 짙은 골강판
 function b2Hangar(x,z,no=1,lit=true){const W=76,D=36,Hh=10.5,Rf=3.2,G=new THREE.Group();G.position.set(x,0,z);scene.add(G);const H={x,z,W,D,d:0,dT:0,leaves:[]};
   const metT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a8f8a';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(i,0,3,h);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(i+3,0,2,h);}stain(g,w,h,8,'rgba(70,64,55,A)',.18);},[W/8,2]);
   const wM=M(0xffffff,.7,.35,{map:metT}),rM=M(0x6d7268,.7,.3),fM=M(0x40464c,.5,.5);
@@ -14,20 +15,20 @@ function b2Hangar(x,z,no=1,lit=true){const W=76,D=36,Hh=10.5,Rf=3.2,G=new THREE.
   const rp=[];for(let i=0;i<=24;i++){const a=PI-PI*i/24;rp.push([W/2*Math.cos(a)*1.01,Hh+Rf*Math.sin(a)]);}rp.push([W/2+.5,Hh],[-W/2-.5,Hh]);
   const roof=vault(rp.slice(0,25),-D/2-.6,D/2+.6,M(0xffffff,.75,.3,{map:metT,side:THREE.DoubleSide,vertexColors:true}),4);G.add(roof);
   for(const sz of[-1,1]){const hd=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([[-W/2,Hh],...rp.slice(0,25),[W/2,Hh]])),wM);hd.position.z=sz*D/2;G.add(hd);
-    // 접이식 상승 문(바이폴드, 남쪽 알러트 격납고와 같은 방식): 윗판은 문 위 경첩, 아랫판은 윗판 끝에 경첩 — 열리면 가운데가 밖으로 꺾이며 올라가 포개진 차양이 됨
-    const Do=Hh-.9,hh=Do/2,dw=W-1.2,zf=sz*(D/2+.45);box(W+1,Hh-Do,1.2,wM,0,(Hh+Do)/2,sz*(D/2+.1),G);
-    const pan=()=>{const p=new THREE.Group();const l=new THREE.Mesh(new THREE.BoxGeometry(dw,hh,.35),b2DoorM);l.position.set(0,-hh/2,0);l.castShadow=l.receiveShadow=true;p.add(l);G.add(p);return p;};   // 매끈한 흰 문 (무늬 · 보강재 없음)
-    const pU=pan(),pL=pan();pU.position.set(0,Do,zf);
-    const arms=[-1,1].map(s=>{const a=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,1),M(0x8a8f92,.4,.7));G.add(a);return a;});   // 양옆 유압 실린더
-    H.leaves.push({pU,pL,sz,zf,Do,hh,dw,arms});}
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));fl.rotation.x=-PI/2;fl.position.y=-.012;G.add(fl);PAVES.push([x-W/2,x+W/2,z-D/2,z+D/2]);
+    if(sz>0){box(W+1,Hh,1,wM,0,Hh/2,D/2+.3,G);for(let k=0;k<5;k++)box(.35,Hh-.5,.3,fM,-W/2+W*(k+.5)/5,(Hh-.5)/2,D/2+.95,G);continue;}   // 뒤쪽: 막힌 벽 + 기둥
+    // 앞문: 3단 수직 상승(텔레스코픽) 문 — 아래 판부터 위로 올라가 맨 위 판 뒤에 겹쳐짐. 벽과 같은 골강판, 판 사이 고무 실링 · 양옆 가이드 레일
+    const Do=Hh-.9,ph=Do/3,dw=W-1.2;box(W+1,Hh-Do,1.2,wM,0,(Hh+Do)/2,-(D/2+.1),G);
+    for(const s of[-1,1])box(.5,Do,1.1,fM,s*(dw/2+.15),Do/2,-(D/2+.55),G);
+    for(let k=0;k<3;k++){const p=new THREE.Group();const zk=-(D/2+.3+k*.26);p.position.set(0,k*ph,zk);
+      const l=new THREE.Mesh(new THREE.BoxGeometry(dw,ph,.22),b2DoorM);l.position.y=ph/2;l.castShadow=l.receiveShadow=true;p.add(l);
+      const sl=new THREE.Mesh(new THREE.BoxGeometry(dw,.14,.26),fM);sl.position.y=.07;p.add(sl);
+      for(let i=1;i<6;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(.16,ph-.2,.08),fM);st.position.set(-dw/2+i*dw/6,ph/2,-.14);p.add(st);}
+      G.add(p);H.leaves.push({p,k,ph});}}  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));fl.rotation.x=-PI/2;fl.position.y=-.012;G.add(fl);PAVES.push([x-W/2,x+W/2,z-D/2,z+D/2]);
   for(const lx of[-24,-8,8,24])for(const lz of[-9,9]){const l=box(1.6,.12,.6,lampM,lx,Hh-.2,lz,G);}if(lit){const pl=new THREE.PointLight(0xffeed6,.9,80,1.5);pl.position.set(W/2,Hh-1,0);G.add(pl);}   // 실내등: 두 동에 하나(경계 위치)로 빛 개수 절약
   const t=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#22313f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText(`B-2 SPIRIT 격납고 ${no}`,w/2,82);});
   for(const sz of[-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:t}));sg.position.set(0,Hh+1.8,sz*(D/2+.62));if(sz<0)sg.rotation.y=PI;G.add(sg);}
-  for(const sz of[-1,1]){const ap=new THREE.Mesh(new THREE.PlaneGeometry(W,40),concMat(W,40));ap.rotation.x=-PI/2;ap.position.set(0,-.013,sz*(D/2+20));G.add(ap);}
-  shadows(G);H.setLeaves=()=>H.leaves.forEach(L=>{const th=Math.min(H.d,1)*PI/2*.985,fy=L.Do-L.hh*Math.cos(th),fz=L.zf+L.sz*L.hh*Math.sin(th);
-    L.pU.rotation.x=-L.sz*th;L.pL.position.set(0,fy,fz);L.pL.rotation.x=L.sz*th;
-    L.arms.forEach((a,i)=>{const ax=(i?1:-1)*(L.dw/2+.3),y0=L.Do*.45,z0=L.zf-L.sz*.3,dy=fy-y0,dz=fz-z0,Ln=Math.hypot(dy,dz);a.position.set(ax,(y0+fy)/2,(z0+fz)/2);a.scale.z=Ln;a.rotation.x=-Math.atan2(dy,dz);});});H.sp=9;H.setLeaves();BH.push(H);return H;}
+  {const ap=new THREE.Mesh(new THREE.PlaneGeometry(W,40),concMat(W,40));ap.rotation.x=-PI/2;ap.position.set(0,-.013,-(D/2+20));G.add(ap);}
+  shadows(G);H.setLeaves=()=>H.leaves.forEach(L=>{const d=Math.min(H.d,1);L.p.position.y=L.k*L.ph+(2-L.k)*L.ph*d;});H.sp=9;H.setLeaves();BH.push(H);return H;}   // 열림: 세 판이 모두 맨 위 칸에 겹침
 const B2X=[-373,-296,-219,-142,-65,12,89,166];   // B-2 격납고 8동: B-1B 주기장 동쪽 ~ F-16 쌍둥이 격납고 서쪽, 벽을 맞대고 붙어 있음 (간격 77m = 폭 76 + 벽 1)
 const B2H=B2X.map((x,i)=>b2Hangar(x,BZ,i+1,i%2===0));
 {const W=3000,D=768-(NTWZ+12),sl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));sl.rotation.x=-PI/2;sl.position.set(0,-.035,(768+NTWZ+12)/2);sl.receiveShadow=true;scene.add(sl);PAVES.push([-W/2,W/2,NTWZ+12,768]);}
@@ -45,7 +46,7 @@ const BNZ=750;bldg(-820,BNZ,46,16,3,PI,'제8폭격비행대대 본부',0xd6cfbf)
 {for(let i=0;i<10;i++)line(-508+i*6,BNZ-6,-508+i*6,BNZ+6,.15,wLineM,-.01);const cars=[0x2b2f36,0xd8d8d8,0x7a1d1d,0x23324a,0x8a8a8a];for(let i=0;i<7;i++){const g=new THREE.Group();g.position.set(-505+i*6*(1+(i%3===1)),0,BNZ);scene.add(g);box(1.8,.9,4.4,M(cars[i%5],.35,.5),0,.75,0,g);box(1.6,.7,2.2,M(0x1b232b,.1,.8),0,1.45,-.2,g);shadows(g);}
   const fp=cyl(.12,.16,14,steelM,8);fp.position.set(-852,7,BNZ-11);scene.add(fp);const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.4),new THREE.MeshStandardMaterial({map:canvasTex(256,170,(g,W,Hh)=>{g.fillStyle='#fff';g.fillRect(0,0,W,Hh);g.save();g.translate(W/2,Hh/2);g.fillStyle='#cd2e3a';g.beginPath();g.arc(0,0,42,PI,0);g.fill();g.fillStyle='#0047a0';g.beginPath();g.arc(0,0,42,0,PI);g.fill();g.restore();g.fillStyle='#111';for(const [ax,ay] of[[40,35],[W-40,35],[40,Hh-35],[W-40,Hh-35]])g.fillRect(ax-14,ay-12,28,24);}),side:THREE.DoubleSide}));fl.position.set(-850.1,12.6,BNZ-11);fl.rotation.y=PI/2;scene.add(fl);}
 // B-2 격납고 문 제어반 (앞 · 뒤)
-const BH_PANELS=B2H.flatMap(H=>[-1,1].map(sz=>{const px=H.x+H.W/2-2.2,pz=H.z+sz*(H.D/2+2.2);const pn=box(.8,1.3,.4,M(0xe3b21f,.6,.2),px,1.25,pz);box(.5,.3,.05,M(0x2a7a2a,.4,.3),px,1.5,pz+sz*.22);box(.2,1,.2,steelM,px,.5,pz);
+const BH_PANELS=B2H.flatMap(H=>[-1].map(sz=>{const px=H.x+H.W/2-2.2,pz=H.z+sz*(H.D/2+2.2);const pn=box(.8,1.3,.4,M(0xe3b21f,.6,.2),px,1.25,pz);box(.5,.3,.05,M(0x2a7a2a,.4,.3),px,1.5,pz+sz*.22);box(.2,1,.2,steelM,px,.5,pz);
   return {kind:'bhdoor',H,pos:new THREE.Vector3(px,1.45,pz)};}));
 
 
@@ -116,7 +117,7 @@ building(640,20,48,9,18,16,3);building(760,22,26,8,16,8,2);building(860,-30,60,1
   line(x,0,x,62,.3,yLineM,-.008);line(305,24,x-6,24,.3,yLineM,-.008);for(const sx of[-1,1])line(x+sx*40,4,x+sx*40,50,.2,wLineM,-.008);}
 // 비행대기선 차양(선쉐이드) 3칸
 // 차양 주기장(선쉐이드): 칸마다 독립된 캔틸레버 지붕 — 뒤쪽 H형강 기둥 + 테이퍼 보 + 경사 버팀대 + 골강판 지붕(뒤로 물매) + 앞 처마(칸 번호 · 파란 띠) + 빗물받이 + 천장 조명
-function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=79,zf=112,D=zf-zb+3,zc=(zb+zf)/2+1.5,H=9.2,sl=-.035;
+function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=85,zf=106,D=zf-zb+3,zc=(zb+zf)/2+1.5,H=9.2,sl=-.035;
   const ribT=canvasTex(256,64,(g,w,h)=>{for(let x=0;x<w;x+=16){const gr=g.createLinearGradient(x,0,x+16,0);gr.addColorStop(0,'#8f9496');gr.addColorStop(.45,'#dfe3e4');gr.addColorStop(1,'#8f9496');g.fillStyle=gr;g.fillRect(x,0,16,h);}stain(g,w,h,4,'rgba(80,70,50,A)',.12);},[bw/4,1]);
   const deckM=M(0xffffff,.42,.62,{map:ribT}),under=M(0xa4a9ad,.7,.4),stl=M(0x46505a,.42,.72),fas=M(0x262d33,.55,.45),strip=M(0x2456a8,.45,.3),hz=M(0xe3b21f,.6,.2);
   for(let i=0;i<=n;i++){const x=x0+bw*i;
@@ -129,7 +130,7 @@ function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=79,zf=112,D=zf-
     box(w,1.35,.3,fas,cx,H+.62+(D/2)*.035,zf+3);box(w,.24,.32,strip,cx,H+.05+(D/2)*.035,zf+3);box(w,.45,.7,stl,cx,H+.55-(D/2)*.035,zb-1.6);
     const t=canvasTex(256,96,(g,W,Hh)=>{g.fillStyle='#262d33';g.fillRect(0,0,W,Hh);g.fillStyle='#ffd23a';g.font='bold 56px sans-serif';g.textAlign='center';g.fillText(`${tag} ${String(first+i).padStart(2,'0')}`,W/2,68);});
     const s=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.15),new THREE.MeshBasicMaterial({map:t}));s.position.set(cx,H+.66+(D/2)*.035,zf+3.17);scene.add(s);
-    for(const dz of[-14,0,14])for(const dx of[-bw/4,bw/4])LL.push([cx+dx,H+.88+(zc+dz-zc)*.035,zc+dz]);
+    for(const dz of[-8,0,8])for(const dx of[-bw/4,bw/4])LL.push([cx+dx,H+.88+(zc+dz-zc)*.035,zc+dz]);
     line(cx-3.5,111,cx+3.5,111,.35,wLineM,-.006);}
   inst(new THREE.BoxGeometry(1.5,.1,.55),lampM,LL);
   const t=canvasTex(1024,112,(g,W,Hh)=>{g.fillStyle='#16283a';g.fillRect(0,0,W,Hh);g.fillStyle='#fff';g.font='bold 60px sans-serif';g.textAlign='center';g.fillText(title,W/2,78);});
@@ -137,13 +138,13 @@ function sunshade(x0,x1,n,tag,first,title){const bw=(x1-x0)/n,zb=79,zf=112,D=zf-
   for(const sx of[-1,1])box(.3,2.4,.3,stl,(x0+x1)/2+sx*Math.min(x1-x0-6,26)/2.2,H+1.9+(D/2)*.035,zf+2.5);}
 sunshade(102.5,252.5,6,'F-35',1,'F-35 라이트닝 차양 주기장 A');sunshade(325,455,5,'F-35',7,'F-35 라이트닝 차양 주기장 B');
 // F-22 랩터 차양 주기장 (제1 엄체호 단지 아래 빈 주기장): 뒤쪽 기둥 캔틸레버 + 칸마다 둥근 볼트 지붕 + 앞 처마 LED 띠 + 칸 번호 · 대형 간판
-function sunshadeR(x0,x1,n,first,title){const bw=(x1-x0)/n,zb=75,zf=113,D=zf-zb,H=10.5,zc=(zb+zf)/2,rise=1.9,stl=M(0x3a434c,.38,.78),fas=M(0x1b2229,.5,.5),gd=M(0xe3b21f,.6,.2);
+function sunshadeR(x0,x1,n,first,title){const bw=(x1-x0)/n,zb=84,zf=107,D=zf-zb,H=10.5,zc=(zb+zf)/2,rise=1.9,stl=M(0x3a434c,.38,.78),fas=M(0x1b2229,.5,.5),gd=M(0xe3b21f,.6,.2);
   const deckT=canvasTex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#98a0a6');gr.addColorStop(.5,'#eef1f3');gr.addColorStop(1,'#98a0a6');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(60,70,80,.22)';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,2);},[1,4]);
   const deckM=M(0xffffff,.4,.55,{map:deckT,side:THREE.DoubleSide}),ledM=new THREE.MeshBasicMaterial({color:0x6cc8ff});
   for(let i=0;i<=n;i++){const x=x0+bw*i;
     box(.7,H,.7,stl,x,H/2,zb);box(1.1,.5,1.1,stl,x,.25,zb);box(2.2,.35,2.2,gd,x,.18,zb);                 // 기둥 · 베이스 · 노란 보호대
     box(.45,1.3,D+2,stl,x,H+.4,zc+1);                                                                    // 캔틸레버 주보
-    const st=box(.3,.3,Math.hypot(18,5.5),stl,x,H-2.75,zb+9);st.rotation.x=-Math.atan2(5.5,18);             // 경사 버팀대 (기둥 → 보)
+    const st=box(.3,.3,Math.hypot(12,5.5),stl,x,H-2.75,zb+6);st.rotation.x=-Math.atan2(5.5,12);             // 경사 버팀대 (기둥 → 보)
     const bk=box(.32,.32,Math.hypot(5.5,7.2),stl,x,(H-2.7)/2,zb-2.75);bk.rotation.x=-Math.atan2(7.2,5.5);    // 뒤 버팀대 (땅 → 기둥)
     box(.12,.12,D,ledM,x,H-.28,zc+1);                                                                      // 보 밑 LED 줄
     extBoxes.push([x-.6,x+.6,zb-.6,zb+.6],[x-.3,x+.3,zb-6,zb-.6]);}
@@ -154,7 +155,7 @@ function sunshadeR(x0,x1,n,first,title){const bw=(x1-x0)/n,zb=75,zf=113,D=zf-zb,
     box(w,1.1,.35,fas,cx,H+.75,zf+2);
     const t=canvasTex(256,96,(g,W,Hh)=>{g.fillStyle='#1b2229';g.fillRect(0,0,W,Hh);g.fillStyle='#7fd0ff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText(`F-22 ${String(first+i).padStart(2,'0')}`,W/2,68);});
     const s=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.0),new THREE.MeshBasicMaterial({map:t}));s.position.set(cx,H+.75,zf+2.19);scene.add(s);
-    for(const dz of[-14,-2,10])LL.push([cx,H+.85+rise,zc+dz]);
+    for(const dz of[-9,0,8])LL.push([cx,H+.85+rise,zc+dz]);
     line(cx-3.5,111,cx+3.5,111,.35,wLineM,-.006);line(cx,96,cx,138,.3,yLineM,-.01);}
   inst(new THREE.BoxGeometry(1.6,.1,.6),lampM,LL);
   box(x1-x0+.8,.12,.14,ledM,(x0+x1)/2,H+.14,zf+2.22);box(x1-x0+.8,.08,.12,ledM,(x0+x1)/2,H+1.36,zf+2.22);   // 앞 처마 LED 띠 (위 · 아래)
@@ -203,7 +204,7 @@ const abeaconM=new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff2a1a,
     else gb(.5,9,27,wallA,x,4.5,0);}
   const hazT2=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#e3b21f';g.fillRect(0,0,w,h);g.fillStyle='#111';for(let i=-h;i<w+h;i+=40){g.beginPath();g.moveTo(i,h);g.lineTo(i+20,h);g.lineTo(i+20+h,0);g.lineTo(i+h,0);g.fill();}},[3,1]);
   const towerM=M(0x3d4246,.5,.6),hazM=M(0xffffff,.6,.3,{map:hazT2});
-  ALERT_X.forEach((x,i)=>{const ro=Math.sign(x)*(Math.abs(x)>40?.25:-.25);gb(25.5,1.4,28,roofM,x+ro,9.7,-.2);   // 지붕: 이웃 칸 지붕과 겹치지 않게 벽 중심선(±35)에서 만남gb(25,9,.9,wallA,x,4.5,-13.6);
+  ALERT_X.forEach((x,i)=>{const ro=Math.sign(x)*(Math.abs(x)>40?.25:-.25);gb(25.5,1.4,28,roofM,x+ro,9.7,-.2);gb(25,9,.9,wallA,x,4.5,-13.6);   // 지붕: 이웃 칸 지붕과 겹치지 않게 벽 중심선(±35)에서 만남
     // 뒷벽 배기 루버 (엔진 시동 시 후류 배출)
     box(16,3.2,.3,M(0x2a2e32,.6,.5),x,6.2,-13.1,G);for(let y=4.9;y<7.6;y+=.42)box(15.6,.08,.5,steelM,x,y,-13.0,G);
     // 수직 상승식 방폭문: 양쪽 가이드 타워 + 상단 빔

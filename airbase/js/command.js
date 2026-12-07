@@ -42,7 +42,7 @@ function jetPhase(J,F){if(F.tStop&&canStopJ(J))return '⏸ 정지 지시 (알러
   if(F.st==='ret'){if(J.done)return '주기';if(J.landed&&J.sLC>=0&&!J.lcDone&&J.s>=J.sLC-40)return J.lcPh?'라스트 찬스 귀환 점검 중':'라스트 찬스 구역';if(J.landed&&J.waitG==='lcA'&&J.lcDone)return '귀환 점검 완료 · 편대 전 기 대기';if(J.landed)return J.waitG==='crossB'?'13R · 13L 정지선':J.waitG==='crossL'?'13L 정지선':J.waitG==='crossR'?'13R 정지선':J.waitG==='yield'?'양보 대기':'착륙 · 택싱';const P=J.m.path,R=J.R;if(J.s<P.ws[R.iB])return '이니셜';if(J.s<P.ws[R.iBase])return '다운윈드';
     return (J.s<P.ws[R.iF]?'베이스':'최종접근')+` ${RWN(J.rwz)}`+(J.landClr?' ✓허가':' · 허가 대기');}return '';}
 const PREP_TXT=F=>F.alert?['비상벨 · 조종사 달려가는 중','조종사 탑승 · 엔진 시동','엔진 시동 · 점검','최종 점검','출격 준비 완료'][Math.min(4,F.step)]
-  :[F.trans?'화물반 투입':'무장반 투입',F.trans?'화물 적재 중':'무장 장착 중','조종사 탑승 · 엔진 시동','관성항법 정렬 · 조종면 점검','출격 준비 완료'][Math.min(4,F.step)];
+  :[F.trans?'화물반 투입':'무장반 투입',F.trans?'화물 적재 중':F.armN>0?'무장 차량 이동 중 (탄약고 → 주기장)':'무장 장착 중','조종사 탑승 · 엔진 시동','관성항법 정렬 · 조종면 점검','출격 준비 완료'][Math.min(4,F.step)];
 function atcHTML(){const man=CTRL.manual;let h='';
   FLIGHTS.forEach((F,i)=>{if(F.st==='park'&&F.alert)return;let st='',b='',req=false;
     if(F.st==='prep'||F.st==='scr'){req=F.req==='taxi';st=req?`${F.alert?'비상출격':'출격'} 준비 완료 · <b>택싱 요청</b>`:`${F.alert?'🚨 ':''}${PREP_TXT(F)}`;if(man&&req)b+=fBtn(i,'taxi',F.alert?'택싱 승인 (최우선)':'택싱 승인','go');}

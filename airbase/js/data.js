@@ -36,9 +36,9 @@ const STA_DEF=[
 ];
 // 폭격기: 주기 위치와 폭탄창 장착점(기체 기준 좌표, 기수 +z)
 const BOMBERS={
-  B52:{node:'b52',x:-820,z:640,ry:PI,len:49,carts:['MK82'],slots:[]},
-  B1B:{node:'b1b',x:-730,z:640,ry:PI,len:45,carts:['MK82','MK84','GBU31'],slots:[]},
-  B2:{node:'b2',x:-373,z:640,ry:PI,len:21,carts:['MK84','GBU31'],slots:[]},
+  B52:{node:'b52',x:-820,z:662,ry:PI,len:49,carts:['MK82'],slots:[]},
+  B1B:{node:'b1b',x:-730,z:662,ry:PI,len:45,carts:['MK82','MK84','GBU31'],slots:[]},
+  B2:{node:'b2',x:-373,z:662,ry:PI,len:21,carts:['MK84','GBU31'],slots:[]},
   F22:{node:'f22',doors:'f22_do',x:475,z:110,len:19,carts:['AIM120'],slots:[]},
   F35:{node:'f35',doors:'f35_do',x:600,z:110,len:17,carts:['AIM120','GBU31','GBU12'],slots:[]}
 };

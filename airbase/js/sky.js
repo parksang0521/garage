@@ -3,7 +3,7 @@
 // 조명탑 (계류장 · 유도선)
 const mastHeadM=new THREE.MeshStandardMaterial({color:0xfff2d6,emissive:0xffd9a0,emissiveIntensity:3});
 {const P=[],H=[];for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<50)continue;   // x<50: F-22 차양 지붕과 겹쳐 없앰
- P.push([x,9,LANEZ+11]);H.push([x,18,LANEZ+11]);}for(let x=-880;x<=-260;x+=70){P.push([x,9,BREAR+15]);H.push([x,18,BREAR+15]);}for(const x of[])for(const z of[84,136]){P.push([x,9,z]);H.push([x,18,z]);}
+ P.push([x,9,LANEZ+11]);H.push([x,18,LANEZ+11]);}for(let x=-880;x<=-260;x+=70){P.push([x,9,720]);H.push([x,18,720]);}for(const x of[])for(const z of[84,136]){P.push([x,9,z]);H.push([x,18,z]);}
   inst(new THREE.CylinderGeometry(.18,.28,18,8),steelM,P,true);inst(new THREE.BoxGeometry(1.6,.35,.9),mastHeadM,H);}
 const apL=new THREE.PointLight(0xffd9a0,1.2,70,1.4);apL.position.set(0,16,FZ+24);scene.add(apL);
 const flL=new THREE.PointLight(0xffd9a0,1.2,90,1.4);flL.position.set(330,16,110);scene.add(flL);
@@ -11,11 +11,11 @@ const flL=new THREE.PointLight(0xffd9a0,1.2,90,1.4);flL.position.set(330,16,110)
 // 실제 광원(PointLight)을 수십 개 두면 무거워지므로, 땅에 빛 웅덩이(더하기 혼합 원판) + 등 머리 빛번짐으로 표현 — 낮에는 숨김
 const NIGHT=[];
 {const pool=[],pole=[],head=[],glow=[];const L=(x,z,r)=>pool.push([x,.06,z,0,r]);const Pl=(x,z,h=16)=>{pole.push([x,h/2,z,0,1,h/18]);head.push([x,h,z]);glow.push(x,h-.3,z);};
-  for(const S of SHELTERS){const q=shW(S,0,FZ+FT+13);L(q[0],q[1],27);const p=shW(S,-18,FZ+FT+2.5);Pl(p[0],p[1],12);}
+  for(const S of SHELTERS){const q=shW(S,0,FZ+FT+13);L(q[0],q[1],27);const p=shW(S,-((S.lw||LEAF)+LEAF/2+2.2),FZ+FT+2.5);Pl(p[0],p[1],12);}
   for(const [x] of APRON_W){L(x,108,24);Pl(x,74);}
   for(const [x] of[...APRON_C,...APRON_E])L(x,97,17);
   for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<50)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
-  for(let x=-880;x<=-260;x+=70){L(x,BREAR+15,26);glow.push(x,17.7,BREAR+15);}
+  for(let x=-880;x<=-260;x+=70){L(x,720,26);glow.push(x,17.7,720);}
   for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505,-390,-260])L(x,BZ-6,30);
   for(const x of[705,807,890,993,1090]){L(x,95,30);Pl(x,58);}
   L(ACX,ACZ,55);for(const sd of[-1,1]){Pl(ACX+sd*40,ACZ-40,14);}
