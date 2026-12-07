@@ -60,13 +60,13 @@ function mslPose(m,x,y,z){const g=m.g,dx=x-g.position.x,dy=y-g.position.y,dz=z-g
 function mslAt(m,u){const x=m.sx+(m.tx-m.sx)*u,z=m.sz+(m.tz-m.sz)*u;let y;
   if(m.kind==='srbm')y=m.sy*(1-u)+m.H*4*u*(1-u);else{const dv=Math.max(0,(u-.96)/.04);y=m.sy*(1-dv);}
   return [x,y,z];}
-function raidStart(){const cm=Math.random()<.35,n=cm?2+(Math.random()*3|0):3+(Math.random()*4|0),R={n,left:n,ms:[],roe:false,t:0,ok:0,leak:0,end:0,cm};WAR.raid=R;const eta=cm?115:70;
+function raidStart(){const cm=Math.random()<.35,n=cm?2+(Math.random()*3|0):3+(Math.random()*4|0),R={n,left:n,ms:[],roe:true,t:0,ok:0,leak:0,end:0,cm};WAR.raid=R;const eta=cm?115:70;
   for(let i=0;i<n;i++){const tx=(Math.random()-.5)*2400,tz=-250+Math.random()*1300,sx=cm?tx+(Math.random()-.5)*16000:-30000+Math.random()*60000,sz=cm?-34000-Math.random()*4000:-90000-Math.random()*20000,D=eta+Math.random()*12+i*3;
     setTimeout(()=>{if(WAR.raid!==R)return;const m=addMsl(cm?'cm':'srbm',{sx,sy:cm?150:9000,sz,tx,tz,H:22000,D,eng:0,miss:0,shotT:-99});m.g.visible=false;R.ms.push(m);},i*1500+Math.random()*1200);}
   radio('MCRC',cm?`순항미사일 ${n}발 저고도 남하 탐지! 기지 방향, 도달 예상 ${eta}초.`:`북한 지역 탄도미사일 ${n}발 발사 탐지! 탄착 예상 제11전투비행단, ${eta}초 후.`);
   setTimeout(()=>radio('방송실','공습경보! 공습경보! 전 장병은 가까운 대피소로 대피하라. 이것은 실제 상황이다.'),1800);
-  setTimeout(()=>radio('패트리어트 포대','표적 추적 개시. 의장님, 교전 승인 바랍니다 — 승인 전에는 근거리에서만 자동 교전합니다.'),4200);
-  sirenOn();toast(`🚀 ${cm?'순항':'탄도'}미사일 공습! G 또는 오른쪽 목록 — 방공포대 교전 승인`);for(let i=0;i<6;i++)setTimeout(()=>tone(700,1100,.3,'square',.08),i*420);ordUpd=1;}
+  setTimeout(()=>radio('패트리어트 포대','표적 추적 개시. 상시 교전 규칙에 따라 자동 교전 — 원거리부터 2발씩 요격합니다.'),4200);
+  sirenOn();toast(`🚀 ${cm?'순항':'탄도'}미사일 공습! 패트리어트 포대 자동 요격 중 — 대피하세요`);for(let i=0;i<6;i++)setTimeout(()=>tone(700,1100,.3,'square',.08),i*420);ordUpd=1;}
 function raidROE(){const R=WAR.raid;if(!R||R.roe)return;R.roe=true;radio('합참의장(나)','방공포대, 교전 승인. 자유 교전!');setTimeout(()=>radio('패트리어트 포대','교전 승인 수신. 표적 할당 완료, 원거리 교전 개시.'),1400);ordUpd=1;}
 let samI=0;
 function samFire(m){const B=1.4,ft=(m.kind==='srbm'?7:6)+B,u1=(m.t+ft)/m.D;if(u1>.985)return false;

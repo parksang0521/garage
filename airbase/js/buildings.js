@@ -9,18 +9,18 @@ const BH=[];
 function b2Hangar(x,z){const W=76,D=36,Hh=10.5,Rf=3.2,G=new THREE.Group();G.position.set(x,0,z);scene.add(G);const H={x,z,W,D,d:0,dT:0,leaves:[]};
   const metT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a8f8a';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(i,0,3,h);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(i+3,0,2,h);}stain(g,w,h,8,'rgba(70,64,55,A)',.18);},[W/8,2]);
   const wM=M(0xffffff,.7,.35,{map:metT}),rM=M(0x6d7268,.7,.3),fM=M(0x40464c,.5,.5);
-  for(const sx of[-1,1]){const w=box(1,Hh,D,wM,sx*(W/2),Hh/2,0,G);w.castShadow=w.receiveShadow=true;extBoxes.push([x+sx*W/2-.6,x+sx*W/2+.6,z-D/2,z+D/2]);}
+  for(const sx of[-1,1]){const w=box(1,Hh,D+1.6,wM,sx*(W/2),Hh/2,0,G);w.castShadow=w.receiveShadow=true;extBoxes.push([x+sx*W/2-.6,x+sx*W/2+.6,z-D/2,z+D/2]);}
   const rp=[];for(let i=0;i<=24;i++){const a=PI-PI*i/24;rp.push([W/2*Math.cos(a)*1.01,Hh+Rf*Math.sin(a)]);}rp.push([W/2+.5,Hh],[-W/2-.5,Hh]);
   const roof=vault(rp.slice(0,25),-D/2-.6,D/2+.6,M(0xffffff,.75,.3,{map:metT,side:THREE.DoubleSide,vertexColors:true}),4);G.add(roof);
   for(const sz of[-1,1]){const hd=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([[-W/2,Hh],...rp.slice(0,25),[W/2,Hh]])),wM);hd.position.z=sz*D/2;G.add(hd);
-    box(W+30,1.1,1.4,fM,0,Hh-.4,sz*(D/2+.8),G);for(const px of[-1,1])box(1.2,Hh,1.6,fM,px*(W/2+15),Hh/2,sz*(D/2+.8),G);
-    for(let k=0;k<4;k++){const lf=box(W/4+.4,Hh-1.1,.5,wM,0,(Hh-1.1)/2,sz*(D/2+.4+(k%2)*.6),G);lf.castShadow=true;lf.userData.k=k;lf.userData.sz=sz;H.leaves.push(lf);}}
+    box(W+42,1.1,1.6,fM,0,Hh-.4,sz*(D/2+.8),G);for(const px of[-1,1])box(1.2,Hh,1.6,fM,px*(W/2+20.6),Hh/2,sz*(D/2+.8),G);
+    for(let k=0;k<4;k++){const lf=box(W/4+.4,Hh-.75,.5,wM,0,(Hh-.75)/2,sz*(D/2+.4+(k%2)*.6),G);lf.castShadow=true;lf.userData.k=k;lf.userData.sz=sz;H.leaves.push(lf);}}
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));fl.rotation.x=-PI/2;fl.position.y=-.012;G.add(fl);PAVES.push([x-W/2,x+W/2,z-D/2,z+D/2]);
   for(const lx of[-24,-8,8,24])for(const lz of[-9,9]){const l=box(1.6,.12,.6,lampM,lx,Hh-.2,lz,G);}const pl=new THREE.PointLight(0xffeed6,.8,60,1.5);pl.position.set(0,Hh-1,0);G.add(pl);
   const t=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#22313f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText('B-2 SPIRIT 격납고',w/2,82);});
   for(const sz of[-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:t}));sg.position.set(0,Hh+1.8,sz*(D/2+.62));if(sz<0)sg.rotation.y=PI;G.add(sg);}
   for(const sz of[-1,1]){const ap=new THREE.Mesh(new THREE.PlaneGeometry(W,40),concMat(W,40));ap.rotation.x=-PI/2;ap.position.set(0,-.013,sz*(D/2+20));G.add(ap);}
-  shadows(G);H.setLeaves=()=>H.leaves.forEach(lf=>{const k=lf.userData.k,base=-W*3/8+k*W/4,dir=base<0?-1:1;lf.position.x=base+dir*H.d*(W/2+16-Math.abs(base)+(k%2?0:-1.2));});H.setLeaves();BH.push(H);return H;}
+  shadows(G);H.setLeaves=()=>H.leaves.forEach(lf=>{const k=lf.userData.k,base=-W*3/8+k*W/4,dir=base<0?-1:1;lf.position.x=base+(dir*(W/2+W/8+.7)-base)*H.d;});H.setLeaves();BH.push(H);return H;}
 const B2H=[b2Hangar(-390,BZ),b2Hangar(-260,BZ),b2Hangar(-50,BZ),b2Hangar(80,BZ)];   // 동쪽 2동: 옛 공중급유기 주기장 자리
 {const W=3000,D=768-(NTWZ+12),sl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));sl.rotation.x=-PI/2;sl.position.set(0,-.035,(768+NTWZ+12)/2);sl.receiveShadow=true;scene.add(sl);PAVES.push([-W/2,W/2,NTWZ+12,768]);}
 // 폭격기 대대: 대대 본부 + 생활관 2동 (3층) · 주차장 · 국기 게양대

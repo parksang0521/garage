@@ -6,7 +6,7 @@ function warHud(){if(!warEl){warEl=document.createElement('div');warEl.id='warba
   if(h!==warLast){warLast=h;warEl.innerHTML=h;}}
 function warOrders(L){const R=WAR.raid;if(R&&!R.roe&&R.left>0)L.push({red:1,fn:raidROE,h:`🚀 <b>패트리어트 포대 교전 승인</b><small>미사일 ${R.n}발 접근 — 승인하면 원거리부터 2발씩 요격 (안 하면 근거리에서 1발만)</small>`});}
 function warHTML(){const R=WAR.raid;let h=`<div class="strip" style="border-color:#c0392b;background:rgba(60,12,8,.35)"><div><b>⚔ 전시 상황 — 데프콘 2</b></div><div class="st">적기 격추 ${WAR.kill} · 미사일 요격 ${WAR.icp} (요격탄 ${WAR.icpN}발 발사) · 기지 피탄 ${WAR.hit} · 작전 성공 ${WAR.opOk} · 실패 ${WAR.opFail} · 패트리어트 잔탄 ${WAR.ammo}/24</div>`;
-  if(R)h+=`<div class="st" style="color:#ffcf4a">🚀 미사일 공습 진행 중 — 잔여 ${R.left}발 · 요격 ${R.ok} · 피탄 ${R.leak}</div><div class="bt"><button class="b red${R.roe?' dis':''}" data-a="roe">${R.roe?'교전 승인됨 (자유 교전)':'패트리어트 교전 승인'}</button></div>`;
+  if(R)h+=`<div class="st" style="color:#ffcf4a">🚀 미사일 공습 진행 중 — 잔여 ${R.left}발 · 요격 ${R.ok} · 피탄 ${R.leak}</div><div class="st" style="color:#9fb0bd;font-size:12px">패트리어트 포대 자동 교전 중 (원거리부터 2발씩 요격)</div>`;
   const dm=DMG.filter(D=>D.st!=='done');if(dm.length)h+=`<div class="st" style="color:#ffb07a">🚒 기지 피해 복구: ${dm.map(D=>DMG_TXT[D.st]).join(' · ')}</div>`;
   return h+'</div>';}
 function warRadar(c,P,W,R,now){campRadar(c,P,W,R);c.font='bold 9px sans-serif';const cl=(x,z)=>{let [px,py]=P(x,z);const dx=px-W/2,dy=py-W/2,d=Math.hypot(dx,dy);if(d>R-6){px=W/2+dx/d*(R-6);py=W/2+dy/d*(R-6);}return [px,py,d>R-6];};
