@@ -2,10 +2,10 @@
 const BR={range:25000,t:0};
 function radarOpen(){return !$('bigrad').hidden;}
 function toggleRadar(on=!radarOpen()){if(on===radarOpen())return;$('bigrad').hidden=!on;$('bRad').classList.toggle('on',on);
-  if(on){$('cmd').hidden=true;$('acp').hidden=true;$('bOps').classList.remove('on');uiMode(true);brLoop();}else uiMode(!$('cmd').hidden);tone(900,900,.04,'square',.03);}
+  if(on){$('cmd').hidden=true;$('sit').hidden=true;$('acp').hidden=true;$('bOps').classList.remove('on');$('bSit').classList.remove('on');uiMode(true);brLoop();}else uiMode(panOpen());tone(900,900,.04,'square',.03);}
 function brLoop(){if(!radarOpen())return;const now=performance.now();if(now-BR.t>60){BR.t=now;drawRadar(now,$('radar2'),BR.range);}requestAnimationFrame(brLoop);}
 $('brRng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r;if(!r){toggleRadar(false);return;}BR.range=r;for(const x of $('brRng').children)x.classList.toggle('on',x===b);});
-for(const [id,fn] of[['bSet',()=>{if(radarOpen())toggleRadar(false);toggleSet();}],['bOps',()=>{if(radarOpen())toggleRadar(false);toggleSet(false);toggleCmd();}],['bMap',()=>{toggleRadar(false);toggleSet(false);if(!$('cmd').hidden)toggleCmd();if(!boarded)openMap(true);}],['bRad',()=>{toggleSet(false);toggleRadar();}],
+for(const [id,fn] of[['bSet',()=>{if(radarOpen())toggleRadar(false);toggleSet();}],['bOps',()=>{if(radarOpen())toggleRadar(false);toggleSet(false);toggleCmd();}],['bSit',()=>{if(radarOpen())toggleRadar(false);toggleSet(false);toggleSit();}],['bMap',()=>{toggleRadar(false);toggleSet(false);if(!$('cmd').hidden)toggleCmd();if(!$('sit').hidden)toggleSit();if(!boarded)openMap(true);}],['bRad',()=>{toggleSet(false);toggleRadar();}],
   ['mapX',()=>openMap(false)],['mapTh',()=>mapView(true)],['mapHome',()=>mapView(false)]]){const el=$(id);
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn();},{passive:false});}
 // 화면 드래그: 시선 회전 / 지도에서는 이동, 두 손가락 벌리기로 확대
@@ -58,9 +58,9 @@ const TRAVEL=[["엄체호 07 (내 F-15K)",15,-8+DZ07,.49+PI/2],['비행단 본�
   ["유류 트럭 주차장",1025,62,0],["제251수송비행대대 본부",922,-6,0],['패트리어트 방공 포대',1188,72,0],['사드(THAAD) 포대',1292,72,0],
   ['라스트 찬스 — 13L 서쪽 끝',-1180,150,PI*.85],['라스트 찬스 — 31R 동쪽 끝',1180,150,-PI*.85],['라스트 찬스 — 13R 서쪽 끝',-1180,575,PI*.15],['라스트 찬스 — 31L 동쪽 끝',1180,575,-PI*.15],
   ['활주로 13L 시단',-1360,RWZ,-PI/2],['활주로 13R 시단',-1360,RWZ2,-PI/2],
-  ['공중급유기 주기장 (KC-330 ×4)',38,590,PI],['폭격기 대대 주기장 (B-52 · B-1B)',-680,600,0],['B-2 격납고',-325,605,PI],['남쪽 알러트 (F-22 · F-35)',-1400,650,PI*.75],['헬기 대대 (UH-60 · AH-64 · CH-47)',230+HO,600,PI],
+  ['B-2 격납고 동쪽 단지 (3 · 4호)',15,575,PI],['폭격기 대대 주기장 (B-52 · B-1B)',-680,600,0],['B-2 격납고',-325,605,PI],['남쪽 알러트 (F-22 · F-35)',-1400,650,PI*.75],['헬기 대대 (UH-60 · AH-64 · CH-47)',230+HO,600,PI],
   ['쌍둥이 격납고 단지 1 (S01~S14)',306,690,PI],['쌍둥이 격납고 단지 2 (S15~S28)',498,699,PI],['F-35 엄체호 단지 1 (1~8호)',674.7,686,0],['F-35 엄체호 단지 2 (9~16호)',787.5,686,0]];
-const MAP_LABELS=[["엄체호 07",0,-8+DZ07],['비행단 본부',HQ.x,HQ.z],['남쪽 알러트 대기실',-1438,680],['공중급유기 대대',15,700],...HAS_DEF.map(([no,lp,x,z])=>[`HAS ${no}`,x,z]),['제1 엄체호 단지',-390,-300],['제2 엄체호 단지',180,-300],
+const MAP_LABELS=[["엄체호 07",0,-8+DZ07],['비행단 본부',HQ.x,HQ.z],['남쪽 알러트 대기실',-1438,680],['B-2 격납고 (동쪽)',15,700],...HAS_DEF.map(([no,lp,x,z])=>[`HAS ${no}`,x,z]),['제1 엄체호 단지',-390,-300],['제2 엄체호 단지',180,-300],
   ['알러트 단지',ACX,ACZ],['제103전투비행대대',-1358,36],...WHAS.map(S=>[`HAS ${S.no}`,S.x,S.z]),['제102전투비행대대',-80,22],["유류 트럭",1025,26],['F-35 차양 A',178,100],['F-35 차양 B',390,100],["F-22 차양 A",-394,100],['F-22 차양 B',-71,100],['패트리어트 포대',1188,-8],['사드 포대',1292,-8],['활주로 13R/31L',0,RWZ2-32],['활주로 13L/31R',0,RWZ-32],['평행 유도로',-700,NTWZ],
   ['폭격기 대대',-680,BZ-50],['B-52',-820,BZ],['B-52',-920,BZ],['B-52',-1010,BZ],['B-52',-1100,BZ],['종합정비동',-1212,724],['남쪽 알러트 F-22',-1480,612],['남쪽 알러트 F-35',-1330,690],["B-1B",-730,BZ],["B-1B",-655,BZ],["B-1B",-580,BZ],["B-1B",-505,BZ],['B-2 격납고',-390,BZ],['B-2 격납고',-260,BZ],['F/A-18',-765,96],['헬기 대대',230+HO,640],['남쪽 비행대대 본부',378,601],['남쪽 격납고 정비동',586,607],...FDOME.map(S=>[`F-35 ${S.no}`,S.x,S.z]),...TWINS.map((T,i)=>[`S${String(i*2+1).padStart(2,'0')}·${String(i*2+2).padStart(2,'0')}`,T.cx,T.cz]),['제110전투비행대대',146,44],['미 해군 VFA-154 분견대',-839,56],['제38항공정비대대',-697,56],['제111전투비행대대',-397,28],...Object.values(LCZONES).map(Z=>['라스트 찬스',...Z.P(-1243,192)]),["C-5 갤럭시",992,92],["수송대대",922,-28],["방공포병대대",1250,100],['F/A-18 주기장',-765,96],['대대 본부 · 생활관',-700,BNZ],["C-17 계류장",807,96],['관제탑',TWR.x,TWR.z],['소방대 · 공병대대',555,24],["정비고",432,-34],["유류 저장소",1025,-51],['유도로',-600,150]];
 // 3인칭 시점: 내 모습(사령관)을 뒤에서 비춤. 벽에 막히면 카메라가 앞으로 당겨짐
@@ -96,14 +96,14 @@ const FINAL={uniforms:{tDiffuse:{value:null},exposure:{value:.8},time:{value:0},
   void main(){vec3 c=aces(texture2D(tDiffuse,vUv).rgb);
     float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c*vec3(.94,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,l));
     c=pow(c,vec3(1./2.2));
-    float d=distance(vUv,vec2(.5));c*=mix(1.,.72,smoothstep(.35,.85,d));
-    c+=(rnd(vUv*res)-.5)*.035;
+    float d=distance(vUv,vec2(.5));c*=mix(1.,.8,smoothstep(.4,.9,d));
+    c+=(rnd(vUv*res)-.5)*.022;
     gl_FragColor=vec4(c,1.);}`};
 function makeComposer(){try{
   if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.ShaderPass)return null;
   const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
   const c=new THREE.EffectComposer(renderer,rt);c.addPass(new THREE.RenderPass(scene,camera));
-  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.2,.18,1.25);   // 빛번짐: 약하고 좁게, 정말 밝은 불빛만c.addPass(bloom);
+  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.2,.18,1.25);c.addPass(bloom);   // 빛번짐: 약하고 좁게, 정말 밝은 불빛만 (예전엔 주석 뒤에 붙어 꺼져 있었음)
   finalPass=new THREE.ShaderPass(FINAL);c.addPass(finalPass);return c;}catch(e){console.warn(e);return null;}}
 function setFX(v){FX=v;try{localStorage.setItem('f15gq',v?'high':'lite');}catch(e){}
   for(const [L,n] of[[sun,FX?4096:2048],[spot,FX?2048:1024]]){if(L.shadow.mapSize.x!==n){L.shadow.mapSize.set(n,n);if(L.shadow.map){L.shadow.map.dispose();L.shadow.map=null;}}}

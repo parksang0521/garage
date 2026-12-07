@@ -224,6 +224,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyT'&&!e.repeat&&!mapOpen)toggleRadar();
 if(e.code==='KeyV'&&!e.repeat&&!boarded&&!towerMode){TP=!TP;toast(TP?'3인칭 시점 — 다시 V를 누르면 1인칭':'1인칭 시점');}
   if(e.code==='KeyK'&&!e.repeat&&!mapOpen)toggleCmd();
+  if(e.code==='KeyJ'&&!e.repeat&&!mapOpen)toggleSit();
   if(e.code==='KeyG'&&!e.repeat&&!mapOpen){const o=ordList()[0];if(o&&o.a!=='cxl')ordDo(o);}
   if(e.code==='KeyH'&&!e.repeat)goOffice('사령관실로 돌아왔습니다');
   if(e.code==='KeyZ'&&!e.repeat)setZoom(ZOOM>1.5?1:4);

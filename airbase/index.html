@@ -9,7 +9,7 @@
 <title>공군기지 사령관</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/airbase.css?v=20261207g">
+<link rel="stylesheet" href="css/airbase.css?v=20261207i">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -23,6 +23,7 @@
   <div class="atcRow"><button data-a="zout">축소 −</button><span id="atcZoom">×1.0</span><button data-a="zin">확대 +</button><button data-a="exit">관제탑 나가기</button></div>
 </div>
 <div id="cmd" class="cpan" hidden><div class="atcHead"><b>🎖 합참의장 ★★★★ · 작전 지휘</b><button class="x" data-a="close">✕</button></div><div id="cmdBody"></div></div>
+<div id="sit" class="cpan" hidden><div class="atcHead"><b>📋 상황실 · 작전 현황</b><button class="x" data-a="close">✕</button></div><div id="sitBody"></div></div>
 <div id="acp" class="cpan" hidden><div class="atcHead"><b id="acpT">기체 관리</b><button class="x" data-a="close">✕</button></div><div id="acpBody"></div></div>
 <div id="crashBox" hidden><div class="cb"><div class="ct">⚠ 항공기 사고 발생</div><div id="crashTxt"></div><p>운항이 모두 멈췄습니다. 레이더와 육안으로 충돌 경로를 확인하고 다음에는 허가 순서를 조정하세요.</p><button id="crashOk" class="btn">사고 수습 · 기체 재배치</button></div></div>
 <div id="zoomInd"></div>
@@ -32,7 +33,7 @@
 <div id="map" hidden><div id="mapLabels"></div><div id="mapMe"></div><div id="mapBar"><button id="mapX">✕ 지도 닫기</button><button id="mapTh">🗺 전역 지도 (적 기지)</button><button id="mapHome">🏠 우리 기지</button><div id="mapCamp"></div></div><div id="mapSide" class="panel"><div class="ttl">기지 지도 · 위에서 본 모습</div><p class="small" style="margin:0 0 8px">휠로 확대·축소, 드래그로 이동. 노란 이름표를 누르거나 번호를 입력하면(두 자리도 가능, Enter로 바로) 그곳으로 이동합니다.</p><div id="trBuf" class="small" style="color:var(--y);min-height:18px;margin:0"></div><ol id="trList"></ol><button class="btn ghost" id="mapClose" style="margin-top:8px">지도 닫기 (M)</button></div></div>
 <div id="hud" hidden>
   <div id="radio"></div>
-<div id="topbar" hidden><button id="bSet">⚙ 설정</button><button id="bOps">🎖 지휘 (K)</button><button id="bMap">🗺 지도 (M)</button><button id="bRad">📡 레이더 (T)</button></div>
+<div id="topbar" hidden><button id="bSet">⚙ 설정</button><button id="bOps">🎖 지휘 (K)</button><button id="bSit">📋 상황실 (J)</button><button id="bMap">🗺 지도 (M)</button><button id="bRad">📡 레이더 (T)</button></div>
 <div id="setp" class="cpan" hidden><div class="atcHead"><b>⚙ 설정</b><button class="x" data-a="close">✕</button></div><div id="setBody"></div></div>
 <div id="bigrad" hidden><div class="brRow"><b style="font-size:15px">📡 K-2 기지 레이더</b><span style="opacity:.7">· 가운데가 기지 · 위쪽이 북쪽</span></div><canvas id="radar2" width="540" height="540"></canvas><div class="brRow" id="brRng"><button data-r="6000">6km</button><button data-r="12000">12km</button><button data-r="25000" class="on">25km</button><button data-r="50000">50km</button><button data-r="100000">100km</button><button data-r="0" style="margin-left:14px">✕ 닫기 (T)</button></div></div>
   <div id="orders"></div>
@@ -93,7 +94,7 @@
 // 게임 코드는 js/ 폴더에 나뉘어 있습니다. 모두 받아서 원래 순서대로 이어 붙인 뒤 한 번에 실행합니다.
 // 파일을 고치면 V(버전)를 바꿔야 아이패드가 새 파일을 받습니다.
 (function(){
-  var V='20261207h';
+  var V='20261207i';
   var FILES=['js/data.js','js/setup.js','js/shelter.js','js/airfield.js','js/buildings.js','js/ground.js','js/south.js','js/sky.js','js/routes.js','js/atc.js','js/orders.js','js/combat.js','js/hud.js','js/aircraft.js','js/command.js','js/models.js','js/hq.js','js/props.js','js/player.js','js/weather.js','js/campaign.js','js/arms.js','js/main.js'];
   Promise.all(FILES.map(function(f){
     return fetch(f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.text();});

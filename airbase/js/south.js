@@ -133,89 +133,9 @@ function initAlert2(mk){if(!mk)return;
     F.onPark=F2=>{F2.jets.forEach(J=>{J.engT=null;J.pilotIn=false;});F2.pilots.forEach(P=>{P.g.visible=true;P.run=false;P.path=mkPath([[...P.lad,0,1.3],...P.runW.slice(0,-1).reverse().map(w=>[w[0],w[1],0,1.3])]);P.s=0;P.speed=1.3;P.once=true;P.o={};P.onEnd=()=>{P.path=null;P.mode='idle';};});
       F2.crew.forEach(c=>{if(c)c.mode='idle';});radio(F2.cs+'1','알러트 복귀. 재무장 후 5분 대기 전환.');};
     ALERTF.push(F);});}
-// ---- 공중급유기 대대 (폭격기 대대와 헬기 대대 사이): KC-330 ×4, 뒤쪽 출발 유도로를 동쪽으로 연장
-const KCX=[-90,-5,80,165];
+// ---- B-2 격납고 동쪽 단지 (폭격기 대대와 헬기 대대 사이, 옛 공중급유기 주기장 자리): 격납고 2동은 buildings.js의 B2H, 기체는 aircraft.js의 BOMBER_DEF
 pave(15,(NTWZ+12+BREAR-11)/2,350,BREAR-11-NTWZ-12,concMat(350,BREAR-11-NTWZ-12),-.015);
-
-for(const x of KCX)line(x,NTWZ+12,x,BREAR-11,.3,yLineM,-.01);
-bldg(15,748,70,16,2,PI,'제261공중급유비행대대 본부');
-const kcTail=x=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[x+44,NTWZ,8],[x,NTWZ+36,4],[x,BZ-16,1.2]],20);   // 앞 유도로에서 기수부터 들어와 멈춤 → 토잉카가 180° 돌려 후진 주기
-// KC-330 (A330 MRTT) — 기본 도형으로 만든 모델 (기수 +z). 공군 회색 도장(저시인성 표식) · 매끈한 동체(회전체) · 엔진 나셀 · 날개 끝 윙렛 · 급유 포드 · 붐. 바퀴는 따로 만들어 굴러감
-const KC_ZN=29.4,KC_ZT=-31.2;
-const kcSkin=canvasTex(1024,2048,(g,W,H)=>{const V=z=>(1-(z-KC_ZT)/(KC_ZN-KC_ZT))*H,U=u=>u*W;
-  g.fillStyle="#bcc1c5";g.fillRect(0,0,W,H);
-  const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(40,44,48,.28)');gr.addColorStop(.2,'rgba(40,44,48,0)');gr.addColorStop(.8,'rgba(40,44,48,0)');gr.addColorStop(1,'rgba(40,44,48,.28)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.fillStyle="#c4c8cb";g.fillRect(0,0,W,V(28.3));g.fillStyle='rgba(30,34,38,.28)';g.fillRect(0,V(28.0)-1,W,2);   // 레이돔 (기수 끝만)
-  g.strokeStyle="rgba(30,34,38,.1)";g.lineWidth=1.2;for(let z=-26;z<27;z+=1.6){g.beginPath();g.moveTo(0,V(z));g.lineTo(W,V(z));g.stroke();}
-  for(const u of[.12,.22,.4,.6,.78,.88]){g.beginPath();g.moveTo(U(u),V(27));g.lineTo(U(u),V(-26));g.stroke();}
-  for(const [u0,dir] of[[.3018,1],[.6982,-1]]){
-    g.fillStyle='#24292e';for(let z=-15.5;z<19.5;z+=.53){if(Math.abs(z-6.5)<1.2||Math.abs(z+3)<.7)continue;g.fillRect(U(u0)-8,V(z)-5,16,10);}
-    g.strokeStyle='rgba(25,28,32,.75)';g.lineWidth=2;for(const z of[21,9.8,-6.5,-18.5]){g.strokeRect(U(u0)-22,V(z)-30,44,60);}
-    g.save();g.translate(U(u0+dir*.055),V(11));g.rotate(dir*PI/2);g.scale(1,1.6);g.fillStyle='rgba(48,54,60,.85)';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('REPUBLIC OF KOREA AIR FORCE',0,0);g.restore();
-    g.save();g.translate(U(u0+dir*.055),V(-1.5));g.rotate(dir*PI/2);g.scale(1,1.6);g.fillStyle='rgba(48,54,60,.85)';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('대한민국 공군',0,0);g.restore();
-    g.save();g.translate(U(u0+dir*.02),V(-11.5));g.scale(1,.58);g.fillStyle='rgba(60,66,72,.9)';g.beginPath();g.arc(0,0,26,0,PI*2);g.fill();g.fillStyle='rgba(110,118,124,.95)';g.beginPath();g.arc(0,0,20,PI,0);g.fill();g.fillStyle='rgba(40,46,52,.95)';g.beginPath();g.arc(0,0,20,0,PI);g.fill();g.restore();}
-  // A330 조종석 창: 정면 2 · 측면(슬라이딩) 2 · 뒤쪽 2 — 비스듬한 기수 윗면에 띠 모양으로, 아래선이 옆으로 갈수록 뒤로 휨 (θ: 꼭대기에서 잰 각도)
-  {const Q=(th,z,s)=>[U(.5+s*th/360),V(z)],P=[[[3,25.62],[33,25.38],[37,26.0],[3,26.38]],[[39,25.33],[63,24.98],[68,25.52],[43,25.94]],[[65,24.93],[77,24.66],[81,25.08],[70,25.46]]];
-    for(const s of[1,-1]){for(const q of P){g.fillStyle='#1a1f24';g.beginPath();q.forEach(([th,z],k)=>{const [x,y]=Q(th,z,s);k?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();g.fill();
-      g.strokeStyle='rgba(150,160,168,.55)';g.lineWidth=2;g.stroke();g.fillStyle='rgba(150,175,195,.22)';const [x0,y0]=Q(q[0][0]+3,q[0][1]+.06,s),[x1,y1]=Q(q[1][0]-6,q[1][1]+.06,s);g.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),5);}}
-    g.fillStyle='#3a4046';g.fillRect(U(.5)-3,V(26.38),6,V(25.62)-V(26.38));}
-  g.fillStyle='rgba(225,180,40,.55)';g.fillRect(U(.5)-3,V(-15),6,V(-24)-V(-15));
-  stain(g,W,H,18,'rgba(60,62,60,A)',.08);speck(g,W,H,9000,.05);});
-function mkKC(no=1){const G=new THREE.Group(),body=M(0xffffff,.5,.32,{map:kcSkin}),grey=M(0xa9aeb2,.5,.3),dk=M(0x1e2226,.4,.4),eng=M(0xb3b8bc,.42,.4),lip=M(0xb8bdc1,.3,.8),tyre=M(0x1b1b1b,.9,0),hub=M(0xd0d0d0,.5,.4),wM=M(0xb0b5b9,.5,.3);wM.side=THREE.DoubleSide;const whl=[];G.userData.whl=whl;
-  const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o;};
-  const plan=(pts,th,bv=0)=>{const s=new THREE.Shape();pts.forEach(([a,b],i)=>i?s.lineTo(a,b):s.moveTo(a,b));return new THREE.ExtrudeGeometry(s,bv?{depth:th,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:2}:{depth:th,bevelEnabled:false});};
-  // 동체: 회전체 + 꼬리 위로 치켜든 형상(업스윕)
-  const prof=[[KC_ZT,0],[-31,.35],[-30.3,.65],[-28.5,1.2],[-26,1.75],[-23,2.25],[-20,2.6],[-17,2.78],[-14,2.82],[-10,2.82],[-6,2.82],[-2,2.82],[2,2.82],[6,2.82],[10,2.82],[14,2.82],[18,2.82],[20,2.82],[21.5,2.82],[23,2.8],[24,2.8],[25,2.8],[25.8,2.8],[26.5,2.8],[27.2,2.8],[27.8,2.8],[28.3,2.8],[28.7,2.8],[29,2.8],[29.2,2.8],[29.32,2.8],[KC_ZN,0]];
-  const fg=new THREE.LatheGeometry(prof.map(([z,r])=>new THREE.Vector2(r,z)),48);fg.rotateX(PI/2);
-  // A330 기수: 윗선은 조종석 창에서 비스듬히 내려가고 아랫선은 완만히 올라가 기수 끝이 중심선보다 낮음 (단면: 윗선 · 아랫선 · 반폭)
-  // 지붕선이 조종석 창 위에서 꺾여 가파른 앞유리 → 창 아래에서 다시 꺾여 완만하고 길게 뾰족해지는 기수 (평면도도 일찍부터 좁아짐)
-  const NOSE=[[20,2.82,-2.82,2.82]];{const z0=22.6,yc=-.5;for(let k=1;k<=30;k++){const t=k/30,z=z0+(KC_ZN-z0)*t;NOSE.push([z,yc+(2.8-yc)*Math.pow(Math.max(0,1-Math.pow(t,1.55)),.6),yc+(-2.8-yc)*Math.pow(Math.max(0,1-Math.pow(t,2.4)),.5),2.82*Math.pow(Math.max(0,1-Math.pow(t,2.1)),.5)]);}}   // 사진 기준 A330 기수: 둥근 총알형, 윗선은 조종석 창에서 일찍 내려오고 끝은 중심선보다 약간 아래
-  const noseAt=z=>{for(let k=1;k<NOSE.length;k++)if(z<=NOSE[k][0]+1e-4){const a=NOSE[k-1],c=NOSE[k],t=(z-a[0])/(c[0]-a[0]);return [0,1,2,3].map(j=>a[j]+(c[j]-a[j])*t);}return NOSE[NOSE.length-1];};
-  {const p=fg.attributes.position,uv=fg.attributes.uv;for(let i=0;i<p.count;i++){const z=p.getZ(i);let x=p.getX(i),y=p.getY(i);if(z<-14)y+=Math.pow((-14-z)/17.2,1.4)*1.5;
-    if(z>20){const r=Math.hypot(x,y),[,tp,bt,hw]=noseAt(z),nx=r>1e-5?x/r:0,ny=r>1e-5?y/r:1;x=nx*hw;y=(tp+bt)/2+ny*(tp-bt)/2;p.setX(i,x);}
-    p.setY(i,y+5.2);uv.setY(i,(z-KC_ZT)/(KC_ZN-KC_ZT));}fg.computeVertexNormals();}
-  const fus=new THREE.Mesh(fg,body);fus.material.side=THREE.DoubleSide;G.add(fus);
-  {const bf=add(new THREE.SphereGeometry(1,24,12),grey,0,3.05,0.6);bf.scale.set(2.55,1.05,10.5);}                // 날개-동체 페어링
-  // 주 날개 (후퇴각 · 상반각) + 윙렛 + 플랩 트랙 페어링
-  for(const sd of[1,-1]){const w=add(plan([[2.5*sd,6.2],[30*sd,-9.4],[30*sd,-11.6],[2.5*sd,-4.4]],.32,.12),wM,0,4.2,0,PI/2);w.rotation.order='ZXY';w.rotation.z=sd*.085;
-    const wl=add(plan([[0,0],[-2.3,0],[-3.3,2.9],[-2.3,2.9]],.18,.05),wM,sd*30.05,6.35,-9.5,0,-PI/2,-sd*.25);
-    for(const fx of[6.5,13,19.5]){const tz=-4.4-(fx-2.5)/27.5*7.2,fy=4.2+Math.sin(.085)*fx-.32;const f=add(new THREE.CylinderGeometry(.22,.05,3.4,8),grey,sd*fx,fy-.18,tz-.6,PI/2);}
-    // 엔진 (나셀 회전체 + 흡입구 · 스피너 · 배기 콘) + 파일론
-    const nac=new THREE.LatheGeometry([[1.2,8.75],[1.4,8.62],[1.52,8.2],[1.55,7.0],[1.5,5.0],[1.34,3.4],[1.12,2.4]].map(([r,z])=>new THREE.Vector2(r,z)),26);nac.rotateX(PI/2);
-    const nm=new THREE.Mesh(nac,eng);nm.position.set(sd*10,2.7,0);nm.material.side=THREE.DoubleSide;G.add(nm);
-    add(new THREE.TorusGeometry(1.3,.12,8,26),lip,sd*10,2.7,8.72);
-    add(new THREE.CircleGeometry(1.22,24),dk,sd*10,2.7,8.45);const sp=add(new THREE.ConeGeometry(.42,.9,16),M(0x2c3034,.35,.6),sd*10,2.7,8.85,PI/2);
-    const core=new THREE.LatheGeometry([[.95,2.6],[.9,1.6],[.72,.6],[.4,-.2],[0,-.5]].map(([r,z])=>new THREE.Vector2(r,z)),20);core.rotateX(PI/2);const cm=new THREE.Mesh(core,M(0x55595d,.45,.7));cm.position.set(sd*10,2.7,0);G.add(cm);
-    add(new THREE.BoxGeometry(.45,1.5,6.2),wM,sd*10,4.0,3.4);
-    // 날개 밑 급유 포드 (프로펠러 터빈 + 드로그 바스켓)
-    const px=sd*23.5,py=4.2+Math.sin(.085)*23.5-.95,pz=-6.8;add(new THREE.CylinderGeometry(.42,.32,3.4,12),eng,px,py,pz,PI/2);add(new THREE.ConeGeometry(.42,.7,12),eng,px,py,pz+2.05,PI/2);
-    add(new THREE.BoxGeometry(.18,.75,1.8),wM,px,py+.55,pz);add(new THREE.BoxGeometry(.06,.9,.12),dk,px,py,pz+2.5);add(new THREE.ConeGeometry(.5,.6,12,1,true),dk,px,py,pz-2.0,-PI/2);
-    // 수평 꼬리날개
-    add(plan([[1.1*sd,-22.6],[10*sd,-28.3],[10*sd,-30.2],[1.1*sd,-28.6]],.22,.08),wM,0,6.55,0,PI/2);}
-  // 수직 꼬리날개 + 기번
-  add(plan([[-19.6,7.2],[-28,7.2],[-30.6,16.6],[-27.6,16.6]],.36,.1),wM,.18,0,0,0,-PI/2);
-  {const t=canvasTex(512,256,(g,w,h)=>{g.fillStyle="#b0b5b9";g.fillRect(0,0,w,h);g.fillStyle="rgba(44,50,56,.9)";g.font='bold 88px sans-serif';g.textAlign='center';g.fillText(`19-00${no}`,w/2,150);g.font='bold 34px sans-serif';g.fillText('KC-330 시그너스',w/2,210);
-      g.save();g.translate(w/2,52);g.fillStyle='rgba(60,66,72,.95)';g.beginPath();g.arc(0,0,30,0,PI*2);g.fill();g.fillStyle='rgba(110,118,124,1)';g.beginPath();g.arc(0,0,23,PI,0);g.fill();g.fillStyle='rgba(38,44,50,1)';g.beginPath();g.arc(0,0,23,0,PI);g.fill();g.restore();});
-    for(const sd of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.1),new THREE.MeshStandardMaterial({map:t,roughness:.55,metalness:.3,transparent:false}));p.position.set(sd*.33,11.6,-26.8);p.rotation.y=sd*PI/2;G.add(p);}}
-  // 공중급유 붐 (꼬리 밑, 접어 올린 위치) + 러더베이터
-  {const bp=new THREE.Group();bp.position.set(0,5.05,-27.8);bp.rotation.x=-.3;G.add(bp);const bm=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,11.5,10),eng);bm.rotation.x=PI/2;bm.position.z=-5.6;bp.add(bm);
-    const nz=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,2.2,8),lip);nz.rotation.x=PI/2;nz.position.z=-12.3;bp.add(nz);
-    for(const s of[1,-1]){const rv=new THREE.Mesh(new THREE.BoxGeometry(1.9,.08,.8),wM);rv.position.set(s*.9,.28,-9.6);rv.rotation.z=s*.6;bp.add(rv);}
-    const fa=new THREE.Mesh(new THREE.SphereGeometry(1,14,8),grey);fa.scale.set(.55,.45,1.8);fa.position.set(0,.1,0);bp.add(fa);}
-  // 안테나 · 경광등 · APU 배기구 · 조종석 앞 와이퍼 자리
-  for(const [x,y,z,h] of[[0,8.05,10,.55],[0,8.05,-4,.45],[0,2.36,14,.4],[0,2.36,-8,.4]]){const a=add(new THREE.BoxGeometry(.06,h,.5),dk,x,y+(y>5?h/2:-h/2),z);a.rotation.x=y>5?-.35:.35;}
-  add(new THREE.CylinderGeometry(.22,.22,.2,10),dk,0,6.72,-31.15,PI/2);
-  // 착륙장치 (앞 2륜 · 주 4륜 보기 ×2) + 바퀴 덮개
-  const wheel=(x,y,z,r)=>{const h=new THREE.Object3D();h.position.set(x,y,z);const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.42,16),tyre);t.rotation.z=PI/2;h.add(t);h.add(new THREE.Mesh(new THREE.BoxGeometry(.44,.14,r*1.3),hub));G.add(h);whl.push(h);};
-  add(new THREE.CylinderGeometry(.15,.15,2.2,8),dk,0,1.7,22);add(new THREE.BoxGeometry(.08,1.5,2.4),grey,.55,2.0,21.8);add(new THREE.BoxGeometry(.08,1.5,2.4),grey,-.55,2.0,21.8);for(const sd of[1,-1])wheel(sd*.32,.55,22,.55);
-  for(const sd of[1,-1]){add(new THREE.CylinderGeometry(.25,.25,3.2,8),dk,sd*5.4,2.2,-1);add(new THREE.CylinderGeometry(.12,.12,2.6,6),dk,sd*4.6,2.3,-.2,.5,0,sd*.5);add(new THREE.BoxGeometry(.3,.3,2.6),dk,sd*5.4,.63,-1);
-    add(new THREE.BoxGeometry(.08,1.9,2.6),grey,sd*6.2,2.6,-1);for(const a of[-.55,.55])for(const b of[-.95,.95])wheel(sd*5.4+a,.63,-1+b,.63);}
-  return G;}
-function initTankers(){KCX.forEach((x,i)=>{const m=mkKC(i+1),g=new THREE.Group();g.add(m);paintUp('kc330',m);g.userData.whl=m.userData.whl;g.position.set(x,0,BZ);g.rotation.y=PI;g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});scene.add(g);g.userData.type='kc330';blob(x,BZ,30,58,.5);
-  regAir('kc330',g);equip(g,'kc330');const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:'kc330'},no=`KC-330 ${i+1}호기`;
-  J.home={dep:bomDep(x,-350,80,false),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,kcTail(x)),arr:{side:'S',tail:kcTail(x)},big:true,tow:{c:[x,BZ],hd:PI}};
-  const U={no,type:'kc330',side:'K',grp:'K',J,F:null,label:`${no} (공중급유기 주기장)`};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,J.home);
-  const it=AIRS.find(q=>q.g===g);if(it){it.J=J;it.off=()=>J.act||!g.visible;}});}
+bldg(15,748,70,16,2,PI,'제394폭격비행대대 본부 (B-2)');
 // 헬기 대대 (활주로 남쪽 · 폭격기 대대 동쪽): UH-60 블랙호크 ×4 · AH-64 아파치 ×4 · CH-47 치누크 ×2
 const HZ0=640,HO=900,HELI_SPOTS=[['uh60',0,HZ0],['uh60',40,HZ0],['uh60',80,HZ0],['uh60',120,HZ0],['ah64',196,HZ0],['ah64',234,HZ0],['ah64',272,HZ0],['ah64',310,HZ0],['ch47',395,HZ0+2],['ch47',458,HZ0+2]].map(([n,x,z])=>[n,x+HO,z]);   // 헬기 대대는 남쪽 주기장 동쪽 끝으로 옮김 — 옛 자리에는 F-16 쌍둥이 격납고
 {const pad=canvasTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#e8e6dc';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2,w/2-10,0,PI*2);g.stroke();g.fillStyle='#e8e6dc';g.font='bold 150px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',w/2,h/2+8);});

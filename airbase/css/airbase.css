@@ -116,3 +116,8 @@ body.touch .keys{display:none}body.touch #prompt{bottom:calc(200px + env(safe-ar
 #mapLabels .lb.en.dead{background:rgba(30,30,30,.85);border-color:#666;color:#999;text-decoration:line-through}
 #mapLabels .lb.home{background:rgba(8,40,22,.92);border-color:#6fdc94;color:#c8f5d8;font-weight:800;font-size:14px}
 #mapLabels .lb.geo{background:none;border:0;color:rgba(255,255,255,.55);font-weight:700;letter-spacing:2px}
+/* 상황실 (2026-12-07) */
+#sit{width:min(470px,calc(100vw - 24px))}
+.sitSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}.sitSum div{background:linear-gradient(#1a2731,#111b23);border:1px solid #2d3e4b;border-radius:8px;padding:6px 4px;text-align:center;font-size:11.5px;color:#9fb0bd}.sitSum b{display:block;font:800 20px/1.2 'Noto Sans KR',sans-serif;color:#ffcf4a}
+.stk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin-top:4px}.stk div{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:3px;font-size:12px}.stk b{font-size:14px}.stk small{color:#7d8e9a}.stk i{grid-column:1/-1;height:4px;background:#22313d;border-radius:2px;overflow:hidden;display:block}.stk em{display:block;height:100%;transition:width .4s}
+.cpan .strip.op{border-color:#d4a72c}.cpan .strip.op.done{border-color:#3b4b58;opacity:.65}

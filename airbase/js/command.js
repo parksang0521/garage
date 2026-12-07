@@ -71,9 +71,9 @@ $('atc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(F){if(a==='scr')scrF(F);else if(a==='taxi')clrTaxi(F);else if(a==='cross')clrCross(F);else if(a==='to')clrTakeoff(F);else if(a==='app')clrApproach(F);else if(a==='land')clrLand(F);else if(a==='ga')orderGA(F);else if(a==='crossL'||a==='crossR')clrCrossX(F,a);else if(a==="go1")orderGo(F);else if(a==="tstop")taxiStop(F);}
   RADAR.strip=0;tone(900,900,.05,'square',.04);});
 $('crashOk').addEventListener('click',resolveCrash);
-let uiOpen=false,acT=null,cmdLast='',cmdT=0;
+let uiOpen=false,acT=null,cmdLast='',sitLast='',cmdT=0;
 function uiMode(on){uiOpen=on;if(on){if(document.pointerLockElement)document.exitPointerLock();}else if(!TOUCH&&st.playing&&!towerMode&&!mapOpen)lock();}
-function toggleCmd(){const h=$('cmd').hidden;$('cmd').hidden=!h;if(h){$('setp').hidden=true;$('bSet').classList.remove('on');}$('acp').hidden=true;$('bOps').classList.toggle('on',h);uiMode(h);cmdLast='';cmdTick(performance.now(),true);}
+function toggleCmd(){const h=$('cmd').hidden;$('cmd').hidden=!h;if(h){$('setp').hidden=true;$('bSet').classList.remove('on');$('sit').hidden=true;$('bSit').classList.remove('on');}$('acp').hidden=true;$('bOps').classList.toggle('on',h);uiMode(h);cmdLast='';cmdTick(performance.now(),true);}
 /* ---------- 사령관 지휘소: 격납고 선택 → 편대 편성 → 임무 → 출격 / 귀환 명령 ---------- */
 const CMD={sel:[],mis:null,rw:'L',op:{type:null,tgt:null,dest:0,pkg:[]},chg:null,rfT:[]};let FIDN=0,PKN=0;
 const fstate=F=>({park:F.alert?(F.jets.some(J=>J.svc)?'⛽ 재급유 · 재무장 중 — 출격 불가':'5분 비상대기'):'주기 · 정비',prep:'출격 준비 — '+PREP_TXT(F),scr:'🚨 비상출격 — '+PREP_TXT(F),dep:F.holdGo&&!F.goCmd&&F.order[0].waitG==='go'?`🛫 활주로 ${RWN(F.order[0].rwz)} 정렬 완료 — 이륙 명령 대기`:F.order.some(J=>J.lcPh===1)?'라스트 찬스 점검 중':F.order.every(J=>J.kin)?'임무 공역으로 이동':'택싱 · 이륙',msn:F.ms||'임무 비행 중',rtb:F.ms||'귀환 비행',ret:'오버헤드 · 착륙',cxl:'✖ 출격 취소 — 주기 위치로 복귀 중',crash:'사고'}[F.st]||F.st);
@@ -92,18 +92,14 @@ function flightRow(F){const i=FLIGHTS.indexOf(F),air=F.st==='msn'||(F.st==='dep'
   return h+'</div>';}
 function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type,D=CMD.op,T=D.type&&OPTYPE[D.type];
   let h='';   // 비상대기(알러트) · 돌발상황 출격은 오른쪽 목록에서 바로 명령 (작전 창에서는 뺌)
-  h=warHTML()+`<div class="strip" style="border-color:#7a8a3a"><div><b>🧨 탄약고 재고</b> <span class="st">(수송대대 서쪽 뒤 · 📦 수송 임무로 보급)</span></div><div class="st">${stockLine()}</div></div>`+h;
-  h+=`<div class="st" style="color:#9fb0bd">돌발상황 대응: 성공 ${EV.ok} · 실패 ${EV.miss} · 관제: ${CTRL.manual?'✋ 직접 관제 (허가 · 공역 대기를 여기서 직접 냅니다)':'🤖 자동 관제'} · 무사고 이착륙 ${CTRL.ops} · 사고 ${CTRL.acc}</div><div class="bt"><button class="b${CTRL.manual?' on':''}" data-a="atcmode">${CTRL.manual?'✋ 직접 관제 중 → 자동으로':'🤖 자동 관제 중 → 직접 관제로'}</button></div>`;
-  const act=WAR.ops;h+=`<h4>📜 진행 중인 작전 (${act.filter(O=>O.st==='act').length})</h4>`;if(!act.length)h+=`<div class="st" style="color:#8a9aa6">진행 중인 작전이 없습니다. 아래에서 새 작전을 구성하세요.</div>`;
-  for(const O of act){h+=`<div class="strip" style="border-color:#d4a72c"><div><b>작전 '${O.code}'</b> · ${OPTYPE[O.type].ic} ${O.n}</div><div class="st">${O.tgt?`표적: ${O.tgt.nm} (기지 북쪽 ${Math.round(Math.hypot(O.tgt.x,O.tgt.z)/1000)}km) · `:''}${O.dest?`목적지: ${O.dest.name} · `:''}${O.res==='ok'?'✅ 목표 달성':O.res==='fail'?'✖ 실패':'진행 중'}${O.st==='done'?' · 종료':` · 경과 ${Math.floor(O.T/60)}분`}</div></div>`;
-    O.fl.filter(F=>FLIGHTS.includes(F)).forEach(F=>h+=flightRow(F));}
-  FLIGHTS.filter(F=>!F.alert&&!F.op).forEach(F=>h+=flightRow(F));
-  h+=`<h4>🗺 새 작전 구성</h4><div class="st">① 작전 유형</div><div class="bt">${Object.keys(OPTYPE).map(k=>`<button class="b${D.type===k?' on':''}" data-a="optype" data-t="${k}">${OPTYPE[k].ic} ${OPTYPE[k].n}</button>`).join('')}</div>`;
+  if(WAR.raid)h+=`<div class="strip" style="border-color:#c0392b;background:rgba(60,12,8,.35)"><b>🚀 미사일 공습 진행 중</b> — 대응은 <b>📋 상황실 (J)</b>에서</div>`;
+  h+=`<div class="st" style="color:#9fb0bd;font-size:12px">출격한 편대 · 진행 중인 작전 · 탄약 재고는 <b>📋 상황실 (J)</b>에서 관리합니다. 지금 출격 · 비행 중 ${FLIGHTS.filter(F=>!F.alert&&F.st!=='park').length}개 편대.</div>`;
+  h+=`<h4>🗺 새 작전 구성</h4><div class="st">① 작전 유형</div><div class="bt">${Object.keys(OPTYPE).filter(k=>UNITS.some(U=>U.type==='kc330')||OPTYPE[k].main!=='CAPR').map(k=>`<button class="b${D.type===k?' on':''}" data-a="optype" data-t="${k}">${OPTYPE[k].ic} ${OPTYPE[k].n}</button>`).join('')}</div>`;
   if(T){let n=2;
     if(T.tgt)h+=`<div class="st">${'②③'[n++-2]} 표적</div><div class="bt">${TARGETS.map((t,i)=>`<button class="b u${D.tgt===i?' on':''}" data-a="optgt" data-i="${i}">${t.nm}<small>북쪽 ${Math.round(Math.hypot(t.x,t.z)/1000)}km${t.eff==='msl'?' · 미사일 전력':t.eff==='air'?' · 항공 전력':''}${t.max?` · 남은 전력 ${Math.round(t.hp/t.max*100)}%`:''}</small></button>`).join('')}</div>`;
     if(T.dest)h+=`<div class="st">${'②③'[n++-2]} 목적지</div><div class="bt">${TRN_DESTS.map((t,i)=>`<button class="b${(D.dest||0)===i?' on':''}" data-a="opdest" data-i="${i}">${t.name}</button>`).join('')}</div>`;
     h+=`<div class="st">${'②③④'[n-2]} 편대 구성 — 격납고 · 주기 위치를 골라(같은 기종 최대 4대 · 대형기 1대) 역할을 정하고 ‘편대 추가’</div>`;
-    for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11 · 28호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~27호, 서쪽)','H3'],['서쪽 주기장 — F/A-18E 슈퍼호넷 (미 해군)','AW'],['쌍둥이 격납고 단지 1 · 2 — F-16 (S01~S28)','HS'],['F-35 엄체호 단지 1 · 2 — F-35 (1~16호)','HF'],['F-22 랩터 차양 주기장 (A · B)','AC'],['동쪽 차양 주기장 — F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],["수송기 계류장 — C-17 · C-5","T"],['공중급유기 대대 — KC-330','K']]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;
+    for(const [t,sd] of[['제1 엄체호 단지 — F-15K (01~11 · 28호)','H1'],['제2 엄체호 단지 — F-15K (12~19호)','H2'],['제3 엄체호 단지 — F-15K (20~27호, 서쪽)','H3'],['서쪽 주기장 — F/A-18E 슈퍼호넷 (미 해군)','AW'],['쌍둥이 격납고 단지 1 · 2 — F-16 (S01~S28)','HS'],['F-35 엄체호 단지 1 · 2 — F-35 (1~16호)','HF'],['F-22 랩터 차양 주기장 (A · B)','AC'],['동쪽 차양 주기장 — F-35','AE'],['폭격기 대대 — B-52 · B-1B · B-2','B'],["수송기 계류장 — C-17 · C-5","T"]]){h+=`<div class="st" style="margin:6px 0 2px;color:#aebdca">${t}</div><div class="bt">`;
       UNITS.forEach((U,i)=>{if(U.grp!==sd)return;const on=CMD.sel.includes(i),busy=uBusy(U)||pkgBusy(i);h+=`<button class="b u${on?' on':''}${busy?' dis':''}" data-a="pick" data-u="${i}">${sd==='B'||sd==='T'||sd==='K'?U.no.replace('호기',''):U.no}<small>${U.F?U.J.cs+' 작전 중':U.J.svc?SVC_PH[U.J.svc.ph].replace(/^\S+ /,''):pkgBusy(i)?'편성됨':ANAME[U.type]}</small></button>`;});h+='</div>';}
     h+=`<div class="st" style="margin-top:8px">선택: <b>${sel.length?sel.map(U=>U.no).join(', ')+` — ${ANAME[ty]} ${sel.length}기`:'없음'}</b></div><div class="bt">${T.roles.map(k=>{const ok=!ty||misOK(k,ty);return `<button class="b${CMD.mis===k?' on':''}${ok?'':' dis'}" data-a="mis" data-m="${k}">${MIS[k].n}</button>`;}).join('')}</div>`;
     h+=`<div class="bt"><span class="st" style="margin-right:6px">이륙 활주로</span>${['L','R'].map(r=>`<button class="b${CMD.rw===r?' on':''}" data-a="rw" data-r="${r}">13${r}${r==='L'?' (북쪽)':' (남쪽)'}</button>`).join('')}</div>`;
@@ -118,6 +114,21 @@ function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type,D=C
     h+=`<div class="st" style="color:#8a9aa6;font-size:12px">${T.tgt?'타격 편대가 표적에 폭탄을 모두 투하하면 성공. 호위 편대는 타격 편대에 붙어 엄호합니다. ':''}${T.dest?'수송기가 목적지에 화물을 하역하고 돌아오면 성공. ':''}각 편대는 라스트 찬스 점검 뒤 활주로에 정렬해 ‘이륙 명령’(G)을 기다립니다.</div>`;}
   h+=heliOpsHTML();   // 헬기 대대 작전 편성 (arms.js)
   return h+`<div class="st" style="color:#8a9aa6;font-size:12px;margin-top:6px">귀환한 기체는 주기 뒤 급유차 주유 → 무장 차량 재무장 → 문 닫힘까지 끝나야 다시 출격할 수 있습니다. 직접 관제 중이면 택싱 · 이착륙 허가와 공역 대기를 여기서 냅니다.</div>`;}
+/* ---------- 상황실: 진행 중인 작전 · 편대 관리 · 탄약 재고 · 전황 ---------- */
+function stockGrid(){return Object.keys(STOCK0).map(t=>{const r=Math.min(1,STOCK[t]/STOCK0[t]),c=r<.25?'#ff8a7a':r<.5?'#ffcf4a':'#9fe0a8';return `<div><span>${WSHORT[t]}</span><b style="color:${c}">${STOCK[t]}</b><small>발</small><i><em style="width:${Math.round(r*100)}%;background:${c}"></em></i></div>`;}).join('');}
+function sitHTML(){const air=FLIGHTS.filter(F=>['dep','msn','rtb','ret'].includes(F.st)),gnd=FLIGHTS.filter(F=>F.st==='prep'||F.st==='scr'),act=WAR.ops.filter(O=>O.st==='act'),hf=HFL.filter(F=>F.ph!=='home');
+  let h=`<div class="sitSum"><div><b>${act.length}</b>진행 작전</div><div><b>${air.length}</b>비행 편대</div><div><b>${air.reduce((n,F)=>n+F.jets.length,0)}</b>공중 기체</div><div><b>${gnd.length}</b>출격 준비</div><div><b>${hf.length}</b>헬기 편대</div><div><b>${typeof CAMP!=='undefined'?CAMP.day:1}</b>일차</div></div>`;
+  h+=warHTML();
+  h+=`<h4>📜 작전 현황 (진행 ${act.length})</h4>`;if(!WAR.ops.length)h+=`<div class="st" style="color:#8a9aa6">진행 중인 작전이 없습니다. <b>🎖 지휘 (K)</b>에서 새 작전을 구성하세요.</div>`;
+  for(const O of[...WAR.ops].sort((a,b)=>(a.st==='act'?0:1)-(b.st==='act'?0:1))){h+=`<div class="strip op${O.st==='act'?'':' done'}"><div><b>작전 '${O.code}'</b> · ${OPTYPE[O.type].ic} ${O.n}</div><div class="st">${O.tgt?`표적: ${O.tgt.nm} (기지 북쪽 ${Math.round(Math.hypot(O.tgt.x,O.tgt.z)/1000)}km) · `:''}${O.dest?`목적지: ${O.dest.name} · `:''}${O.res==='ok'?'✅ 목표 달성':O.res==='fail'?'✖ 실패':'진행 중'}${O.st==='done'?' · 종료':` · 경과 ${Math.floor(O.T/60)}분`}</div></div>`;
+    O.fl.filter(F=>FLIGHTS.includes(F)).forEach(F=>h+=flightRow(F));}
+  const lone=FLIGHTS.filter(F=>!F.alert&&!F.op);if(lone.length){h+=`<h4>✈ 개별 편대 (${lone.length})</h4>`;lone.forEach(F=>h+=flightRow(F));}
+  if(HFL.length)h+=`<h4>🚁 헬기 편대 (${hf.length})</h4>`+heliFlHTML();
+  h+=`<h4>🧨 탄약고 재고 <span class="st" style="font-weight:400">수송대대 서쪽 뒤 · C-17 수송 임무로 보급</span></h4><div class="stk">${stockGrid()}</div>`;
+  h+=`<h4>🗼 관제</h4><div class="st" style="color:#9fb0bd">돌발상황 대응 성공 ${EV.ok} · 실패 ${EV.miss} · 무사고 이착륙 ${CTRL.ops} · 사고 ${CTRL.acc}</div><div class="bt"><button class="b${CTRL.manual?' on':''}" data-a="atcmode">${CTRL.manual?'✋ 직접 관제 중 → 자동으로':'🤖 자동 관제 중 → 직접 관제로'}</button></div>`;
+  return h+`<div class="st" style="color:#8a9aa6;font-size:12px;margin-top:6px">귀환한 기체는 급유 → 재무장 → 문 닫힘까지 끝나야 다시 출격할 수 있습니다. 직접 관제 중이면 택싱 · 이착륙 허가와 공역 대기를 여기서 냅니다.</div>`;}
+function toggleSit(){const h=$('sit').hidden;$('sit').hidden=!h;if(h){$('cmd').hidden=true;$('bOps').classList.remove('on');$('setp').hidden=true;$('bSet').classList.remove('on');}$('acp').hidden=true;$('bSit').classList.toggle('on',h);uiMode(h);cmdTick(performance.now(),true);}
+const panOpen=()=>!$('cmd').hidden||!$('sit').hidden;
 function cmdATC(F,i){let b='';const B=(a,t,c='',x='')=>`<button class="b ${c}" data-a="${a}" data-f="${i}" ${x}>${t}</button>`,man=CTRL.manual;
   if(['msn','rtb','ret'].includes(F.st)){b+=`<span class="st" style="margin:0 4px">착륙 활주로</span>`;for(const r of['L','R',''])b+=B('lrw',r?`13${r}`:'교대',(F.lrw||'')===r?'on':'',`data-r="${r}"`);}
   if(lcWait(F))b+=B('lcgo','🛫 활주로 진입 허가','go');
@@ -127,12 +138,12 @@ function cmdATC(F,i){let b='';const B=(a,t,c='',x='')=>`<button class="b ${c}" d
     if(F.st==='ret'){const nx=F.order.find(J=>!J.landClr&&!J.landed);if(nx)b+=B('land',`착륙 허가 (${nx.cs})`,'go');for(const id of['crossL','crossR','crossB'])if(F.order.some(J=>J.waitG===id)&&!F.clr[id])b+=B(id,`${id==='crossL'?'13L':'13R'} 횡단 승인`);}}
   if(F.st==='ret'&&F.order.some(J=>!J.landed&&J.R&&J.s>=J.m.path.ws[J.R.iBase]))b+=B('ga','복행 지시','red');
   return b;}
-function cmdTick(now,force){if($('cmd').hidden||(!force&&now-cmdT<500))return;cmdT=now;const h=cmdHTML();if(h!==cmdLast){cmdLast=h;$('cmdBody').innerHTML=h;}}
+function cmdTick(now,force){if(!force&&now-cmdT<500)return;cmdT=now;if(force)cmdLast=sitLast='';if(!$('cmd').hidden){const h=cmdHTML();if(h!==cmdLast){cmdLast=h;$('cmdBody').innerHTML=h;}}if(!$('sit').hidden){const h=sitHTML();if(h!==sitLast){sitLast=h;$('sitBody').innerHTML=h;}}}
 function cmdPick(i){const U=UNITS[i];if(!U||uBusy(U)||pkgBusy(i))return;const j=CMD.sel.indexOf(i);if(j>=0){CMD.sel.splice(j,1);return;}
   const S=CMD.sel.map(k=>UNITS[k]);if(S.length&&(S[0].type!==U.type||S[0].side!==U.side||U.side==='B'||U.side==='T'||U.side==='K'))CMD.sel=[];if(CMD.sel.length>=4)CMD.sel.shift();CMD.sel.push(i);
   const T=CMD.op.type&&OPTYPE[CMD.op.type];if(CMD.mis&&!misOK(CMD.mis,U.type))CMD.mis=null;if(!CMD.mis&&T)CMD.mis=T.roles.find(k=>misOK(k,U.type))||null;}
-$('cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,F=FLIGHTS[+b.dataset.f];
-  if(a==='close'){$('cmd').hidden=true;uiMode(false);return;}
+const cmdClick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,F=FLIGHTS[+b.dataset.f];
+  if(a==='close'){const p=b.closest('.cpan');p.hidden=true;$(p.id==='sit'?'bSit':'bOps').classList.remove('on');uiMode(panOpen());return;}
   if(a==='roe')raidROE();
   if(a==='evscr')evScramble(F);
   if(heliOpsClick(a,b)){cmdLast='';cmdTick(performance.now(),true);return;}
@@ -160,8 +171,9 @@ $('cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='lrw'&&F)setLandRw(F,b.dataset.r||null);
   else if(a==='lcgo')lcGo(F);
   else if(F&&a==='taxi')clrTaxi(F);else if(F&&a==='cross')clrCross(F);else if(F&&a==='to')clrTakeoff(F);else if(F&&a==='app')clrApproach(F);else if(F&&a==='land')clrLand(F);else if(F&&a==='ga')orderGA(F);else if(F&&(a==='crossL'||a==='crossR'||a==='crossB'))clrCrossX(F,a);
-  tone(900,900,.04,'square',.03);cmdLast='';cmdTick(performance.now(),true);});
-function openAc(it){acT=it;$('acp').hidden=false;$('cmd').hidden=true;uiMode(true);renderAc();}
+  tone(900,900,.04,'square',.03);cmdTick(performance.now(),true);};
+$('cmd').addEventListener('click',cmdClick);$('sit').addEventListener('click',cmdClick);
+function openAc(it){acT=it;$('acp').hidden=false;$('cmd').hidden=true;$('sit').hidden=true;$('bSit').classList.remove('on');$('bOps').classList.remove('on');uiMode(true);renderAc();}
 function renderAc(){const it=acT;if(!it)return;const g=it.g,ty=it.type,J=it.J,F=J&&J.F,U=J&&J.U,mis=Object.values(BOMBERS).some(B=>B.g===g),free=!F||F.st==='park';
   $('acpT').textContent=`${ANAME[ty]} 기체 관리${U?` · ${U.label}`:''}${F?` · ${F.name}`:''}`;let h='';
   h+=`<div class="bt"><button class="b go${free?'':' dis'}" data-a="board">조종석 탑승</button>${(ty==='f22'||ty==='f35')&&free?`<button class="b" data-a="bay">무장창 ${g.userData.bayOpen?'닫기':'열기'}</button>`:''}</div>`;

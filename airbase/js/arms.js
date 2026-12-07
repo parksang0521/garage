@@ -175,7 +175,7 @@ function depBoard(){const B=DEP.board;if(!B)return;const q=B.c.getContext('2d'),
 function depTick(dt){let near=false;for(const d of DVS){if(!d.dep)continue;const p=d.g.position;if(Math.abs(p.x-DEP.x)<20&&p.z<DEP.fz+40)near=true;}DEP.dT=near?1:0;
   if(DEP.d!==DEP.dT){DEP.d=Math.max(0,Math.min(1,DEP.d+Math.sign(DEP.dT-DEP.d)*dt/5));for(const D of DEP.doors)D.L.position.x=D.x0+D.s*D.w*.98*DEP.d;}}
 function stockLine(){return Object.keys(STOCK0).map(t=>`<span style="white-space:nowrap;margin-right:10px;color:${STOCK[t]<STOCK0[t]*.25?'#ff8a7a':'#dfe8ee'}">${WSHORT[t]} <b>${STOCK[t]}</b></span>`).join(' ');}
-function depAct(){return {txt:`<kbd>E</kbd>탄약고 — ${Object.keys(STOCK0).map(t=>`${WSHORT[t]} ${STOCK[t]}`).join(' · ')}`,run:toggleCmd};}
+function depAct(){return {txt:`<kbd>E</kbd>탄약고 — ${Object.keys(STOCK0).map(t=>`${WSHORT[t]} ${STOCK[t]}`).join(' · ')}`,run:toggleSit};}
 // 탄약고 → 기체 경로 (무장 차량): 탄약고 앞마당 → 수송기 계류장 서쪽 길 → 평행 유도로 → 기체 출발 경로를 거꾸로
 function depRoute(J,front){const r=lotRoute(J,null,front,[[DEP.x,DEP.fz+4],[DEP.x,DEP.fz+24],[702,62],[702,TWZ]]);return r;}
 function armVeh(route,v,onEnd){const g=loaderVeh(),tr=bombTrailer();g.position.set(route[0][0],0,route[0][1]);tr.position.copy(g.position);const d=dvGo(g,route,v,()=>onEnd&&onEnd(g,tr),{g:tr,off:5.2});d.dep=1;return {g,tr};}
@@ -270,8 +270,9 @@ function hActEnd(F){const T=F.T,n=F.hs.filter(H=>H.n==='ah64').length;
 function hfSplit(F){F.ph='home';F.hs.forEach(H=>{H.W=[[H.x,H.z-(F.m==='TRAIN'?-900:600),60],[H.x,H.z,15]];if(F.m==='TRAIN')H.W=[[H.x,H.z+320,45],[H.x,H.z,15]];H.wi=0;H.HF=null;H.st='fly';H.cs=H.cs0||H.cs;});
   radio(`${F.cs} 1`,`기지 도착. 편대 해산, 각자 패드 착륙.`);const i=HFL.indexOf(F);if(i>=0)HFL.splice(i,1);ordUpd=1;}
 const hfState=F=>F.ph==='go'?(F.hs.some(H=>H.st==='spin'||H.st==='up')?'시동 · 이륙':'표적으로 비행 중'):F.ph==='act'?'임무 수행 중':'귀환 중';
+function heliFlHTML(){return HFL.map((F,i)=>`<div class="strip"><div><b>${F.cs} 편대</b> · ${HMIS[F.m].ic} ${HMIS[F.m].n}${F.T?` · ${F.T.nm}`:''}</div><div class="st">${F.hs.map(H=>H.no).join(' · ')} — ${hfState(F)}</div>${F.ph!=='rtb'&&F.ph!=='home'?`<div class="bt"><button class="b" data-a="hrtb" data-i="${i}">귀환 지시</button></div>`:''}</div>`).join('');}
 function heliOpsHTML(){const C=CMD.h||(CMD.h={sel:[],m:'SOF',t:null});let h=`<h4>🚁 헬기 대대 작전</h4>`;
-  HFL.forEach((F,i)=>h+=`<div class="strip"><div><b>${F.cs} 편대</b> · ${HMIS[F.m].ic} ${HMIS[F.m].n}${F.T?` · ${F.T.nm}`:''}</div><div class="st">${F.hs.map(H=>H.no).join(' · ')} — ${hfState(F)}</div>${F.ph!=='rtb'&&F.ph!=='home'?`<div class="bt"><button class="b" data-a="hrtb" data-i="${i}">귀환 지시</button></div>`:''}</div>`);
+  h+=`<div class="st" style="color:#8a9aa6;font-size:12px">출격한 헬기 편대는 📋 상황실 (J)에서 귀환시킬 수 있습니다.</div>`;
   h+=`<div class="st">① 임무</div><div class="bt">${Object.keys(HMIS).map(k=>`<button class="b${C.m===k?' on':''}" data-a="hmis" data-m="${k}">${HMIS[k].ic} ${HMIS[k].n}</button>`).join('')}</div><div class="st" style="color:#8a9aa6;font-size:12px">${HMIS[C.m].d}</div>`;
   const T=hTargets(C.m);if(HMIS[C.m].tg)h+=`<div class="st">② ${HMIS[C.m].tg==='fr'?'지원할 아군 부대':'표적'}</div><div class="bt">${T.length?T.map((t,i)=>`<button class="b u${C.t===i?' on':''}" data-a="htgt" data-i="${i}">${t.nm}${t.sof?' 🪂':''}<small>북쪽 ${Math.round(-t.z/1000)}km</small></button>`).join(''):'<span class="st">고를 수 있는 표적이 없습니다</span>'}</div>`;
   h+=`<div class="st">${HMIS[C.m].tg?'③':'②'} 편대 — 헬기를 여러 대 고르세요</div><div class="bt">`;HELIS.forEach((H,i)=>{const busy=H.st!=='park'||H.HF;h+=`<button class="b u${C.sel.includes(i)?' on':''}${busy?' dis':''}" data-a="hsel" data-h="${i}">${H.no}<small>${H.HF?H.cs+' 작전 중':heliSt(H)}</small></button>`;});h+='</div>';

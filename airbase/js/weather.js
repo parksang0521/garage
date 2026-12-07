@@ -57,7 +57,7 @@ function wxTick(dt,inside){
 /* ---------- ⚙ 설정 창: 시간 · 날씨 · 그래픽 · 캠페인 ---------- */
 function setOpen(){return !$('setp').hidden;}
 function toggleSet(on=!setOpen()){if(on===setOpen())return;$('setp').hidden=!on;$('bSet').classList.toggle('on',on);
-  if(on){if(!$('cmd').hidden)toggleCmd();$('acp').hidden=true;setRender();uiMode(true);}else uiMode(!$('cmd').hidden);tone(900,900,.04,'square',.03);}
+  if(on){if(!$('cmd').hidden)toggleCmd();if(!$('sit').hidden)toggleSit();$('acp').hidden=true;setRender();uiMode(true);}else uiMode(panOpen());tone(900,900,.04,'square',.03);}
 function setRender(){if(!setOpen())return;const b=(a,v,on,t)=>`<button class="b${on?' on':''}" data-a="${a}" data-v="${v}">${t}</button>`;
   let h=`<h4>🕒 시간</h4><div class="cur">지금 ${todStr()} · ${TODLOCK?`${TODNM[TODLOCK]} 고정`:'자동으로 흐르는 중 (15분마다 낮 ↔ 밤)'}</div><div class="bt">`;
   h+=b('tod','',!TODLOCK,'🔄 자동')+b('tod','day',TODLOCK==='day','☀ 낮')+b('tod','dawn',TODLOCK==='dawn','🌅 새벽')+b('tod','night',TODLOCK==='night','🌙 밤')+'</div>';

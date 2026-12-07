@@ -25,7 +25,7 @@ function resolveCrash(){const C=CTRL.crash;if(!C)return;scene.remove(C.fx);
     (F.tmpP||[]).forEach(rmPerson);F.tmpP=[];if(F.alert){F.st='park';F.t=20;F.closed=1;F.reposed=1;F.req=null;if(F.onPark)F.onPark(F);}else dissolve(F);}
   CTRL.crash=null;CTRL.warn=[];$('crashBox').hidden=true;radio('관제탑','사고 수습 완료. 활주로 점검 끝, 운항 재개.');}
 const bomRet=x=>(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail(x));
-const BOMBER_DEF=[['B52','b52',-820,'B-52H',-150,78],[null,'b52',-920,'B-52H',-150,78],[null,'b52',-1010,'B-52H',-150,78],[null,'b52',-1100,'B-52H',-150,78],["B1B","b1b",-730,"B-1B",-380,86],[null,"b1b",-655,"B-1B",-380,86],[null,"b1b",-580,"B-1B",-380,86],[null,"b1b",-505,"B-1B",-380,86],['B2','b2',-390,'B-2A',-320,80],[null,'b2',-260,'B-2A',-320,80]];
+const BOMBER_DEF=[['B52','b52',-820,'B-52H',-150,78],[null,'b52',-920,'B-52H',-150,78],[null,'b52',-1010,'B-52H',-150,78],[null,'b52',-1100,'B-52H',-150,78],["B1B","b1b",-730,"B-1B",-380,86],[null,"b1b",-655,"B-1B",-380,86],[null,"b1b",-580,"B-1B",-380,86],[null,"b1b",-505,"B-1B",-380,86],['B2','b2',-390,'B-2A',-320,80],[null,'b2',-260,'B-2A',-320,80],[null,'b2',-50,'B-2A',-320,80],[null,'b2',80,'B-2A',-320,80]];
 const BGS={};
 function initBombers(){const n={};
   for(const [k,node,x,nm,lo,vlo] of BOMBER_DEF){const g=BGS[x];if(!g)continue;equip(g,node);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:node};n[node]=(n[node]||0)+1;
@@ -58,7 +58,8 @@ function buildF18(){if(F18T)return F18T;const root=new THREE.Group();root.name='
   // 캐노피(물방울형) · 앞유리 틀 · 뒤 틀 · 사출좌석 머리받이 · 계기판 덮개 · 등줄기
   {const c=new THREE.Mesh(new THREE.SphereGeometry(1,28,14,0,PI*2,0,PI/2),gl);c.scale.set(.58,.56,2.65);c.position.set(0,2.8,3.45);root.add(c);   // F형 복좌기: 앞 · 뒤 조종석을 덮는 긴 캐노피
    const fr=(z,w,h)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(1,.05,6,20,PI),edge);t.scale.set(w,h,1);t.position.set(0,2.8,z);root.add(t);};fr(5.35,.42,.33);fr(3.3,.57,.55);fr(1.3,.5,.45);
-   box(.08,.07,4.4,edge,0,3.35,3.3,root);for(const sz of[4.15,2.35])box(.5,.62,.4,seat,0,3.0,sz,root);box(.5,.2,.35,dk,0,2.95,3.0,root);   // 앞 · 뒤 사출좌석 + 뒷좌석 계기판box(.62,.16,.5,dk,0,2.98,5.1,root);box(.05,.2,.35,gold,0,3.12,5.32,root);   // HUD 유리판
+   box(.08,.07,4.4,edge,0,3.35,3.3,root);for(const sz of[4.15,2.35])box(.5,.62,.4,seat,0,3.0,sz,root);box(.5,.2,.35,dk,0,2.95,3.0,root);   // 앞 · 뒤 사출좌석 + 뒷좌석 계기판
+  box(.62,.16,.5,dk,0,2.98,5.1,root);box(.05,.2,.35,gold,0,3.12,5.32,root);   // HUD 유리판
    add(loftGeo([[1.1,.5,.42,2.76,2.2],[-.6,.44,.3,2.7,2.2],[-3.8,.3,.2,2.58,2]]),top);}
   // LEX: 조종석 옆부터 주날개 앞전까지 크게 굽은 판 + 위 펜스(작은 세로판)
   for(const s of[1,-1]){plate([[.7,6.0],[.95,5.2],[1.25,4.2],[1.55,3.0],[1.8,1.8],[1.95,.9],[1.95,.2],[1.0,.2],[.75,3.0]],.12,top,2.36,s<0);box(.04,.28,.9,top,s*1.45,2.55,1.0,root);}

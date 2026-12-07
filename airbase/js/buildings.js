@@ -21,7 +21,7 @@ function b2Hangar(x,z){const W=76,D=36,Hh=10.5,Rf=3.2,G=new THREE.Group();G.posi
   for(const sz of[-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:t}));sg.position.set(0,Hh+1.8,sz*(D/2+.62));if(sz<0)sg.rotation.y=PI;G.add(sg);}
   for(const sz of[-1,1]){const ap=new THREE.Mesh(new THREE.PlaneGeometry(W,40),concMat(W,40));ap.rotation.x=-PI/2;ap.position.set(0,-.013,sz*(D/2+20));G.add(ap);}
   shadows(G);H.setLeaves=()=>H.leaves.forEach(lf=>{const k=lf.userData.k,base=-W*3/8+k*W/4,dir=base<0?-1:1;lf.position.x=base+dir*H.d*(W/2+16-Math.abs(base)+(k%2?0:-1.2));});H.setLeaves();BH.push(H);return H;}
-const B2H=[b2Hangar(-390,BZ),b2Hangar(-260,BZ)];
+const B2H=[b2Hangar(-390,BZ),b2Hangar(-260,BZ),b2Hangar(-50,BZ),b2Hangar(80,BZ)];   // 동쪽 2동: 옛 공중급유기 주기장 자리
 {const W=3000,D=768-(NTWZ+12),sl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));sl.rotation.x=-PI/2;sl.position.set(0,-.035,(768+NTWZ+12)/2);sl.receiveShadow=true;scene.add(sl);PAVES.push([-W/2,W/2,NTWZ+12,768]);}
 // 폭격기 대대: 대대 본부 + 생활관 2동 (3층) · 주차장 · 국기 게양대
 function bldg(x,z,w,d,fl,ry,name,col=0xd9d2c3){const G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;scene.add(G);const H=fl*3.4+.6;

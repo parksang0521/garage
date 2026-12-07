@@ -139,7 +139,7 @@ function updTraffic(dt){let near=1e9;const N=d=>{if(d<near)near=d;};dtG=dt;SIMT+
       if(all){F.st='park';F.t=0;F.closed=0;F.reposed=0;F.goCmd=false;F.lcGo=false;F.ms='';radio('지상 통제',`${F.cs} 편대 출격 취소 — 주기 위치 복귀 완료.`);}continue;}
     if(F.st==='dep'){if(!CTRL.manual)autoDep(F);
       for(const J of F.order){if(J.kin){N(airStep(J,dt));continue;}if(J.tow)continue;if(F.t<J.t0){N(poseAt(J.m,0,dt,0));continue;}N(stepJet(J,dt));stuckTick(J,dt);
-        if(spDoor(J.sp)&&!J.doorShut&&J.s>J.sDoor)J.doorShut=true;   // 문은 출격 뒤에도 열어 둔다 — 귀환해 주기한 뒤 닫음if(!J.air&&J.s>=J.sAir){J.air=true;CTRL.ops++;}
+        if(spDoor(J.sp)&&!J.doorShut&&J.s>J.sDoor)J.doorShut=true;if(!J.air&&J.s>=J.sAir){J.air=true;CTRL.ops++;}   // 문은 출격 뒤에도 열어 둔다 — 귀환해 주기한 뒤 닫음
         lcTick(F,J);if(J.waitG&&J.waitG!==J.lastReq){J.lastReq=J.waitG;reqAtGate(F,J);}
         if(J.s>=J.sKin){kinInit(J);msnNav(F,J);if(J.k===0)radio(`${F.cs}1`,`출발 관제 전환. ${MIS[F.mis].s} 공역으로 이동.`);}}
       if(F.tmpP&&F.tmpP.length&&F.t>32&&F.order.every(J=>J.doorShut||!spDoor(J.sp))){F.tmpP.forEach(rmPerson);F.tmpP=[];}
