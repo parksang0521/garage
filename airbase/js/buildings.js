@@ -6,6 +6,7 @@ for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505])line(x,NTWZ+12,x,BREAR
 
 bldg(-1212,724,46,22,2,PI,'항공기 종합정비동',0xd2cbbb);
 const BH=[];
+const b2DoorM=M(0xe9ecee,.32,.12);
 function b2Hangar(x,z,no=1,lit=true){const W=76,D=36,Hh=10.5,Rf=3.2,G=new THREE.Group();G.position.set(x,0,z);scene.add(G);const H={x,z,W,D,d:0,dT:0,leaves:[]};
   const metT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a8f8a';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(i,0,3,h);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(i+3,0,2,h);}stain(g,w,h,8,'rgba(70,64,55,A)',.18);},[W/8,2]);
   const wM=M(0xffffff,.7,.35,{map:metT}),rM=M(0x6d7268,.7,.3),fM=M(0x40464c,.5,.5);
@@ -14,11 +15,8 @@ function b2Hangar(x,z,no=1,lit=true){const W=76,D=36,Hh=10.5,Rf=3.2,G=new THREE.
   const roof=vault(rp.slice(0,25),-D/2-.6,D/2+.6,M(0xffffff,.75,.3,{map:metT,side:THREE.DoubleSide,vertexColors:true}),4);G.add(roof);
   for(const sz of[-1,1]){const hd=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([[-W/2,Hh],...rp.slice(0,25),[W/2,Hh]])),wM);hd.position.z=sz*D/2;G.add(hd);
     // 접이식 상승 문(바이폴드, 남쪽 알러트 격납고와 같은 방식): 윗판은 문 위 경첩, 아랫판은 윗판 끝에 경첩 — 열리면 가운데가 밖으로 꺾이며 올라가 포개진 차양이 됨
-    const Do=Hh-.9,hh=Do/2,dw=W-1.2,zf=sz*(D/2+.45);box(W+1,Hh-Do,1.2,wM,0,(Hh+Do)/2,sz*(D/2+.1),G);box(W+1,.25,1.5,M(0xe0b020,.6,.1),0,Do+.15,sz*(D/2+.15),G);
-    const pan=()=>{const p=new THREE.Group();const l=new THREE.Mesh(new THREE.BoxGeometry(dw,hh,.35),wM);l.position.set(0,-hh/2,0);l.castShadow=true;p.add(l);
-      for(const fy of[.08,.5,.92]){const r=new THREE.Mesh(new THREE.BoxGeometry(dw,.22,.14),fM);r.position.set(0,-hh*fy,sz*.24);p.add(r);}
-      for(let i=0;i<=8;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.2,hh,.12),fM);r.position.set(-dw/2+.1+i*(dw-.2)/8,-hh/2,sz*.24);p.add(r);}
-      G.add(p);return p;};
+    const Do=Hh-.9,hh=Do/2,dw=W-1.2,zf=sz*(D/2+.45);box(W+1,Hh-Do,1.2,wM,0,(Hh+Do)/2,sz*(D/2+.1),G);
+    const pan=()=>{const p=new THREE.Group();const l=new THREE.Mesh(new THREE.BoxGeometry(dw,hh,.35),b2DoorM);l.position.set(0,-hh/2,0);l.castShadow=l.receiveShadow=true;p.add(l);G.add(p);return p;};   // 매끈한 흰 문 (무늬 · 보강재 없음)
     const pU=pan(),pL=pan();pU.position.set(0,Do,zf);
     const arms=[-1,1].map(s=>{const a=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,1),M(0x8a8f92,.4,.7));G.add(a);return a;});   // 양옆 유압 실린더
     H.leaves.push({pU,pL,sz,zf,Do,hh,dw,arms});}
@@ -201,20 +199,20 @@ const abeaconM=new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff2a1a,
   const DZ0=-7.4,DZ1=-4.2;
   for(const x of[-60,-35,-10,10,35,60]){const hasDoor=Math.abs(x)<40;
     if(hasDoor){gb(.5,9,13.5+DZ0,wallA,x,4.5,(-13.5+DZ0)/2);gb(.5,9,13.5-DZ1,wallA,x,4.5,(DZ1+13.5)/2);gb(.5,6.6,DZ1-DZ0,wallA,x,5.7,(DZ0+DZ1)/2,false);
-      gb(.56,.12,DZ1-DZ0+.3,trimY,x,2.42,(DZ0+DZ1)/2,false);}
+}
     else gb(.5,9,27,wallA,x,4.5,0);}
   const hazT2=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#e3b21f';g.fillRect(0,0,w,h);g.fillStyle='#111';for(let i=-h;i<w+h;i+=40){g.beginPath();g.moveTo(i,h);g.lineTo(i+20,h);g.lineTo(i+20+h,0);g.lineTo(i+h,0);g.fill();}},[3,1]);
   const towerM=M(0x3d4246,.5,.6),hazM=M(0xffffff,.6,.3,{map:hazT2});
-  ALERT_X.forEach((x,i)=>{gb(26,1.4,28,roofM,x,9.7,-.2);gb(25,9,.9,wallA,x,4.5,-13.6);
+  ALERT_X.forEach((x,i)=>{const ro=Math.sign(x)*(Math.abs(x)>40?.25:-.25);gb(25.5,1.4,28,roofM,x+ro,9.7,-.2);   // 지붕: 이웃 칸 지붕과 겹치지 않게 벽 중심선(±35)에서 만남gb(25,9,.9,wallA,x,4.5,-13.6);
     // 뒷벽 배기 루버 (엔진 시동 시 후류 배출)
     box(16,3.2,.3,M(0x2a2e32,.6,.5),x,6.2,-13.1,G);for(let y=4.9;y<7.6;y+=.42)box(15.6,.08,.5,steelM,x,y,-13.0,G);
     // 수직 상승식 방폭문: 양쪽 가이드 타워 + 상단 빔
-    for(const sx of[-1,1]){gb(1.2,19,1.4,towerM,x+sx*12.2,9.5,14.5);box(1.25,2.2,1.45,hazM,x+sx*12.2,1.1,14.5,G);}
-    gb(25.6,1.4,1.6,towerM,x,19.2,14.5,false);gb(23,1.1,.9,roofM,x,10.9,13.7,false);
+    for(const sx of[-1,1])gb(1,19,1.75,towerM,x+sx*12,9.5,14.37);   // 가이드 타워: 옆벽 끝(z 13.5)부터 붙고, 이웃 칸 타워와 벽 중심선에서 딱 맞닿음
+    gb(25,1.4,1.75,towerM,x,19.2,14.37,false);gb(23,1.6,1,roofM,x,10.1,13.8,false);
     const dt=canvasTex(512,192,(g,w,h)=>{g.fillStyle='#5b6167';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<h;y+=24)g.fillRect(0,y,w,3);
-      g.fillStyle='#e3b21f';g.fillRect(0,h-30,w,30);g.fillStyle='#111';for(let k=-30;k<w;k+=36){g.beginPath();g.moveTo(k,h);g.lineTo(k+18,h);g.lineTo(k+48,h-30);g.lineTo(k+30,h-30);g.fill();}
+
 });
-    const dm=new THREE.Mesh(new THREE.BoxGeometry(23.4,8.6,.5),[doorA,doorA,doorA,doorA,M(0xffffff,.55,.4,{map:dt}),M(0xffffff,.55,.4,{map:dt})]);dm.position.set(x,4.3,14.5);dm.castShadow=dm.receiveShadow=true;G.add(dm);ADOOR.push(dm);
+    const dm=new THREE.Mesh(new THREE.BoxGeometry(23.6,9.6,.5),[doorA,doorA,doorA,doorA,M(0xffffff,.55,.4,{map:dt}),M(0xffffff,.55,.4,{map:dt})]);dm.position.set(x,4.8,14.5);dm.castShadow=dm.receiveShadow=true;G.add(dm);ADOOR.push(dm);
     for(const lz of[-8,-1,6])box(.5,.08,3,inLamp,x,8.85,lz,G);
     // 바닥 빨간 출격선
     const rl2=new THREE.Mesh(new THREE.PlaneGeometry(.5,28),M(0xb3261e,.7,0));rl2.rotation.x=-PI/2;rl2.position.set(x,.006,0);G.add(rl2);
@@ -270,7 +268,7 @@ const toAL=(x,z)=>{const dx=x-ACX,dz=z-ACZ,c=Math.cos(ACR),sn=Math.sin(ACR);retu
 function alertBlocked(x,z){const [lx,lz]=toAL(x,z);if(lz<13.5||lz>15.4)return false;for(let i=0;i<4;i++)if(Math.abs(lx-ALERT_X[i])<12.4&&aDoor[i]<.8)return true;return false;}
 function updateAlert(raw,now){let moving=false;
   for(let i=0;i<4;i++){if(aDoor[i]!==aDoorT[i]){moving=true;aDoor[i]+=Math.sign(aDoorT[i]-aDoor[i])*raw/6;aDoor[i]=Math.max(0,Math.min(1,aDoor[i]));if(Math.abs(aDoor[i]-aDoorT[i])<1e-3)aDoor[i]=aDoorT[i];}
-    ADOOR[i].position.y=4.3+aDoor[i]*9.6;}
+    ADOOR[i].position.y=4.8+aDoor[i]*9.6;}
   {const [lx,lz]=toAL(pos.x,pos.z);for(const D of ALDOOR){const near=Math.abs(lx)<2.6&&Math.abs(lz-D.z)<3.4;const o0=D.o;D.o=Math.max(0,Math.min(1,D.o+(near?1:-1)*raw*2.2));if(o0===0&&D.o>0)tone(900,1100,.06,'sine',.03);D.g.position.x=D.sg*(.7+D.o*1.3);}}
   abeaconM.emissiveIntensity=(moving||scramble.on)?(Math.floor(now/220)%2?5:.3):.6;
   if(moving&&!scramble.on&&now-alertHorn>1200){alertHorn=now;tone(520,500,.4,'sawtooth',.03);}}
