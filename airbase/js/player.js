@@ -139,6 +139,7 @@ function updateDoor(raw,now){
 
 function actionFor(t){
   if(!t)return null;const h=st.held;
+  if(t.kind==='depot')return depAct();
   if(t.kind==='hqdesk')return {txt:`<kbd>E</kbd>지휘 통제 단말기 — 편대 편성 · 임무 하달 · 출격 · 귀환 명령`,run:toggleCmd};
   if(t.kind==='hqphone'){const E=EV.cur,A=evAlertF();if(E&&E.st==='wait')return {txt:`<kbd>E</kbd>🚨 비상 직통전화 — ${E.t}: 출격시킬 알러트 편대 고르기`,run:()=>evScramble()};
     return A?{txt:`<kbd>E</kbd>비상 직통전화 — ${A.cs} 편대 비상출격 명령`,run:()=>orderScramble(A)}:{txt:'비상 직통전화 — 출격 가능한 알러트 편대 없음'};}

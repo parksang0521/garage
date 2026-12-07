@@ -12,6 +12,8 @@ const EXTRA_COLL={"uh60":[[1,2,2,3,0.0],[1,2,3,4,0.51],[-2,-1,2,3,0.0],[-2,-1,3,
 // 헬기 대대(활주로 남쪽, 폭격기 대대 동쪽)
 let EXTRA=null;
 function placeExtra(root){EXTRA=root;root.updateMatrixWorld(true);const F=n=>root.getObjectByName(n);['c130','uh60','ah64','ch47'].forEach(n=>paintUp(n,F(n),n==='c130'));
+  {const b=F('uh60');if(b)b.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.transparent||m.userData.bh)return;const c=m.color,l=c.r+c.g+c.b;if(l<.12&&m.roughness<.2)return;m.userData.bh=1;   // UH-60 블랙호크: 검은빛이 도는 짙은 회색(미 육군 FS 34031 · 헬기 무광 도장)
+    if(m.map){m.map=grayTex(m.map);m.color.setRGB(.5,.51,.53);}else m.color.multiplyScalar(Math.min(1,.42/Math.max(.05,l/3)));m.roughness=Math.max(m.roughness,.7);m.metalness=Math.min(m.metalness,.15);});});}
   // C-130은 계류장에서 뺌 (그 자리에 C-5 갤럭시)
   const hel=(n,x,z,ry,bl)=>{const s=F(n);if(!s)return null;const g=putAc(s,EXTRA_COLL[n],x,z,ry,{blob:bl});g.userData.type=n;return g;};
   HELI_SPOTS.forEach(([n,x,z])=>{const g=hel(n,x,z,PI,n==='ch47'?[8,22]:[5,15]);if(g)heliAdd(n,x,z,g);});
@@ -27,16 +29,18 @@ function heliAdd(n,x,z,g){const b=new THREE.Box3().setFromObject(g),sz=b.getSize
   zs.forEach((dz,i)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(R,40),dm);d.rotation.x=-PI/2;const p=new THREE.Vector3(x,top+(n==='ch47'&&i===1?.6:0),z+dz);g.worldToLocal(p);d.position.copy(p);d.visible=false;g.add(d);H.discs.push(d);});
   HELIS.push(H);}
 const heliRoute=H=>{const x=H.x,z=H.z;return [[x+20,z+250,80],[x+700,1700,280],[2600,3600,320],[-2400,3900,320],[-3200,1900,260],[x-300,z+900,150],[x,z+320,45],[x,z,15]];};
-const heliSt=H=>({park:'주기 · 출격 가능',spin:H.t<0?'출격 대기':'시동 · 로터 회전',up:'이륙 · 제자리 비행',fly:H.W&&H.wi>=H.W.length-3?'기지로 복귀 중':'훈련 비행 중',hover:'패드 위 제자리 비행',down:'착륙 중',cool:'착륙 · 로터 정지 중'}[H.st]);
-function heliGo(H,delay=0){if(!H)return;if(H.st==='park'){const n=HELIS.filter(q=>q.st==='spin'&&q.t<20).length;H.ao=(HELIS.indexOf(H)%5)*25;H.st='spin';H.t=-(delay||n*15);H.rpm=0;H.y=0;H.v=0;H.hd=PI;radio(H.cs,'엔진 시동. 로터 회전 시작.');}
+const heliSt=H=>({msn:'작전 수행 중',park:'주기 · 출격 가능',spin:H.t<0?'출격 대기':'시동 · 로터 회전',up:'이륙 · 제자리 비행',fly:H.W&&H.wi>=H.W.length-3?'기지로 복귀 중':'훈련 비행 중',hover:'패드 위 제자리 비행',down:'착륙 중',cool:'착륙 · 로터 정지 중'}[H.st]);
+function heliGo(H,delay=0){if(!H)return;if(H.st==='park'){const n=HELIS.filter(q=>q.st==='spin'&&q.t<20).length;H.ao=(HELIS.indexOf(H)%5)*25;H.st='spin';H.t=-(delay||n*15);H.rpm=0;H.y=0;H.v=0;H.hd=PI;if(!H.HF||!H.slot)radio(H.cs,'엔진 시동. 로터 회전 시작.');}
   else if(H.st==='fly'&&H.wi<H.W.length-3){H.wi=H.W.length-3;radio(H.cs,'귀환 지시 접수. 기지로 복귀한다.');}}
 function heliTick(dt){for(const H of HELIS){if(H.st==='park')continue;H.t+=dt;const g=H.g,P=g.position;let acc=0;
-  if(H.st==='spin'){H.rpm=Math.max(0,Math.min(1,H.t/25));if(H.t>27){H.st='up';H.t=0;radio(H.cs,`관제탑, ${H.cs} 패드에서 이륙. 기지 남쪽 훈련 공역으로 간다.`);}}
+  if(H.HF&&(H.st==='fly'||H.st==='msn'))acc=hfFly(H,dt);else   // 작전 편대(arms.js): 대형 비행 · 임무
+  if(H.st==='spin'){H.rpm=Math.max(0,Math.min(1,H.t/25));if(H.t>27){H.st='up';H.t=0;if(!H.HF)radio(H.cs,`관제탑, ${H.cs} 패드에서 이륙. 기지 남쪽 훈련 공역으로 간다.`);else if(H===H.HF.lead)radio(H.cs,`관제탑, ${H.HF.cs} 편대 ${H.HF.hs.length}기 이륙. ${HMIS[H.HF.m].n} 임무 공역으로 간다.`);}}
   else if(H.st==='up'){H.y=Math.min(15,H.y+2.2*dt);if(H.y>=15&&H.t>8){if(!H.W){H.W=heliRoute(H);H.wi=0;}const w=H.W[0];let dh=Math.atan2(w[0]-P.x,w[1]-P.z)-H.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));H.w=Math.sign(dh)*Math.min(.35,Math.abs(dh));H.hd+=H.w*dt;if(Math.abs(dh)<.05){H.st='fly';H.t=0;H.w=0;}}}
   else if(H.st==='fly'){const last=H.wi===H.W.length-1,w=H.W[H.wi],dx=w[0]-P.x,dz=w[1]-P.z,d=Math.hypot(dx,dz);let dh=Math.atan2(dx,dz)-H.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
     H.w=Math.max(-.25,Math.min(.25,dh*.8));H.hd+=H.w*dt;const tv=last?Math.max(2.5,Math.min(HELI_V[H.n],d*.16)):HELI_V[H.n]*(Math.abs(dh)>.8?.6:1),nv=H.v+Math.max(-4*dt,Math.min(3*dt,tv-H.v));acc=(nv-H.v)/dt;H.v=nv;
     const ty=last?Math.min(w[2]+d*.1,H.y):w[2]+(H.wi<H.W.length-2?H.ao||0:0);H.y+=Math.max(-5*dt,Math.min(5*dt,ty-H.y));P.x+=Math.sin(H.hd)*H.v*dt;P.z+=Math.cos(H.hd)*H.v*dt;
     if(last&&d<4){H.st='hover';H.t=0;}else if(!last&&d<150)H.wi++;}
+  else if(H.st==='msn'){}
   else if(H.st==='hover'){H.v*=Math.max(0,1-dt);H.w=0;P.x+=(H.x-P.x)*Math.min(1,dt*.8);P.z+=(H.z-P.z)*Math.min(1,dt*.8);let dh=PI-H.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));H.hd+=Math.sign(dh)*Math.min(Math.abs(dh),.3*dt);if(H.t>4&&Math.abs(dh)<.02){H.st='down';H.t=0;}}
   else if(H.st==='down'){P.x+=(H.x-P.x)*Math.min(1,dt);P.z+=(H.z-P.z)*Math.min(1,dt);H.y-=(H.y>3?1.8:.7)*dt;if(H.y<=0){H.y=0;H.st='cool';H.t=0;H.v=0;radio(H.cs,'패드 착륙 완료. 엔진 정지.');}}
   else if(H.st==='cool'){H.rpm=Math.max(0,1-H.t/35);if(H.t>36){H.st='park';H.rpm=0;H.W=null;P.set(H.x,0,H.z);H.hd=PI;}}

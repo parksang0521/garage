@@ -72,12 +72,11 @@ function cutBay(g,n){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().cop
     for(let z=z0+.35;z<z1;z+=.55)box(x1-x0-.04,.05,.05,rib,(x0+x1)/2,y1-.04,z,g).userData.keep=true;
     const nr=n==='f22'?3:1;for(let k=0;k<nr;k++){const rx=n==='f22'?(x0+.35+k*((x1-x0-.7)/2)):(x0+x1)/2;box(.08,.12,(z1-z0)*.7,rail,rx,y1-.14,(z0+z1)/2,g).userData.keep=true;}}}
 const PRESET={f15e:{AA:'공대공 (AIM-120×6 · AIM-9×2 · 연료탱크)',TR:'기본 (AIM-9 훈련탄×2 · 날개 연료탱크×2)',AG:'공대지 (JDAM×4 · 타우러스×2)',CAS:'근접지원 (GBU-12×6 · AIM-9×2)',NONE:'무장 해제'},f22:{AA:'공대공 (AIM-120×6, 내부)',NONE:'무장 해제'},f35:{AA:'공대공 (AIM-120×4, 내부)',AG:'공대지 (JDAM×2 · AIM-120×2, 내부)',NONE:'무장 해제'}};
-function setLoadout(g,type,key){for(let i=g.children.length-1;i>0;i--){const c=g.children[i];if(c.userData.doors||c.userData.keep||c.isSprite)continue;g.remove(c);}g.userData.load=key;
+function setLoadout0(g,type,key){for(let i=g.children.length-1;i>0;i--){const c=g.children[i];if(c.userData.doors||c.userData.keep||c.isSprite)continue;g.remove(c);}g.userData.load=key;
   if(type==='f15e'){const cft=['gbu12-lc1','gbu12-lc3','gbu12-rc1','gbu12-rc3'],add=n=>{if(STORE[n]){const q=STORE[n].clone(true);q.visible=true;q.userData.wt=n;q.traverse(m=>{if(m.isMesh)m.castShadow=true;});g.add(q);snug(g,q,'f15e|'+n);}};
     if(key==='AA'){['tank-l','tank-r','aim9-l1','aim120-l2','aim120-r1','aim9-r2'].forEach(add);
       // CFT 앞쪽 두 발을 먼저 붙이고, 뒤쪽 두 발은 앞쪽과 같은 높이로 맞춤 (뒤쪽은 CFT 꼬리 곡면 때문에 동체 속으로 파고들던 문제)
-      ['gbu12-lc1','gbu12-rc1'].forEach(n=>addStore(g,'AIM120',n,.05));
-      [['gbu12-lc3','gbu12-lc1'],['gbu12-rc3','gbu12-rc1']].forEach(([n,f])=>{const kf='st|AIM120|'+f;if(SNUG[kf]!==undefined)SNUG['st|AIM120|'+n]=SNUG[kf]+(storeC(f).y-storeC(n).y);addStore(g,'AIM120',n,.05);});}
+      ['gbu12-lc1','gbu12-rc1'].forEach(n=>addStore(g,'AIM120',n,.05));}   // CAP: AIM-120 4발(레일 2 + CFT 2) · AIM-9 2발 · 날개 연료탱크 2개
     else if(key==='AG'){['aim9-l1','aim120-l2','aim120-r1','aim9-r2'].forEach(add);cft.forEach(n=>addStore(g,'GBU31',n,-.09));addSmallTank(g);['tank-l','tank-r'].forEach(n=>addTaurus(g,n));}
     else if(key==='TR'){['tank-l','tank-r','aim9-l1','aim9-r2'].forEach(add);}
     else if(key==='CAS'){['tank-c','aim9-l1','aim9-r2','gbu12-lc1','gbu12-lc2','gbu12-lc3','gbu12-rc1','gbu12-rc2','gbu12-rc3'].forEach(add);}}
@@ -140,19 +139,23 @@ function placeFleet(lod,fleet){window.__FLEET=fleet;
     setLoadout(g,'f15e',aa?'AA':'AG');});   // 공대공 알러트는 CAP과 똑같은 무장
   if(!fleet)return;
   const put=(n,x,z,ry,bl,dn)=>{const s=F(n);if(!s)return;const g=putAc(s,FLEET_COLL[n],x,z,ry,{blob:bl,type:n});const d=dn&&F(dn);if(dn&&/_do$/.test(dn)){cutBay(g,n);g.userData.bayOpen=true;}if(d){const c=d.clone(true);c.visible=true;c.userData.doors=true;c.traverse(q=>{if(q.isMesh)q.castShadow=true;});g.add(c);}g.userData.type=n;return g;};
-  c17Build(F,put,770,92,0,1);c17Build(F,put,845,92,0,2);c5Galaxy(945,96,0);c5Galaxy(1040,96,0);   // C-130 자리 · 빈 공간에 C-5 갤럭시 2대
+  C17X.forEach((x,i)=>c17Build(F,put,x,92,0,i+1));   // 수송기 계류장: C-17 5대를 72m 간격으로 (예전 C-5 자리까지)
   initUnits(lod,F);
   for(const k in BOMBERS){if(k==='F22'||k==='F35')continue;const B=BOMBERS[k];B.g=put(B.node,B.x,B.z,B.ry||0,k==='B2'?[30,20]:[B.len<20?6:14,B.len],B.doors);
     if(['B52','B1B','B2'].includes(k)){BGS[B.x]=B.g;B.carts.forEach((t,i)=>cart(t,B.x-13-i*2.6,B.z+3));}else B.carts.forEach((t,i)=>cart(t,B.x+4+i*2.6,B.z+B.len/2+6));}
   for(const [k,node,x] of BOMBER_DEF)if(!k)BGS[x]=put(node,x,BZ,PI,node==='b2'?[30,20]:[14,45]);
-  initAlertFlights();initAlert2(MKJ);initBombers();initTransports();initC5();initTankers();
+  initAlertFlights();initAlert2(MKJ);initBombers();initTransports();initC5();initTankers();armInit();
 }
 function addTrans(g,ty,no,x,cx,lo,vlo,C){equip(g,ty);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:ty};
   J.home={x,dep:tDep(x,lo,vlo),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'N',1388,tTail(x,cx),66),arr:{side:'N',ex:1388,tail:tTail(x,cx)},big:true,
     onDep:()=>{if(C){C.dT=0;C.d=0;C.set();C.ppl.forEach(P=>P.g.visible=false);}},onPark:()=>{if(C&&C.ppl)C.ppl.forEach(P=>P.g.visible=true);}};
   const U={no,type:ty,side:'T',grp:'T',J,F:null,label:`${no} (수송기 계류장)`};J.U=U;J.cs=no;UNITS.push(U);if(C)C.J=J;parkPose(J,J.home);
   const it=AIRS.find(q=>q.g===g);if(it){it.J=J;it.off=()=>J.act||!g.visible;}return J;}
-function initTransports(){C17S.forEach((C,i)=>addTrans(C.g,"c17",`C-17A ${i+1}호기`,C.x,714,-660,72,C));}
+const C17X=[770,842,914,986,1058];
+// 앞 두 대는 서쪽 뒤 통로(z 44)로 돌아 들어오고, 동쪽 세 대는 (예전 C-5처럼) 기수부터 칸에 들어와 토잉카가 돌려 후진 주기 — 뒤쪽 통로가 급유차 주차장에 막히기 때문
+function initTransports(){C17S.forEach((C,i)=>{const J=addTrans(C.g,"c17",`C-17A ${i+1}호기`,C.x,714,-660,72,C);if(C.x<900)return;const x=C.x,z=C.z,
+    tail=polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+36,TWZ,6],[x,TWZ-30,2.5],[x,z+20,1.2]],24).slice(1);
+  Object.assign(J.home,{dep:(o={})=>depNorth([[x,z,2],[x,z+26,4],[x,TWZ,5],[-1373,TWZ,11]],{...o,heavy:true,lo:-420,vlo:74,lc:false}),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'N',1388,tail,68),arr:{side:'N',ex:1388,tail},tow:{c:[x,z],hd:0}});parkPose(J,J.home);});}
 // C-5M 갤럭시 출격: 기수를 남쪽(유도로)으로 두고 주기 → 바로 앞으로 나가 북쪽 유도로로 이륙. 귀환하면 기수부터 주기 칸에 들어와 멈추고 토잉카가 돌려 후진 주기
 function initC5(){C5S.forEach((g,i)=>{const x=g.position.x,z=g.position.z;equip(g,'c5');
   const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:'c5'},tail=polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+36,TWZ,6],[x,TWZ-30,2.5],[x,z+20,1.2]],24).slice(1);
@@ -216,6 +219,7 @@ function retint(n,root){root.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.m
   if(n==='f22'){if(/^ac3dmat1(2|3)?(\.|$)/.test(nm)){m.color.set(/13/.test(nm)?0x6f777e:0x7f878e);m.metalness=.28;m.roughness=.46;}
     else if(/Gear/.test(nm)){m.color.set(0xd2d4d2);m.roughness=.45;m.metalness=.25;}else if(/Nozzle/.test(nm)){m.color.set(0x5d5952);m.roughness=.5;m.metalness=.65;}else if(/Inner_Side/.test(nm)){m.color.set(0x8e949a);m.roughness=.6;m.metalness=.15;}}
   else if(n==='c17'&&m.map){m.color.set(0xa7adb3);m.roughness=.62;m.metalness=.18;}
+  else if(n==='f16'&&m.map){m.color.setRGB(.7,.73,.76);m.roughness=.55;m.metalness=.22;}   // F-16: 실제 두 톤 회색(FS36270 · 36375) — 원본 텍스처가 하얗게 떠 보였음
   else if(n==='f35'){if(/ac3dmat6/.test(nm)){m.emissive.set(0x22ff44);}else if(/ac3dmat3/.test(nm)){m.emissive.set(0xff2a1a);}else if(m.map){m.roughness=.62;m.metalness=.22;}}
   else if((n==='b2'||n==='b1b')&&m.map){m.roughness=.6;m.metalness=.2;}
   else if(n==='b52'&&m.map){m.roughness=.66;m.metalness=.22;}

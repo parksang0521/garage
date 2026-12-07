@@ -54,7 +54,7 @@ const lampGeo=new THREE.CylinderGeometry(.09,.12,.35,8);
 const yl=glow(0xffb52e,4),wigA=glow(0xffb020,5),wigB=glow(0xffb020,5),HALOS=[],PAPI=[],REIL=[];
 const LAMPM=new Map([[bl,[0x4f7dff,2.2]],[wl,[0xfff1c8,3.4]],[gl,[0x4dff7a,3.6]],[rl,[0xff4a35,3.2]],[yl,[0xffb52e,3]]]);
 const flushGeo=new THREE.CylinderGeometry(.2,.24,.07,8);
-const HTX=canvasTex(64,64,(g,w,h)=>{g.clearRect(0,0,w,h);const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.6)');r.addColorStop(.45,'rgba(255,255,255,.14)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
+const HTX=canvasTex(64,64,(g,w,h)=>{g.clearRect(0,0,w,h);const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.1,'rgba(255,255,255,.75)');r.addColorStop(.22,'rgba(255,255,255,.2)');r.addColorStop(.45,'rgba(255,255,255,.04)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
 const haloSpr=(c,s)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:HTX,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));sp.scale.set(s,s,1);return sp;};
 {const L=[];for(let x=-1390;x<=1390;x+=30){L.push([x,.17,TWZ-12.6],[x,.17,TWZ+12.6]);}for(const x of HCON)for(let z=62;z<=130;z+=17)L.push([x-9.6,.17,z],[x+9.6,.17,z]);inst(lampGeo,bl,L);
   const R=[];for(let x=-RWL/2;x<=RWL/2-600;x+=60)R.push([x,.17,RWZ-RWW/2-1.5],[x,.17,RWZ+RWW/2+1.5]);inst(lampGeo,wl,R);
@@ -67,7 +67,7 @@ function alsBuild(z){const ALSR=window.ALSR||(window.ALSR=[]);const P=[],L=[],Rd
     for(let d=30;d<=900;d+=30){const x=x0+s*d,h=.5+d*.011;P.push([x,h/2,z,0,1,h]);for(const dz of[-2,-1,0,1,2])L.push([x,h+.12,z+dz]);
       if(d<=270)for(const sd of[-1,1])for(const dz of[6,7,8])Rd.push([x,h+.12,z+sd*dz]);
       if(d===150||d===300||d===450){const hw=d===300?16:d===150?8:10;box(.25,.18,hw*2,barM,x,h,z);for(let q=-hw;q<=hw+.01;q+=1.6)if(Math.abs(q)>2.6)L.push([x,h+.12,z+q]);}}
-    const r=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),wl);r.userData.als={x0,s,z};r.add(haloSpr(0xffffff,11));scene.add(r);ALSR.push(r);}
+    const r=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),wl);r.userData.als={x0,s,z};r.add(haloSpr(0xffffff,6));scene.add(r);ALSR.push(r);}
   inst(new THREE.BoxGeometry(.16,1,.16),barM,P);inst(lampGeo,wl,L);inst(lampGeo,rl,Rd);}
 function alsTick(now){const t=(now/500)%1;for(const r of window.ALSR||[]){const a=r.userData.als,d=900-t*870;r.position.set(a.x0+a.s*d,.62+d*.011,a.z);}lightTick(now,t);}
 // 밤 빛 번짐 · 경계등 깜빡임 · REIL 섬광 · PAPI(보는 높이에 따라 흰색/빨강: 정상 활공각 3°면 흰2 · 빨강2)
@@ -149,8 +149,8 @@ for(const x of[-1388,-400,400,1388]){pave(x,(RWZ+RWW/2+NTWZ-12)/2,23,NTWZ-12-RWZ
     for(const s of[-1,1]){const x=s*(RWL/2-300);
       for(let i=0;i<4;i++){const z=rz+s*(RWW/2+16+i*9);   // 착륙 방향 왼쪽(13: 북쪽 · 31: 남쪽)
         box(1.1,.75,.9,hM,x,.42,z);const m=glow(0xffffff,4),l=new THREE.Mesh(new THREE.BoxGeometry(.08,.34,.7),m);l.position.set(x+s*.58,.5,z);scene.add(l);
-        const h=haloSpr(0xffffff,5);h.position.set(x+s*.8,.5,z);scene.add(h);PAPI.push({m,h,x,z,s,a:[3.5,3.17,2.83,2.5][i]});}
-      for(const sd of[-1,1]){const px=s*(RWL/2+6),pz=rz+sd*(RWW/2+10);box(.5,.7,.5,hM,px,.35,pz);const h=haloSpr(0xeef4ff,16);h.position.set(px,1,pz);scene.add(h);REIL.push(h);}}}
+        const h=haloSpr(0xffffff,3.2);h.position.set(x+s*.8,.5,z);scene.add(h);PAPI.push({m,h,x,z,s,a:[3.5,3.17,2.83,2.5][i]});}
+      for(const sd of[-1,1]){const px=s*(RWL/2+6),pz=rz+sd*(RWW/2+10);box(.5,.7,.5,hM,px,.35,pz);const h=haloSpr(0xeef4ff,8);h.position.set(px,1,pz);scene.add(h);REIL.push(h);}}}
   for(const tz of[TWZ,NTWZ])for(let x=-1390;x<=1390;x+=15)G.push([x,.035,tz]);
   for(const x of[-1388,-400,400,1388]){
     for(let z=TWZ+15,i=0;z<NTWZ-12;z+=15,i++){if([RWZ,RWZ2].some(rz=>Math.abs(z-rz)<RWW/2+2))continue;const near=[RWZ,RWZ2].some(rz=>Math.abs(z-rz)<RWW/2+45);(near&&i%2?GY:G).push([x,.035,z]);}

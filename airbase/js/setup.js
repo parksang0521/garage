@@ -6,7 +6,7 @@ const pxr=()=>FX?Math.min(devicePixelRatio,1.5):1;let lastFrame=0,SHF=0;
 renderer.setPixelRatio(pxr());
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=FX?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.toneMapping=FX?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x161c28,45,150);
 const camera=new THREE.PerspectiveCamera(68,1,.08,9000);

@@ -85,7 +85,7 @@ function blocked(x,z0){const wx=x,wz=z0;if(ROT07)[x,z0]=to07(x,z0);const z=z0;
     if(ax<OUTR+.4)return true;}
   return false;
 }
-const FINAL={uniforms:{tDiffuse:{value:null},exposure:{value:.9},time:{value:0},res:{value:new THREE.Vector2(1,1)}},
+const FINAL={uniforms:{tDiffuse:{value:null},exposure:{value:.8},time:{value:0},res:{value:new THREE.Vector2(1,1)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D tDiffuse;uniform float exposure,time;uniform vec2 res;varying vec2 vUv;
   vec3 rrt(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.4329510)+0.238081;return a/b;}
@@ -103,7 +103,7 @@ function makeComposer(){try{
   if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.ShaderPass)return null;
   const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
   const c=new THREE.EffectComposer(renderer,rt);c.addPass(new THREE.RenderPass(scene,camera));
-  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.38,.55,1.0);c.addPass(bloom);
+  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.2,.18,1.25);   // 빛번짐: 약하고 좁게, 정말 밝은 불빛만c.addPass(bloom);
   finalPass=new THREE.ShaderPass(FINAL);c.addPass(finalPass);return c;}catch(e){console.warn(e);return null;}}
 function setFX(v){FX=v;try{localStorage.setItem('f15gq',v?'high':'lite');}catch(e){}
   for(const [L,n] of[[sun,FX?4096:2048],[spot,FX?2048:1024]]){if(L.shadow.mapSize.x!==n){L.shadow.mapSize.set(n,n);if(L.shadow.map){L.shadow.map.dispose();L.shadow.map=null;}}}
@@ -178,5 +178,6 @@ function loop(){
 }
 let camLock=false;
 window.__jet={get ready(){return ready;}, go:(i,y)=>{travelTo(Array.isArray(i)?i:TRAVEL[i]);if(y!=null)yaw=y;}, me:()=>({x:pos.x,z:pos.z,yaw,cur:cur&&(cur.kind+":"+(cur.name||cur.type||"")),blk:(x,z)=>blocked(x,z)}), sim:(sec)=>{for(let i=0;i<sec*10;i++){updTraffic(.1);updPeople(.1);}return FLIGHTS.map(F=>F.cs+":"+F.st+" "+F.order.map(J=>jetPhase(J,F)).join("/"));}, dbg:()=>({FLIGHTS,ordList,ordDo,LCZONES,ACT,HELIS,UNITS,setLoadout,SNUG,ALERTF,EV,BH,orderScramble,startRet,evStart,orderSortie,setTime,orderRTB,clrApproach,PAPI,HALOS,REIL,nightW,getDay:()=>DAY,setTOD:h=>{TOD=h;},evStart,airRaidStart,evStandby,evLaunch,EVr:()=>EV,clrTaxi,lcGo,orderGo,raidStart,cancelSortie,CMD,WAR,MSLS,skyBurst,SMK,FIR}), cam:(p,t)=>{camLock=true;camera.position.set(...p);camera.lookAt(...t);}, mountAll:(list)=>{ list.forEach(([sid,t])=>{ const s=STA.find(x=>x.id===sid); STORE[s.map[t]].visible=true; }); }, STORE, door:(v)=>{doorT=v;}};
+window.__dbg=s=>eval(s);   // 개발용: 콘솔에서 게임 내부 값 확인
 loop();
 }

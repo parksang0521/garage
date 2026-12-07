@@ -20,11 +20,11 @@ const ENEMY=[
 ].map(([id,nm,ty,x,z,eff,sea])=>({id,nm,ty,x,z,eff:eff||null,sea:sea||0,max:ENTYPE[ty].hp,hp:ENTYPE[ty].hp,g:null,fx:null}));
 const ENBY={};ENEMY.forEach(e=>ENBY[e.id]=e);
 /* 저장 · 불러오기 */
-let CAMP={v:1,day:1,hp:{},log:[],st:{}};
+let CAMP={v:1,day:1,hp:{},log:[],st:{}},STOCK=null;   // STOCK: 탄약고 재고 (arms.js가 채움 · CAMP.ammo로 저장)
 try{const q=JSON.parse(localStorage.getItem(CAMPKEY)||'null');if(q&&q.v===1)CAMP=Object.assign(CAMP,q);}catch(e){}
 for(const e of ENEMY)if(CAMP.hp[e.id]!=null)e.hp=Math.max(0,Math.min(e.max,+CAMP.hp[e.id]||0));
 for(const k of['kill','icp','icpN','hit','opOk','opFail'])if(CAMP.st[k]!=null)WAR[k]=CAMP.st[k];
-function campSave(){CAMP.hp={};for(const e of ENEMY)if(e.hp<e.max)CAMP.hp[e.id]=e.hp;CAMP.st={};for(const k of['kill','icp','icpN','hit','opOk','opFail'])CAMP.st[k]=WAR[k]||0;CAMP.t=Date.now();
+function campSave(){CAMP.hp={};for(const e of ENEMY)if(e.hp<e.max)CAMP.hp[e.id]=e.hp;CAMP.st={};for(const k of['kill','icp','icpN','hit','opOk','opFail'])CAMP.st[k]=WAR[k]||0;if(STOCK)CAMP.ammo=Object.assign({},STOCK);CAMP.t=Date.now();
   try{localStorage.setItem(CAMPKEY,JSON.stringify(CAMP));}catch(e){}}
 function campLog(t){CAMP.log.unshift({d:CAMP.day,t});if(CAMP.log.length>40)CAMP.log.length=40;campSave();}
 function campReset(){try{localStorage.removeItem(CAMPKEY);}catch(e){}toast('캠페인 기록을 지웠습니다 — 처음부터 다시 시작합니다');setTimeout(()=>location.reload(),900);}
@@ -37,7 +37,7 @@ function campEffects(){const fr=k=>{const L=ENEMY.filter(e=>e.eff===k);return L.
 /* 타격 결과: 폭탄을 떨군 기체 수 · 기종(폭격기는 셈) 만큼 피해 */
 function campHit(O,mf){const e=O.tgt;if(!e||!e.id||e.hp<=0)return;let dmg=0;
   for(const F of mf)for(const J of F.order)if(J.passes>0)dmg+=J.home&&J.home.big?110:42;
-  dmg=Math.round(Math.max(30,dmg)*(.85+Math.random()*.3));const was=e.hp;e.hp=Math.max(0,e.hp-dmg);campCraters(e);
+  dmg=Math.round(Math.max(30,dmg)*(.85+Math.random()*.3));if(e.sof){dmg=Math.round(dmg*1.5);e.sof=0;}const was=e.hp;e.hp=Math.max(0,e.hp-dmg);campCraters(e);
   if(e.hp<=0){campRuin(e);campTargets();campLog(`💥 ${e.nm} 완전 파괴 (작전 '${O.code}')`);
     setTimeout(()=>radio('합동참모본부',`${e.nm} 완전 파괴 확인! 적 ${ENTYPE[e.ty].n} 무력화. 남은 적 기지 ${enAlive().length}곳.`),6500);}
   else{campLog(`🎯 ${e.nm} 타격 — 남은 전력 ${Math.round(e.hp/e.max*100)}% (작전 '${O.code}')`);

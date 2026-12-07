@@ -87,7 +87,7 @@ function raidTick(dt){const R=WAR.raid;if(!R)return;R.t+=dt;const bx=1240,bz=-8;
     const d=Math.hypot(p[0]-bx,p[1],p[2]-bz),rng=R.roe?(m.kind==='srbm'?30000:26000):(m.kind==='srbm'?20000:15000);
     if(d<rng&&m.eng<(R.roe?2:1)+m.miss&&R.t-m.shotT>1.6&&!MSLS.some(q=>q.alive&&q.tg===m&&q.kind==='pac'&&m.eng>=2+m.miss)){if(samFire(m)){m.shotT=R.t;if(m.eng===1)radio('패트리어트 포대',`발사! ${m.kind==='srbm'?'탄도탄':'순항미사일'} 표적 ${R.ms.indexOf(m)+1}번 교전.`);}else m.shotT=R.t+99;}}
   if(R.ms.length===R.n&&R.left<=0&&!R.end){R.end=R.t;const ok=R.ok,lk=R.leak;setTimeout(()=>radio('MCRC',`공습 종료. 요격 ${ok}발${lk?` · 기지 피탄 ${lk}발`:' · 기지 피해 없음'}.`),1500);
-    setTimeout(()=>{radio('방송실','공습경보 해제. 각 부대는 피해 상황을 보고하라.');if(!(EV.cur&&EV.cur.hostile))sirenOff();},6000);setTimeout(()=>{WAR.ammo=24;WAR.noAmmo=0;radio('패트리어트 포대','요격탄 재장전 완료.');},60000);}
+    setTimeout(()=>{radio('방송실','공습경보 해제. 각 부대는 피해 상황을 보고하라.');if(!(EV.cur&&EV.cur.hostile))sirenOff();},6000);setTimeout(pacReload,60000);}   // 재장전은 탄약고 PAC-3 예비탄으로
   if(R.end&&R.t-R.end>8){WAR.raid=null;ordUpd=1;}}
 // ---- 요격미사일 (PAC-3) · 공대공미사일 비행
 function bez(a,b,c,t){const s=1-t;return [s*s*a[0]+2*s*t*b[0]+t*t*c[0],s*s*a[1]+2*s*t*b[1]+t*t*c[1],s*s*a[2]+2*s*t*b[2]+t*t*c[2]];}
@@ -154,7 +154,7 @@ function fireAAM(J,B){const ir=Math.hypot(J.K.x-B.K.x,J.K.y-B.K.y,J.K.z-B.K.z)<7
   const m=addMsl('aam',{tg:B,v:J.K.v,vMax:ir?850:1250,life:ir?18:45,pk:ir?.78:.72,shooter:J,
     onHit:T=>{T.alive=false;T.st='fall';T.K.vy=-10;airBoom(T.K.x,T.K.y,T.K.z,1.1);WAR.kill++;T.E.kills++;radio(J.cs,`스플래시 ${['원','투','쓰리','포'][Math.min(3,T.E.kills-1)]}! ${T.cs} 격추 확인.`);ordUpd=1;},
     onMiss:T=>{if(T.alive)radio(J.cs,'미사일 빗나감. 재공격.');}});
-  const p=g.localToWorld(new THREE.Vector3((J.amm%2?1:-1)*2,-.6,0));m.g.position.copy(p);mslPose(m,p.x+Math.sin(J.K.hd),p.y,p.z+Math.cos(J.K.hd));J.amm--;
+  const mm=aamPick(J,ir),p=mm?mm.getWorldPosition(new THREE.Vector3()):g.localToWorld(new THREE.Vector3((J.amm%2?1:-1)*2,-.6,0));m.g.position.copy(p);mslPose(m,p.x+Math.sin(J.K.hd),p.y,p.z+Math.cos(J.K.hd));J.amm--;   // 기체에 달린 실탄 자리에서 발사 (그 미사일은 사라짐)
   radio(J.cs,ir?'폭스 투!':'폭스 쓰리!');rocketSnd(p.x,p.z,.6);B.ev=Math.random()<.7?5:0;B.evd=(Math.random()<.5?-1:1)*1.4;
   if(B.alive&&!B.shot&&Math.random()<.45){B.shot=1;setTimeout(()=>{if(!B.alive||!J.kin)return;const em=addMsl('r73',{tg:J,v:B.K.v,vMax:800,life:14,pk:0,onHit:()=>{},onMiss:()=>radio(J.cs,'채프 · 플레어! 적 미사일 회피 성공.')});
       em.g.position.set(B.K.x,B.K.y-1,B.K.z);radio(J.cs,'미사일 경보! 회피 기동!');for(let i=0;i<10;i++)setTimeout(()=>{if(!J.kin)return;const K=J.K;puff(FIR,K.x,K.y-2,K.z,1.4,2.2,1.6,1,.95,.8,(Math.random()-.5)*40,-25,(Math.random()-.5)*40);},i*180);},1500);}}
@@ -164,7 +164,7 @@ function interceptTick(dt){for(let i=BANDITS.length-1;i>=0;i--){const B=BANDITS[
   // 요격: 비상출격 편대 + CAP 중인 편대가 함께 교전
   const hunters=FLIGHTS.filter(F=>F.st==='msn'&&F.order[0].K&&(F.evt===E||(F.mis==='CAP'&&live.some(b=>Math.hypot(b.K.x-F.order[0].K.x,b.K.z-F.order[0].K.z)<90000))));
   for(const F of hunters){if(!live.length)break;if(F.mis==='CAP'&&F.commit!==E){F.commit=E;radio(`${F.cs}1`,`${F.cs} 편대 커밋! 적기 요격하러 간다.`);}if(F.evt===E)F.vid=2;
-    for(const J of F.order){if(!J.kin)continue;if(J.amm==null)J.amm=AAM_N[J.type||F.ac]||4;
+    for(const J of F.order){if(!J.kin)continue;if(J.amm==null)J.amm=J.g.userData.lk?aamCount(J):(AAM_N[J.type||F.ac]||4);
       let B=J.tgt&&live.includes(J.tgt)?J.tgt:null;if(!B)B=live.reduce((a,b)=>Math.hypot(b.K.x-J.K.x,b.K.z-J.K.z)<Math.hypot(a.K.x-J.K.x,a.K.z-J.K.z)?b:a);
       const hi=hunters.indexOf(F);J.nav='chase';J.tgt=B;J.off=(J.k%2?-1:1)*(500+hi*380);J.chAlt=B.K.y+200+hi*450;const d=Math.hypot(B.K.x-J.K.x,B.K.y-J.K.y,B.K.z-J.K.z);J.fT=(J.fT||0)-dt;
       if(J.amm>0&&J.fT<=0&&d<(J.amm>2?32000:8000)&&!MSLS.some(m=>m.alive&&m.tg===B&&m.shooter)){J.fT=6+Math.random()*4;fireAAM(J,B);}}}
@@ -185,7 +185,7 @@ const OPDEF=[
   {k:'SEAD',code:'유령',n:'적 방공망 제압 (SEAD)',tgt:{x:4000,z:-36000,nm:'적 지대공 미사일 기지'},d:'후속 폭격을 위해 적 지대공 미사일 레이더와 발사대를 먼저 제거하라.',eff:'air',
     need:[{m:'STRIKE',t:['f35','f15e'],n:2,l:'타격기 2기 이상 (스텔스 F-35A 권장)'},{m:'ESC',t:['f22','f15e'],n:2,l:'호위 2기 이상 (F-22 권장)'}]},
   {k:'LIFT',code:'생명선',n:'전방 부대 긴급 탄약 공수',d:'전방 기지에 탄약과 의약품을 긴급 수송하라. 적기 위협 — 호위 필요.',
-    need:[{m:'TRN',t:['c17','c130','c5'],n:1,l:"수송기 (C-17 · C-5)"},{m:'TESC',t:['f15e','f22','f35'],n:2,l:'수송기 호위 2기 이상'}]},
+    need:[{m:'TRN',t:['c17','c130','c5'],n:1,l:"수송기 (C-17)"},{m:'TESC',t:['f15e','f22','f35'],n:2,l:'수송기 호위 2기 이상'}]},
   {k:'REC',code:'매의 눈',n:'적 지휘소 · 미사일 기지 사진 정찰',d:'다음 타격을 위해 적 지휘소와 발사 진지를 정찰 촬영하라.',
     need:[{m:'RECON',t:['f15e','f35'],n:1,l:'정찰기 (F-15K · F-35)'},{m:'ESC',t:['f22','f15e'],n:2,l:'호위 (선택)',opt:true}]},
   {k:'NAV',code:'해일',n:'적 해군기지 정밀타격',tgt:{x:30000,z:-44000,nm:'동해안 적 잠수함 기지'},d:'잠수함 기지 방공호와 부두를 타우러스 · JDAM으로 정밀 타격하라. 장거리 — 급유기 지원 필요.',

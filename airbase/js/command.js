@@ -92,7 +92,7 @@ function flightRow(F){const i=FLIGHTS.indexOf(F),air=F.st==='msn'||(F.st==='dep'
   return h+'</div>';}
 function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type,D=CMD.op,T=D.type&&OPTYPE[D.type];
   let h='';   // 비상대기(알러트) · 돌발상황 출격은 오른쪽 목록에서 바로 명령 (작전 창에서는 뺌)
-  h=warHTML()+h;
+  h=warHTML()+`<div class="strip" style="border-color:#7a8a3a"><div><b>🧨 탄약고 재고</b> <span class="st">(수송대대 서쪽 뒤 · 📦 수송 임무로 보급)</span></div><div class="st">${stockLine()}</div></div>`+h;
   h+=`<div class="st" style="color:#9fb0bd">돌발상황 대응: 성공 ${EV.ok} · 실패 ${EV.miss} · 관제: ${CTRL.manual?'✋ 직접 관제 (허가 · 공역 대기를 여기서 직접 냅니다)':'🤖 자동 관제'} · 무사고 이착륙 ${CTRL.ops} · 사고 ${CTRL.acc}</div><div class="bt"><button class="b${CTRL.manual?' on':''}" data-a="atcmode">${CTRL.manual?'✋ 직접 관제 중 → 자동으로':'🤖 자동 관제 중 → 직접 관제로'}</button></div>`;
   const act=WAR.ops;h+=`<h4>📜 진행 중인 작전 (${act.filter(O=>O.st==='act').length})</h4>`;if(!act.length)h+=`<div class="st" style="color:#8a9aa6">진행 중인 작전이 없습니다. 아래에서 새 작전을 구성하세요.</div>`;
   for(const O of act){h+=`<div class="strip" style="border-color:#d4a72c"><div><b>작전 '${O.code}'</b> · ${OPTYPE[O.type].ic} ${O.n}</div><div class="st">${O.tgt?`표적: ${O.tgt.nm} (기지 북쪽 ${Math.round(Math.hypot(O.tgt.x,O.tgt.z)/1000)}km) · `:''}${O.dest?`목적지: ${O.dest.name} · `:''}${O.res==='ok'?'✅ 목표 달성':O.res==='fail'?'✖ 실패':'진행 중'}${O.st==='done'?' · 종료':` · 경과 ${Math.floor(O.T/60)}분`}</div></div>`;
@@ -110,13 +110,13 @@ function cmdHTML(){const sel=CMD.sel.map(i=>UNITS[i]),ty=sel[0]&&sel[0].type,D=C
     if(ty==='kc330'&&(CMD.mis==='TNK'||CMD.mis==='CAPR')){const R=CMD.rfT||(CMD.rfT=[]),cand=[...D.pkg.filter(p=>p.m!=='TNK'&&p.m!=='CAPR').map(p=>({k:'p'+p.id,t:`편성표: ${ANAME[UNITS[p.u[0]].type]} ${p.u.length}기`,s:MIS[p.m].s})),
         ...FLIGHTS.filter(F=>F.st!=='park'&&F.ac!=='kc330'&&!TRANS_T.has(F.ac)).map(F=>({k:'f'+(F.fid||(F.fid=++FIDN)),t:`${F.cs} 편대 (${F.type} ${F.jets.length}기)`,s:F.st==='msn'?(F.ms||MIS[F.mis].s):'출격 중'}))];
       h+=`<div class="st" style="margin-top:6px">⛽ 급유해 줄 편대 — 여러 편대 선택 가능 (안 고르면 연료가 줄어든 초계 편대를 알아서 급유)</div><div class="bt">${cand.length?cand.map(c=>`<button class="b u${R.includes(c.k)?' on':''}" data-a="rft" data-k="${c.k}">${c.t}<small>${c.s}</small></button>`).join(''):'<span class="st" style="color:#8a9aa6">먼저 다른 편대를 편성표에 추가하거나 출격시키세요.</span>'}</div>`;}
-    if(ty&&CMD.mis&&MIS[CMD.mis].load){const k=MIS[CMD.mis].load[ty];h+=`<div class="st" style="color:#8a9aa6;font-size:12px">무장: ${k&&PRESET[ty]?PRESET[ty][k]:BOMB_T.has(ty)?'폭탄창 (Mk-82 · Mk-84 · JDAM)':ty==='f16'?'날개 연료탱크 ×2 · 기본 무장':'—'}</div>`;}
+    if(ty&&CMD.mis&&!TRANS_T.has(ty)&&ty!=='kc330'){const k=pickLoad(ty,CMD.mis,{tgt:T.tgt&&D.tgt!=null?TARGETS[D.tgt]:null});h+=`<div class="st" style="color:#8a9aa6;font-size:12px">무장 (임무 · 표적에 맞춰 자동): ${loadName(ty,k)}${T.tgt&&D.tgt==null&&CMD.mis==='STRIKE'?' — 표적을 고르면 표적에 맞게 바뀝니다':''}</div>`;}
     const ready=sel.length&&CMD.mis&&misOK(CMD.mis,ty)&&T.roles.includes(CMD.mis);h+=`<div class="bt"><button class="b go${ready?'':' dis'}" data-a="addf">＋ 편대 추가</button>${sel.length?'<button class="b" data-a="clear">선택 해제</button>':''}</div>`;
     h+=`<div class="st" style="margin-top:6px">작전 편성표 (${D.pkg.length}개 편대)</div>`;
     D.pkg.forEach((p,j)=>{const U0=UNITS[p.u[0]];h+=`<div class="strip"><div><b>${MIS[p.m].n}</b> · ${ANAME[U0.type]} ${p.u.length}기 · 13${p.rw}${p.rfT&&p.rfT.length?` · ⛽ 급유 대상 ${p.rfT.length}개 편대`:''}</div><div class="st">${p.u.map(i=>UNITS[i].label).join(' · ')}</div><div class="bt"><button class="b" data-a="rmf" data-j="${j}">✖ 빼기</button></div></div>`;});
     const okGo=D.pkg.length&&(!T.tgt||D.tgt!=null);h+=`<div class="bt"><button class="b go${okGo?'':' dis'}" data-a="oplaunch">🚀 작전 개시</button>${D.pkg.length?'<button class="b" data-a="opclr">편성 초기화</button>':''}</div>`;
     h+=`<div class="st" style="color:#8a9aa6;font-size:12px">${T.tgt?'타격 편대가 표적에 폭탄을 모두 투하하면 성공. 호위 편대는 타격 편대에 붙어 엄호합니다. ':''}${T.dest?'수송기가 목적지에 화물을 하역하고 돌아오면 성공. ':''}각 편대는 라스트 찬스 점검 뒤 활주로에 정렬해 ‘이륙 명령’(G)을 기다립니다.</div>`;}
-  h+=`<h4>🚁 헬기 대대 — 누르면 시동 → 이륙 → 기지 남쪽 훈련 비행 → 원래 패드로 착륙 (비행 중 다시 누르면 귀환)</h4><div class="bt">`;HELIS.forEach((H,i)=>{h+=`<button class="b u${H.st!=='park'?' on':''}" data-a="heli" data-h="${i}">${H.no}<small>${heliSt(H)}</small></button>`;});h+='</div>';
+  h+=heliOpsHTML();   // 헬기 대대 작전 편성 (arms.js)
   return h+`<div class="st" style="color:#8a9aa6;font-size:12px;margin-top:6px">귀환한 기체는 주기 뒤 급유차 주유 → 무장 차량 재무장 → 문 닫힘까지 끝나야 다시 출격할 수 있습니다. 직접 관제 중이면 택싱 · 이착륙 허가와 공역 대기를 여기서 냅니다.</div>`;}
 function cmdATC(F,i){let b='';const B=(a,t,c='',x='')=>`<button class="b ${c}" data-a="${a}" data-f="${i}" ${x}>${t}</button>`,man=CTRL.manual;
   if(['msn','rtb','ret'].includes(F.st)){b+=`<span class="st" style="margin:0 4px">착륙 활주로</span>`;for(const r of['L','R',''])b+=B('lrw',r?`13${r}`:'교대',(F.lrw||'')===r?'on':'',`data-r="${r}"`);}
@@ -135,7 +135,7 @@ $('cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(a==='close'){$('cmd').hidden=true;uiMode(false);return;}
   if(a==='roe')raidROE();
   if(a==='evscr')evScramble(F);
-  if(a==='heli')heliGo(HELIS[+b.dataset.h]);
+  if(heliOpsClick(a,b)){cmdLast='';cmdTick(performance.now(),true);return;}
   if(a==='scr')scrF(F);
   else if(a==='rtb'){orderRTB(F);CMD.chg=null;}
   else if(a==='cxl')cancelSortie(F);
@@ -174,7 +174,7 @@ $('acp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(a==='close'){$('acp').hidden=true;uiMode(false);return;}if(!it)return;const F=it.J&&it.J.F;
   if(a==='board'){if(F&&F.st!=='park')return;$('acp').hidden=true;uiMode(false);board(it);return;}
   if(a==='bay')setBay(it.g,it.type,!it.g.userData.bayOpen);
-  if(a==='load'){setLoadout(it.g,it.type,b.dataset.k);clunk();toast(`${ANAME[it.type]} · ${PRESET[it.type][b.dataset.k]}`);}
+  if(a==='load'&&armSwap(it.g,it.type,b.dataset.k)){clunk();toast(`${ANAME[it.type]} · ${PRESET[it.type][b.dataset.k]}`);}
   if(a==='scr'&&F)scrF(F);
   if(a==='cmdsel'&&it.J.U){const i=UNITS.indexOf(it.J.U);if(!CMD.sel.includes(i))cmdPick(i);$('acp').hidden=true;$('cmd').hidden=false;cmdLast='';cmdTick(performance.now(),true);return;}
   renderAc();});
