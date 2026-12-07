@@ -25,7 +25,7 @@ function resolveCrash(){const C=CTRL.crash;if(!C)return;scene.remove(C.fx);
     (F.tmpP||[]).forEach(rmPerson);F.tmpP=[];if(F.alert){F.st='park';F.t=20;F.closed=1;F.reposed=1;F.req=null;if(F.onPark)F.onPark(F);}else dissolve(F);}
   CTRL.crash=null;CTRL.warn=[];$('crashBox').hidden=true;radio('관제탑','사고 수습 완료. 활주로 점검 끝, 운항 재개.');}
 const bomRet=x=>(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail(x));
-const BOMBER_DEF=[['B52','b52',-820,'B-52H',-150,78],[null,'b52',-920,'B-52H',-150,78],[null,'b52',-1010,'B-52H',-150,78],[null,'b52',-1100,'B-52H',-150,78],["B1B","b1b",-730,"B-1B",-380,86],[null,"b1b",-655,"B-1B",-380,86],[null,"b1b",-580,"B-1B",-380,86],[null,"b1b",-505,"B-1B",-380,86],['B2','b2',-390,'B-2A',-320,80],[null,'b2',-260,'B-2A',-320,80],[null,'b2',-50,'B-2A',-320,80],[null,'b2',80,'B-2A',-320,80]];
+const BOMBER_DEF=[['B52','b52',-820,'B-52H',-150,78],[null,'b52',-920,'B-52H',-150,78],[null,'b52',-1010,'B-52H',-150,78],[null,'b52',-1100,'B-52H',-150,78],["B1B","b1b",-730,"B-1B",-380,86],[null,"b1b",-655,"B-1B",-380,86],[null,"b1b",-580,"B-1B",-380,86],[null,"b1b",-505,"B-1B",-380,86],['B2','b2',B2X[0],'B-2A',-320,80],...B2X.slice(1).map(x=>[null,'b2',x,'B-2A',-320,80])];
 const BGS={};
 function initBombers(){const n={};
   for(const [k,node,x,nm,lo,vlo] of BOMBER_DEF){const g=BGS[x];if(!g)continue;equip(g,node);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:node};n[node]=(n[node]||0)+1;

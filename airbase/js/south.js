@@ -133,8 +133,8 @@ function initAlert2(mk){if(!mk)return;
     F.onPark=F2=>{F2.jets.forEach(J=>{J.engT=null;J.pilotIn=false;});F2.pilots.forEach(P=>{P.g.visible=true;P.run=false;P.path=mkPath([[...P.lad,0,1.3],...P.runW.slice(0,-1).reverse().map(w=>[w[0],w[1],0,1.3])]);P.s=0;P.speed=1.3;P.once=true;P.o={};P.onEnd=()=>{P.path=null;P.mode='idle';};});
       F2.crew.forEach(c=>{if(c)c.mode='idle';});radio(F2.cs+'1','알러트 복귀. 재무장 후 5분 대기 전환.');};
     ALERTF.push(F);});}
-// ---- B-2 격납고 동쪽 단지 (폭격기 대대와 헬기 대대 사이, 옛 공중급유기 주기장 자리): 격납고 2동은 buildings.js의 B2H, 기체는 aircraft.js의 BOMBER_DEF
-pave(15,(NTWZ+12+BREAR-11)/2,350,BREAR-11-NTWZ-12,concMat(350,BREAR-11-NTWZ-12),-.015);
+// ---- B-2 격납고 단지 바닥 (B-1B 주기장 동쪽 ~ F-16 격납고 서쪽): 격납고 8동은 buildings.js의 B2H, 기체는 aircraft.js의 BOMBER_DEF
+pave(-132.5,(NTWZ+12+BREAR-11)/2,675,BREAR-11-NTWZ-12,concMat(675,BREAR-11-NTWZ-12),-.015);
 bldg(15,748,70,16,2,PI,'제394폭격비행대대 본부 (B-2)');
 // 헬기 대대 (활주로 남쪽 · 폭격기 대대 동쪽): UH-60 블랙호크 ×4 · AH-64 아파치 ×4 · CH-47 치누크 ×2
 const HZ0=640,HO=900,HELI_SPOTS=[['uh60',0,HZ0],['uh60',40,HZ0],['uh60',80,HZ0],['uh60',120,HZ0],['ah64',196,HZ0],['ah64',234,HZ0],['ah64',272,HZ0],['ah64',310,HZ0],['ch47',395,HZ0+2],['ch47',458,HZ0+2]].map(([n,x,z])=>[n,x+HO,z]);   // 헬기 대대는 남쪽 주기장 동쪽 끝으로 옮김 — 옛 자리에는 F-16 쌍둥이 격납고
