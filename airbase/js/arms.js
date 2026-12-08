@@ -131,8 +131,8 @@ function armSwap(g,ty,key){const need=loadNeed(ty,key),back=g.userData.ammo||{},
 function aamPick(J,ir){const L=J.g.children.filter(c=>c.visible&&AA_T.has(c.userData.wt)&&!c.userData.trn);if(!L.length)return null;const pref=ir?'AIM9':'AIM120';const m=L.find(c=>c.userData.wt===pref)||L[0];m.visible=false;ammoUse(J,m.userData.wt);return m;}
 function aamCount(J){const L=J.g.children.filter(c=>c.visible&&AA_T.has(c.userData.wt)&&!c.userData.trn).length;const a=J.g.userData.ammo;return L||(a?(a.AIM120||0)+(a.AIM9||0):0);}
 // 패트리어트 재장전: 탄약고 PAC-3에서 꺼내 발사대를 채움
-function pacReload(){const need=Math.max(0,24-WAR.ammo),n=Math.min(need,STOCK.PAC3||0);WAR.ammo+=n;STOCK.PAC3-=n;WAR.noAmmo=0;stkSave();
-  radio('패트리어트 포대',n>=need?`요격탄 재장전 완료 (탄약고에서 PAC-3 ${n}발 수령, 남은 예비탄 ${STOCK.PAC3}발).`:n>0?`예비탄 부족 — PAC-3 ${n}발만 재장전. 발사대 ${WAR.ammo}/24발. 보급이 필요합니다!`:'탄약고에 PAC-3 예비탄이 없습니다! 재장전 불가 — 수송기 보급 필요!');}
+function pacReload(){const need=Math.max(0,32-WAR.ammo),n=Math.min(need,STOCK.PAC3||0);WAR.ammo+=n;STOCK.PAC3-=n;WAR.noAmmo=0;stkSave();
+  radio('패트리어트 포대',n>=need?`요격탄 재장전 완료 (탄약고에서 PAC-3 ${n}발 수령, 남은 예비탄 ${STOCK.PAC3}발).`:n>0?`예비탄 부족 — PAC-3 ${n}발만 재장전. 발사대 ${WAR.ammo}/32발. 보급이 필요합니다!`:'탄약고에 PAC-3 예비탄이 없습니다! 재장전 불가 — 수송기 보급 필요!');}
 
 /* ---- 탄약고: 수송대대 서쪽 뒤 · 흙으로 덮은 콘크리트 갱도 2개 (폭탄고 · 미사일고) ---- */
 const DEP={x:712,z:-52,fz:-36,d:0,dT:0,doors:[],board:null};
@@ -287,3 +287,60 @@ function armTick(dt){depTick(dt);hmsTick(dt);}
 function grayTex(t){const im=t.image;if(!im||!im.width)return t;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const q=c.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,c.width,c.height),a=d.data;
   for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=l*.97;a[i+1]=l*.99;a[i+2]=l*1.03;}q.putImageData(d,0,0);const n=new THREE.CanvasTexture(c);
   n.flipY=t.flipY;n.encoding=t.encoding;n.wrapS=t.wrapS;n.wrapT=t.wrapT;n.anisotropy=t.anisotropy;n.repeat.copy(t.repeat);n.offset.copy(t.offset);return n;}catch(e){return t;}}
+
+/* ---- 2026-12-08: 탄약고 세분화 — 폭탄 전용 이글루 2동(서쪽) · 미사일 전용 이글루 2동(동쪽), 흙 덮은 반원 아치 + 콘크리트 헤드월 + 강철 방폭문 ---- */
+function magIgloo(x,fz,title,sub,bg){const earth=M(0x5d6a3e,1,0),con=M(0xa8a59c,.88,0),conD=M(0x8b8880,.9,0),steel=M(0x5b6268,.5,.55),L=24,R=8.2;
+  const sh=new THREE.Shape();sh.moveTo(-R,0);sh.absarc(0,0,R,PI,0,true);sh.lineTo(-R,0);
+  const ig=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false,curveSegments:20}),earth);ig.position.set(x,0,fz-L);ig.castShadow=ig.receiveShadow=true;scene.add(ig);
+  box(R*2+2,R+1.2,1.2,con,x,(R+1.2)/2,fz-.6);box(R*2+2.4,.5,1.6,conD,x,R+1.45,fz-.6);
+  for(const s of[-1,1]){const w=box(7,4.2,.8,con,x+s*(R+3.6),2.1,fz+2.4);w.rotation.y=s*.6;w.castShadow=true;}
+  box(5.6,5,.36,steel,x,2.5,fz+.2);for(let k=1;k<5;k++)box(5.5,.06,.06,M(0x4a5056,.5,.6),x,k,fz+.4);
+  const st=textPlane(title,7.4,1.3,bg,'#fff');st.position.set(x,6.6,fz+.05);scene.add(st);
+  const s2=textPlane(sub,7.4,.6,'#1a1a1a','#f2c230');s2.position.set(x,5.6,fz+.05);scene.add(s2);
+  const hz=textPlane('1.1',1.1,1.1,'#f07a12','#111');hz.position.set(x+3.9,3.2,fz+.05);hz.rotation.z=PI/4;scene.add(hz);
+  const lp=box(.5,.18,.3,M(0xfff2d0,.4,0,{emissive:0xffe2a0,emissiveIntensity:.9}),x,5.2,fz+.25);lp.userData.lamp=1;
+  const v=cyl(.4,.4,1.4,conD,10);v.position.set(x,R+.4,fz-L*.55);scene.add(v);
+  for(const s of[-1,1]){const p=cyl(.06,.09,6,steelM,6);p.position.set(x+s*4,R+2,fz-L+2);scene.add(p);}
+  pave(x,fz+8,R*2+4,16,concMat(R*2+4,16),-.021);line(x,fz+1,x,fz+15,.15,yLineM,-.013);
+  extBoxes.push([x-R-1,x+R+1,fz-L,fz+.6]);}
+magIgloo(634,-36,'폭탄고 ③','JDAM · Mk-84 · GBU-57','#7a2a1a');magIgloo(662,-36,'폭탄고 ④','Mk-82 · GBU-12 · GBU-24','#7a2a1a');
+magIgloo(762,-36,'미사일고 ③','AIM-120 · AIM-9','#1f3a5a');magIgloo(790,-36,'미사일고 ④','AGM-65 · AGM-88 · PAC-3','#1f3a5a');
+pave(712,-24,200,22,concMat(200,22),-.0205);   // 이글루 앞 공용 마당 → 수송대대 화물 구역으로 이어짐
+{const t=textPlane('제11 탄약정비중대 · 탄약 저장구역 — 폭발물 1.1급 · 화기 엄금',22,1.2,'#1f3a24','#fff');t.position.set(712,2.2,-11.4);scene.add(t);for(const sx of[-10,10])box(.14,2.2,.14,steelM,712+sx,1.1,-11.5);}
+
+/* ---- 2026-12-08: 제251수송비행대대 항공화물 터미널 · 화물 적재장 — 창고 · 463L 팔레트 · 컨테이너 · 지게차 · K-로더 · 화물 트럭, 일하는 차량 ---- */
+{const gA=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g);return g;};
+  const wall=M(0xc8c2b2,.85,0),roofM=M(0x6f767c,.6,.4),door=M(0x8d949a,.5,.5),dock=M(0x3b3f44,.8,.2),yel=M(0xe3b21f,.6,.2),pal=M(0x9aa0a4,.45,.6),crate=M(0x7a6a4a,.9,0),netM=M(0x2a3020,.9,0),cont=[0x2f5d8a,0x8a3a2a,0x4a6a3a,0x8a8a84];
+  // 화물 터미널 창고 (남쪽 면에 셔터문 4개 · 도크 발판)
+  const W0=742,W1=812,Z0=-12,Z1=14,H=11;box(W1-W0,H,Z1-Z0,wall,(W0+W1)/2,H/2,(Z0+Z1)/2);const rf=box(W1-W0+1.2,.6,Z1-Z0+1.2,roofM,(W0+W1)/2,H+.3,(Z0+Z1)/2);rf.castShadow=true;
+  for(let i=0;i<4;i++){const dx=W0+9+i*17.3;box(7,6,.2,door,dx,3,Z1+.1);for(let k=1;k<12;k++)box(7,.05,.22,M(0x6a7076,.6,.4),dx,k*.5,Z1+.12);box(8,1.2,3,dock,dx,.6,Z1+1.5);box(8,.15,.2,yel,dx,1.25,Z1+3);
+    const lp=box(1,.2,.4,M(0xfff2d0,.4,0,{emissive:0xffe2a0,emissiveIntensity:.9}),dx,6.8,Z1+.4);lp.userData.lamp=1;}
+  extBoxes.push([W0,W1,Z0,Z1+3]);
+  const sg=textPlane('제251수송비행대대 · 항공화물 터미널 AIR FREIGHT',34,1.8,'#1c2a3a','#fff');sg.position.set((W0+W1)/2,H-1.6,Z1+.12);scene.add(sg);
+  // 463L 팔레트(화물 + 그물) 줄
+  const pallet=(x,z,h,ry)=>{const g=gA(x,z,ry);box(2.74,.14,2.24,pal,0,.07,0,g);box(2.5,h,2.0,crate,0,.14+h/2,0,g);for(const dz of[-.7,0,.7])box(2.56,.05,.05,netM,0,.14+h+.02,dz,g);for(const dx of[-.9,0,.9])box(.05,h+.04,2.06,netM,dx,.14+h/2,0,g);shade(g);return g;};
+  const PL=[];for(let r=0;r<3;r++)for(let c=0;c<6;c++){const x=822+c*4,z=-8+r*4.2;PL.push(pallet(x,z,.9+((r*7+c*3)%5)*.25,0));}extBoxes.push([820,846,-10,1]);
+  // 20피트 컨테이너 2단 적재
+  for(let i=0;i<4;i++){const g=gA(860+i*3.1,-4,0);box(2.44,2.6,6.06,M(cont[i%4],.7,.3),0,1.3,0,g);for(let k=0;k<8;k++)box(2.48,2.4,.06,M(cont[i%4],.8,.2),0,1.3,-2.8+k*.8,g);if(i<2){box(2.44,2.6,6.06,M(cont[(i+2)%4],.7,.3),0,3.92,0,g);}shade(g);}extBoxes.push([858,871,-7.2,-.8]);
+  // 지게차 (노랑 · 마스트 · 포크)
+  const forklift=(x,z,ry)=>{const g=gA(x,z,ry);box(1.2,.9,2.4,vM.yel,0,.75,0,g);box(1.1,.25,.9,M(0x26292d,.7,.3),0,1.3,-.8,g);for(const sx of[-.5,.5])box(.08,2.1,.08,M(0x26292d,.6,.4),sx,1.4,-.1,g);box(1.1,.08,1.1,M(0x26292d,.6,.4),0,2.45,-.1,g);
+    for(const sx of[-.55,.55])box(.12,2.4,.12,M(0x26292d,.6,.4),sx,1.2,1.25,g);for(const sx of[-.35,.35])box(.14,.06,1.4,M(0x3a3d40,.6,.4),sx,.2,1.95,g);
+    vWheel(g,-.62,.7,.36,.28);vWheel(g,.62,.7,.36,.28);vWheel(g,-.55,-.8,.3,.24);vWheel(g,.55,-.8,.3,.24);const bc=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),vM.amber);bc.position.set(0,2.6,-.1);g.add(bc);shade(g);return g;};
+  // K-로더 (60K 터너: 긴 화물 데크 + 가위식 승강 장치 + 앞쪽 운전석)
+  const kloader=(x,z,ry)=>{const g=gA(x,z,ry);box(3.4,.6,11,M(0x5b6068,.6,.4),0,.85,0,g);box(3.6,.3,10,M(0xc8c9c4,.6,.3),0,2.6,-.4,g);for(let i=0;i<8;i++)box(3.4,.1,.12,M(0x3a3d40,.6,.4),0,2.8,-4.6+i*1.2,g);
+    for(const sx of[-1.3,1.3]){const a=box(.16,2.2,.16,M(0x3a3d40,.6,.4),sx,1.7,-1.5,g);a.rotation.x=.7;const b=box(.16,2.2,.16,M(0x3a3d40,.6,.4),sx,1.7,1.5,g);b.rotation.x=-.7;}
+    box(2.2,1.9,1.8,vM.yel,1.1,1.9,5.6,g);const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),vM.glass);ws.position.set(1.1,2.3,6.51);g.add(ws);
+    for(const z of[-4,4.2])for(const sx of[-1.5,1.5])vWheel(g,sx,z,.55,.4);shade(g);return g;};
+  // 화물 트럭(평판 트레일러 + 팔레트)
+  const flat=(x,z,ry)=>{const g=gA(x,z,ry);vCab(g,3.6,2.4,1.8,M(0xe8e8e2,.5,.3),2.2,.85);box(2.4,.3,9,M(0x3a3d40,.7,.3),0,1.2,-2.4,g);for(const dz of[-5,-1.6])box(2.3,1.3,2.8,crate,0,2.0,dz,g);
+    for(const z of[3.4,-4.2,-5.6])for(const sx of[-1.05,1.05])vWheel(g,sx,z,.52,.36);shade(g);return g;};
+  kloader(878,22,PI/2);kloader(878,10,PI/2);flat(900,18,-PI/2);extBoxes.push([871,885,8,24],[892,906,16,20]);
+  forklift(828,6,PI);forklift(846,3,PI*.8);
+  for(let i=0;i<6;i++)line(820+i*5,-10,820+i*5,1,.12,wLineM,-.012);line(740,30,900,30,.25,yLineM,-.012);
+  const s2=textPlane('화물 적재장 · CARGO MARSHALLING YARD',16,1,'#1c2a3a','#f2c230');s2.position.set(842,2.3,-12.2);scene.add(s2);for(const sx of[-7,7])box(.12,2.3,.12,steelM,842+sx,1.15,-12.3);
+  // 일하는 차량: 지게차가 창고 도크 ↔ 팔레트 줄을, 화물 트럭이 터미널 ↔ C-17 계류장 서쪽 길을 오감 (쉬었다가 다시)
+  const shuttle=(g,pts,v,wait)=>{const go=()=>{const d=dvGo(g,pts,v,()=>setTimeout(()=>{const d2=dvGo(g,pts.slice().reverse(),v,()=>setTimeout(go,wait));d2.keep=1;},wait));d.keep=1;};setTimeout(go,wait*Math.random());};
+  shuttle(forklift(760,20,0),[[760,20],[790,24],[816,22],[828,8]],3.2,9000);
+  shuttle(forklift(796,20,0),[[796,20],[812,26],[842,20],[848,6]],3,12000);
+  shuttle(kloader(720,24,0),[[720,24],[720,36],[740,42],[860,42],[884,30],[884,16]],4.5,40000);
+  shuttle(flat(905,6,0),[[905,6],[912,24],[900,36],[760,40],[730,30],[730,22]],5,30000);}

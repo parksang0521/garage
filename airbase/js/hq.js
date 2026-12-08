@@ -1,5 +1,5 @@
 /* ---------- 작전본부 · 합참의장실 (게임 시작 위치) — 합참의장 대장 ★★★★ ---------- */
-const HQ={x:-158,z:22};   // 비행단 본부: 제102전투비행대대 본부 바로 서쪽, 나란히 (둘 다 남쪽 활주로를 봄)
+const HQ={x:-158,z:6};   // 비행단 본부: 제102전투비행대대 본부 바로 서쪽, 나란히 (둘 다 남쪽 활주로를 봄)
 let hqBoard=null;
 const taegukTex=()=>canvasTex(300,200,(q,w,h)=>{q.fillStyle='#fff';q.fillRect(0,0,w,h);q.save();q.translate(w/2,h/2);q.rotate(Math.atan2(2,3));q.fillStyle='#c60c30';q.beginPath();q.arc(0,0,h/4,PI,0);q.fill();q.fillStyle='#003478';q.beginPath();q.arc(0,0,h/4,0,PI);q.fill();
   q.fillStyle='#c60c30';q.beginPath();q.arc(-h/8,0,h/8,0,PI*2);q.fill();q.fillStyle='#003478';q.beginPath();q.arc(h/8,0,h/8,0,PI*2);q.fill();q.restore();

@@ -139,11 +139,11 @@ function placeFleet(lod,fleet){window.__FLEET=fleet;
     setLoadout(g,'f15e',aa?'AA':'AG');});   // 공대공 알러트는 CAP과 똑같은 무장
   if(!fleet)return;
   const put=(n,x,z,ry,bl,dn)=>{const s=F(n);if(!s)return;const g=putAc(s,FLEET_COLL[n],x,z,ry,{blob:bl,type:n});const d=dn&&F(dn);if(dn&&/_do$/.test(dn)){cutBay(g,n);g.userData.bayOpen=true;}if(d){const c=d.clone(true);c.visible=true;c.userData.doors=true;c.traverse(q=>{if(q.isMesh)q.castShadow=true;});g.add(c);}g.userData.type=n;return g;};
-  C17X.forEach((x,i)=>c17Build(F,put,x,92,0,i+1));   // 수송기 계류장: C-17 5대를 72m 간격으로 (예전 C-5 자리까지)
+  C17X.forEach((x,i)=>c17Build(F,put,x,TPZ,0,i+1));   // 수송기 계류장: C-17 5대를 72m 간격으로 (예전 C-5 자리까지)
   initUnits(lod,F);
   for(const k in BOMBERS){if(k==='F22'||k==='F35')continue;const B=BOMBERS[k];B.g=put(B.node,B.x,B.z,B.ry||0,k==='B2'?[30,20]:[B.len<20?6:14,B.len],B.doors);
     if(['B52','B1B','B2'].includes(k)){BGS[B.x]=B.g;B.carts.forEach((t,i)=>cart(t,B.x-13-i*2.6,B.z+3));}else B.carts.forEach((t,i)=>cart(t,B.x+4+i*2.6,B.z+B.len/2+6));}
-  for(const [k,node,x] of BOMBER_DEF)if(!k)BGS[x]=put(node,x,BZ,PI,node==='b2'?[30,20]:[14,45]);
+  for(const [k,node,x] of BOMBER_DEF)if(!k)BGS[x]=put(node,x,node==='b2'?B2Z:BZ,PI,node==='b2'?[30,20]:[14,45]);
   initAlertFlights();initAlert2(MKJ);initBombers();initTransports();initC5();armInit();
 }
 function addTrans(g,ty,no,x,cx,lo,vlo,C){equip(g,ty);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:ty};
@@ -151,9 +151,9 @@ function addTrans(g,ty,no,x,cx,lo,vlo,C){equip(g,ty);const J={g,m:{g,o:{},ab:add
     onDep:()=>{if(C){C.dT=0;C.d=0;C.set();C.ppl.forEach(P=>P.g.visible=false);}},onPark:()=>{if(C&&C.ppl)C.ppl.forEach(P=>P.g.visible=true);}};
   const U={no,type:ty,side:'T',grp:'T',J,F:null,label:`${no} (수송기 계류장)`};J.U=U;J.cs=no;UNITS.push(U);if(C)C.J=J;parkPose(J,J.home);
   const it=AIRS.find(q=>q.g===g);if(it){it.J=J;it.off=()=>J.act||!g.visible;}return J;}
-const C17X=[770,842,914,986,1058];
+const C17X=[752,824,896,968,1040];   // 2026-12-08: 북서쪽으로 옮김 (x -18 · z -8)
 // 앞 두 대는 서쪽 뒤 통로(z 44)로 돌아 들어오고, 동쪽 세 대는 (예전 C-5처럼) 기수부터 칸에 들어와 토잉카가 돌려 후진 주기 — 뒤쪽 통로가 급유차 주차장에 막히기 때문
-function initTransports(){C17S.forEach((C,i)=>{const J=addTrans(C.g,"c17",`C-17A ${i+1}호기`,C.x,714,-660,72,C);if(C.x<900)return;const x=C.x,z=C.z,
+function initTransports(){C17S.forEach((C,i)=>{const J=addTrans(C.g,"c17",`C-17A ${i+1}호기`,C.x,700,-660,72,C);if(C.x<860)return;const x=C.x,z=C.z,
     tail=polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+36,TWZ,6],[x,TWZ-30,2.5],[x,z+20,1.2]],24).slice(1);
   Object.assign(J.home,{dep:(o={})=>depNorth([[x,z,2],[x,z+26,4],[x,TWZ,5],[-1373,TWZ,11]],{...o,heavy:true,lo:-420,vlo:74,lc:false}),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'N',1388,tail,68),arr:{side:'N',ex:1388,tail},tow:{c:[x,z],hd:0}});parkPose(J,J.home);});}
 // C-5M 갤럭시 출격: 기수를 남쪽(유도로)으로 두고 주기 → 바로 앞으로 나가 북쪽 유도로로 이륙. 귀환하면 기수부터 주기 칸에 들어와 멈추고 토잉카가 돌려 후진 주기

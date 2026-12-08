@@ -30,7 +30,7 @@ const BGS={};
 function initBombers(){const n={};
   for(const [k,node,x,nm,lo,vlo] of BOMBER_DEF){const g=BGS[x];if(!g)continue;equip(g,node);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:node};n[node]=(n[node]||0)+1;
     const inH=node==='b2',bh=inH?B2H.find(h=>h.x===x):null,no=`${nm} ${n[node]}호기`;
-    addBay(J);J.home=inH?{dep:bomDep(x,lo,vlo,inH),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail2(x)),arr:{side:'S',tail:bomTail2(x)},bk:k,bh,big:true,tow:{c:[x,BZ],hd:PI}}:{dep:bomDep(x,lo,vlo,inH),ret:bomRet(x),arr:{side:'S',tail:bomTail(x)},bk:k,bh,big:true,tow:{c:[x,BZ],hd:PI}};const U={no,type:node,side:'B',grp:'B',J,F:null,label:inH?`${no} (B-2 격납고)`:`${no} (폭격기 주기장)`};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,J.home);
+    addBay(J);J.home=inH?{dep:bomDep(x,lo,vlo,inH),ret:(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail2(x)),arr:{side:'S',tail:bomTail2(x)},bk:k,bh,big:true,tow:{c:[x,B2Z],hd:PI}}:{dep:bomDep(x,lo,vlo,inH),ret:bomRet(x),arr:{side:'S',tail:bomTail(x)},bk:k,bh,big:true,tow:{c:[x,BZ],hd:PI}};const U={no,type:node,side:'B',grp:'B',J,F:null,label:inH?`${no} (B-2 격납고)`:`${no} (폭격기 주기장)`};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,J.home);
     const it=AIRS.find(q=>q.g===g);if(it){it.J=J;it.off=()=>J.act||!g.visible;}}}
 /* ---------- F/A-18E 슈퍼호넷 (미 해군) — 모델 파일에 없어 코드로 만든 기체 (기수 +z, 바닥 y=0, 길이 18.3m · 날개폭 13.6m) ----------
    단면을 이어 붙인 동체 · 사각 공기흡입구 · LEX · 사다리꼴 주날개 · 수평꼬리 · 바깥으로 기운 쌍수직꼬리 · 쌍발 노즐 · 날개 끝 AIM-9 · 날개 밑 연료탱크 · 접히는 랜딩기어
@@ -123,7 +123,7 @@ function initUnits(lod,F){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]],f22ab=[[.55
   const add=(no,ty,side,grp,home,label)=>{const J=mk(ty);J.home=home;J.type=ty;if(ty!=='f18')setLoadout(J.g,ty,ty==='f15e'||ty==='f16'?'TR':'NONE');if(ty==='f35')insPut(J.g.children[0],'f35',grp==='AE'?'uslow':'roklow');regFlightJet(J,ty);const U={no,type:ty,side,grp,J,F:null,label};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,home);};
   for(const S of HAS)add(S.no+'호','f15e','H',S.loop==='W'?'H1':'H2',{sh:S,dep:hasDep(S),arr:{ex:400,tail:hasTail(S)},tow:{c:[S.x,S.z],hd:S.hd}},`${S.no}호 엄체호`);
   for(const S of WHAS)add(S.no+'호','f15e','H','H3',{sh:S,dep:whDep(S),arr:{ex:400,tail:whTail(S)},tow:{c:[S.x,S.z],hd:0}},`${S.no}호 엄체호 (서쪽)`);
-  const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&ty!=='f18'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:apDep(x,grp==="AW"?108:100),arr:{ex:1388,tail:grp==="AW"?apTail(x,20):grp==="AC"?apTail(x,14.6,100):aeTail(x)}},`${nm} ${i+1}번`);});
+  const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&ty!=='f18'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:grp==="AW"?apDep(x,108):dgDep(x,grp==="AC"?92:94),arr:{ex:1388,tail:grp==="AW"?apTail(x,20):grp==="AC"?dgTail(x,92,90,58):dgTail(x,94,500,66)}},`${nm} ${i+1}번`);});
   ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 F-35 차양');ap(APRON_C,'AC','F-22 랩터 차양');
   if(F('f16'))TWINS.forEach(T=>T.bays.forEach(b=>add(b.no,'f16','A','HS',{bh:b.H,dep:b.dep,arr:{side:'S',lcS:true,tail:b.tail},tow:{c:[b.wx,b.wz],hd:T.th}},`쌍둥이 격납고 ${b.no} (단지 ${+b.no.slice(1)>14?2:1})`)));
   if(F('f35'))FDOME.forEach(S=>add('F'+S.no.padStart(2,'0'),'f35','H','HF',{sh:S,dep:S.dep,arr:{side:'S',lcS:true,tail:S.tail},tow:{c:[S.x,S.z],hd:S.hd}},`F-35 엄체호 ${S.no}호 (단지 ${+S.no>8?2:1})`));MKJ=mk;}

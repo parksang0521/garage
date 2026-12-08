@@ -155,5 +155,5 @@ addEventListener('pointerdown',()=>initAudio(),{capture:true});addEventListener(
    · 미사일 공습: MCRC 탐지 → 공습경보 사이렌 → 패트리어트 포대 교전(승인하면 멀리서부터 교전) → 요격 / 기지 피탄
    · 적기 침투: 알러트 편대 비상출격 + CAP 비행 중인 편대가 함께 요격 → AIM-120/AIM-9 발사 → 격추
    · 작전 하달: 합참이 작전을 무작위로 내림 → 비행단장 승인 → 필요한 폭격기 · 호위기 · 급유기 · 수송기를 직접 편성해 출격 */
-const WAR={on:true,t:0,raidT:150+Math.random()*60,airT:330+Math.random()*90,opT:40,kill:0,icp:0,icpN:0,hit:0,opOk:0,opFail:0,mMul:1,aMul:1,siren:null,raid:null,op:null,lastOp:null,ammo:24,shake:0};
+const WAR={on:true,t:0,raidT:150+Math.random()*60,airT:330+Math.random()*90,opT:40,kill:0,icp:0,icpN:0,hit:0,opOk:0,opFail:0,mMul:1,aMul:1,siren:null,raid:null,op:null,lastOp:null,ammo:32,shake:0};
 const SAMP=[[1148,-58,PI],[1178,-20,PI],[1208,-58,PI],[1148,-20,PI],[1178,-58,PI],[1208,-20,PI]];   // 패트리어트 발사대 8기 (기지 동쪽 포대) — 서쪽 줄 · 동쪽 줄을 번갈아 사용

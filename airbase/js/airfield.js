@@ -6,7 +6,7 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(7000,7000),M(0xffffff,1,0,{m
 pave(0,(FZ+FT+58)/2,48,58-(FZ+FT),concMat(48,58-(FZ+FT)),-.012);    // 07호 앞 패드
 // 엄체호 고리 유도로 끝 4곳(-585 · -200 · 60 · 300) → 평행 유도로 직결 (옛 유도선 LANEZ는 없앰)
 const HCON=[-585,-200,60,300];for(const x of HCON)pave(x,(50+139)/2,18,89,asphMat(18,89),-.013);
-pave(25,106,1030,64,concMat(1030,64),-.0172);                     // 엄체호 단지 앞 콘크리트 주기장 (x -490..540)
+pave(25,106,1030,64,concMat(1030,64),-.0172);pave(-292,52,730,48,concMat(730,48),-.0174);   // 2026-12-08: 주기장을 북쪽으로 z 28까지 넓힘 (차양 뒤 귀환 통로)                     // 엄체호 단지 앞 콘크리트 주기장 (x -490..540)
 pave(1251,100,268,74,concMat(268,74),-.016);                       // 수송기 계류장 동쪽 콘크리트
 pave(0,TWZ,2800,24,asphMat(2800,24),-.02);                        // 평행 유도로
 for(const x of[-1388,-400,400,1388])pave(x,(162+RWZ-RWW/2)/2,23,RWZ-RWW/2-162,asphMat(23,RWZ-RWW/2-162),-.021);
@@ -31,7 +31,7 @@ for(const s of[-1,1])for(const dz of[-7,7])line(s*(RWL/2-400)-30,RWZ+dz,s*(RWL/2
 // 칸마다 정비사 둘(라스트 찬스 크루): 날개 끝 바깥에서 대기하다 기체가 서면 다가간다
 line(-1400,TWZ,1400,TWZ,.3,yLineM,-.008);
 for(const x of HCON)line(x,52,x,138,.3,yLineM,-.007);
-for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[770,845,945,1040])line(x,70,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(100,82,650,82,.3,yLineM,-.01);
+for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[752,824,896,968,1040])line(x,62,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(100,82,650,82,.3,yLineM,-.01);
 for(const x of[-1388,-400,400,1388])line(x,162,x,RWZ-RWW/2,.3,yLineM,-.009);
 line(0,FZ+FT,0,LANEZ,.3,yLineM,-.01);
 {const hs=canvasTex(256,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#d2a21c';g.fillRect(0,4,w,5);g.fillRect(0,14,w,5);for(let x=0;x<w;x+=24){g.fillRect(x,28,14,5);g.fillRect(x,38,14,5);}});
@@ -105,8 +105,8 @@ function shelter(x,z,hd,no,open,cap,k=1){const S={x,z,hd,k,c:Math.cos(hd),s:Math
   bakeStatic(g,new Set(S.leaves));PAVES.push([x-26*k,x+26*k,z-26*k,z+26*k]);SHELTERS.push(S);return S;}
 // 활주로 건너편(북쪽) 엄체호 줄: 같은 엄체호를 180° 돌려 활주로를 보게 배치
 function captureInto(fn){const n0=scene.children.length;fn();const g=new THREE.Group();scene.children.slice(n0).forEach(o=>g.add(o));scene.add(g);return g;}
-const RWZ2=RWZ+215,NTWZ=RWZ2+98,NLANEZ=NTWZ+50,NZ=NLANEZ+58,NFL=NZ-24;
-pave(0,NTWZ,2800,24,asphMat(2800,24),-.02);line(-1400,NTWZ,1400,NTWZ,.3,yLineM,-.008);
+const RWZ2=RWZ+158,NTWZ=562,NLANEZ=625,NZ=683,NFL=659;   // 2026-12-08: 13R/31L을 57m 북쪽으로 올리고, 남쪽 유도로는 폭 49m로 넓혀 가운데선을 13m 북쪽으로 (남쪽 주기장 줄은 그대로)
+pave(0,NTWZ,2800,49,asphMat(2800,49),-.02);line(-1400,NTWZ,1400,NTWZ,.3,yLineM,-.008);for(const dz of[-23.5,23.5])line(-1400,NTWZ+dz,1400,NTWZ+dz,.25,yLineM,-.0085);   // 넓은 남쪽 유도로 (대형기용) + 양쪽 가장자리선
 // 라스트 찬스(EOR) 구역 4곳 — 활주로 끝마다 하나: 13L 서쪽(LW) · 31R 동쪽(LE)은 평행 유도로와 13L 사이, 13R 서쪽(RW) · 31L 동쪽(RE)은 13R과 남쪽 유도로 사이.
 // 칸 8개(한 편대 4기 × 2편대). 좌표는 13L 서쪽 구역(LW) 기준으로 짓고 좌우(x) · 남북(z)을 옮겨 나머지 세 곳을 만든다
 const LCX8=[...Array(8)].map((_,i)=>-1345+27.5*i);
@@ -174,7 +174,7 @@ const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+
 function whDep(S){return (o={})=>depNorth([[S.x,S.z,2],[S.x,S.z+FZ+FT+3,4],[S.x,104,6],[S.x,TWZ-14,7],[S.x+14,TWZ,9],[-1373,TWZ,15]],{...o,iDoor:2});}
 function whTail(S){return polyV([[400,TWZ+12,8],[386,TWZ,7],[S.x+16,TWZ,11],[S.x,TWZ-14,6],[S.x,104,5],...hasTurn(S).slice(1)],8).slice(1);}
 bldg(-1358,36,44,18,3,0,'제103전투비행대대 본부',0xd4ccbc);
-bldg(-80,22,70,22,3,0,'제102전투비행대대 본부 · 작전동',0xd6cfbf);
+bldg(-80,6,70,22,3,0,'제102전투비행대대 본부 · 작전동',0xd6cfbf);
 // 새 건물: 제2 엄체호 단지 남쪽 · 서쪽 F-16 주기장 북쪽 2동 · 제1 엄체호 단지 남쪽
 bldg(146,44,62,28,3,0,'제110전투비행대대 본부',0xd6cfbf);
 bldg(-839,56,92,41,3,0,'미 해군 VFA-154 분견대 본부 (F/A-18)',0xd4ccbc);
@@ -183,7 +183,7 @@ bldg(-697,56,100,41,2,0,'제38항공정비대대 정비동',0xcfc8b8);
 pave(1029,59,136,10,concMat(136,10),-.0335);pave(1029,132.5,136,13,concMat(136,13),-.0335);
 pave(-107,66,180,20,concMat(180,20),-.0335);pave(500,773,710,18,concMat(710,18),-.0335);
 bldg(378.5,601.5,52,28,2,0,'남쪽 비행대대 본부 (F-16 · F-35)',0xd4ccbc);bldg(586,607,55,38,2,0,'남쪽 격납고 정비동',0xcfc8b8);pave(-71,35,108,46,concMat(108,46),-.0335);
-bldg(-397,28,62,28,3,0,'제111전투비행대대 본부',0xd6cfbf);
+bldg(-397,12,62,28,3,0,'제111전투비행대대 본부',0xd6cfbf);
 // 북쪽 수송기 계류장 · F-35 차양 주변의 잔디 틈을 콘크리트로 메움 (기존 포장 아래 깔림)
 for(const [x0,x1,z0,z1] of[[295,700,30,150],[660,975,-15,150],[1095,1140,60,150]])pave((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,concMat(x1-x0,z1-z0),-.034);
 

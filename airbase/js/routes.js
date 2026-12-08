@@ -72,16 +72,19 @@ function hasTail(S){const Rd=LOOPS[S.loop],J=S.J,x0=Rd[0][0],P=[[400,TWZ+12,8],[
 // 귀환: 엄체호 앞마당으로 곧장 들어와 입구 앞에 기수를 안쪽으로 두고 멈춤 → 토잉카가 돌려서 꼬리부터 밀어 넣음
 function hasTurn(S){const L=FZ+FT;return [[0,L+26,4],[0,L+20,1.2]].map(([x,z,v])=>[...shW(S,x,z),v]);}
 // 야외 주기장: 기수가 유도로 쪽 → 곧바로 평행 유도로
+// 대각선 차양(기수 남서쪽): 앞으로 바로 나가 평행 유도로로 · 귀환은 동쪽 기둥(col)에서 뒤쪽 통로(lane)로 올라가 서쪽으로 가다 45° 꺾어 뒤에서 들어옴
+const dgDep=(x,cz)=>(o={})=>depNorth([[x,cz,2],[x-14,cz+14,4],[x-26,cz+30,5],[x-40,TWZ,8],[-1373,TWZ,15]],o);
+function dgTail(x,cz,col,lane){const xi=x+cz-lane,P=[[1388,TWZ+12,8],[1388,TWZ,7],[col+14,TWZ,13],[col,TWZ-14,6],[col,lane+14,5],[col-14,lane,5]];if(xi+14<col-16)P.push([xi+14,lane,4]);P.push([xi,lane,3.5],[x+14,cz-14,3],[x,cz,1.2]);return polyV(P,8).slice(1);}
 const apDep=(x,pz=108)=>(o={})=>depNorth([[x,pz,2],[x,128,6],[x,TWZ,8],[-1373,TWZ,15]],o);
 function aeTail(x){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[662,TWZ,13],[650,TWZ-14,6],[650,98,5],[640,82,4],[x+15,82,5],[x+5,85,3.5],[x,93,3],[x,100,1.2]],7).slice(1);}
 function apTail(x,h=30,pz=108){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+h+12,TWZ,13],[x+h,TWZ-14,6],[x+h,pz-16,5],[x+h-10,pz-26,4],[x+4,pz-24,3.5],[x,pz-14+(pz<108?4:4),3],[x,pz,1.2]],8).slice(1);}
 // 수송기 계류장: 기수 남쪽 → 앞으로 나가 평행 유도로. 돌아올 때는 옆 통로(cx)로 북쪽까지 올라갔다가 기수부터 자리로
-const TPZ=92;   // 수송기 주기 위치(기체 중심 z)
+const TPZ=84;   // 수송기 주기 위치(기체 중심 z)
 const tDep=(x,lo,vlo)=>(o={})=>depNorth([[x,TPZ,2],[x,TPZ+24,4],[x,TWZ,5],[-1373,TWZ,11]],{...o,heavy:true,lo,vlo,lc:false});
 const tTail=(x,cx)=>cx<x?polyV([[1388,TWZ+12,8],[1388,TWZ,7],[cx+30,TWZ,9],[cx,TWZ-28,5],[cx,64,5],[cx+20,44,4],[x-26,44,4],[x,66,3],[x,80,2.5],[x,TPZ,1.2]],24).slice(1):polyV([[1388,TWZ+12,8],[1388,TWZ,7],[cx+30,TWZ,9],[cx,TWZ-28,5],[cx,68,5],[cx-26,46,4],[x+26,46,4],[x,70,3],[x,82,2.5],[x,TPZ,1.2]],24).slice(1);
 // 폭격기(활주로 남쪽): 주기 위치에서 앞으로 → 뒤쪽 출발 유도로 서쪽 → 연결로
-const bomDep=(x,lo,vlo,inH)=>(o={})=>depSouth([[x,BZ,2],[x,BZ-30,4],[x,NTWZ,6],[-1373,NTWZ,12]],{...o,lo,vlo,iDoor:inH?1:-1});
-const bomTail2=x=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[x+40,NTWZ,8],[x,NTWZ+30,4],[x,BZ-40,1.2]],20);   // B-2: 격납고 뒷문 밖에서 멈추고 토잉카가 끌어 넣음
+const bomDep=(x,lo,vlo,inH)=>(o={})=>depSouth([[x,inH?B2Z:BZ,2],[x,(inH?B2Z:BZ)-30,4],[x,NTWZ,6],[-1373,NTWZ,12]],{...o,lo,vlo,iDoor:inH?1:-1});
+const bomTail2=x=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[x+40,NTWZ,8],[x,NTWZ+30,4],[x,B2Z-44,1.2]],20);   // B-2: 격납고 뒷문 밖에서 멈추고 토잉카가 끌어 넣음
 const bomTail=x=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[x+44,NTWZ,8],[x,NTWZ+36,4],[x,BZ-16,1.2]],20);   // 주기장 뒷길 없음: 앞 유도로에서 기수부터 들어와 멈춤 → 토잉카가 돌려 후진 주기 (B-2는 격납고 앞에서)
 // 착지 후 활주 · 탈출: 북쪽(전투기 · 수송기)은 동쪽 끝(ex)에서 북쪽으로, 남쪽(폭격기)은 남쪽으로. 건너편 활주로를 가로지르면 정지선(iC) 반환
 // 전투기 착륙 후: 활주로 동쪽 끝에서 라스트 찬스 구역(13L → LE, 13R → RE)에 들어가 잠깐 점검 → 주기장. 13R에서 내리면 400 연결로로 두 활주로를 건넘

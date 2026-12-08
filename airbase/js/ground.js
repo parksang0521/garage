@@ -77,17 +77,17 @@ function wheelLoader(){const g=G(0,0),Y=M(0xd9a81c,.5,.2);box(2.0,1.0,4.2,Y,0,1.
   for(const sd of[-1,1]){const a=box(.18,.18,2.4,Y,sd*.8,1.3,2.0,g);a.rotation.x=.25;}box(2.5,.9,.9,vM.steel,0,.65,3.3,g);
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),vM.amber);bc.position.set(0,3.25,-.7);g.add(bc);
   for(const z of[1.2,-1.5]){vWheel(g,-1.1,z,.75,.5);vWheel(g,1.1,z,.75,.5);}shade(g);return g;}
-{building(526,20,34,9,18,12,2);building(586,20,30,9,18,10,2);
+shiftBlk(683,55,()=>{building(526,20,34,9,18,12,2);building(586,20,30,9,18,10,2);
   for(let i=0;i<3;i++){const dx=515+i*11;box(8.6,6,.15,M(0xb52a20,.5,.2),dx,3,29.1);for(let k=0;k<10;k++)box(8.6,.05,.17,M(0x7a1a14,.6,0),dx,.4+k*.6,29.12);}
   const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',22,1.5,'#b52a20','#fff');s1.position.set(526,7.6,29.06);scene.add(s1);
   const s2=textPlane('공병대대 · CIVIL ENGINEER',20,1.5,'#3a4a2a','#f2c230');s2.position.set(586,7.6,29.06);scene.add(s2);
   for(const [x,z,r] of[[608,48,3.5],[616,56,2.6]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.8,14),M(0x9a8a68,1,0));m.position.set(x,r*.4,z);m.receiveShadow=m.castShadow=true;scene.add(m);}
   for(let i=0;i<4;i++)box(3,.12,1.6,vM.steel,600,.06+i*.13,62);
-  line(505,32,505,70,.3,yLineM,-.01);line(610,32,610,70,.3,yLineM,-.01);}
+  line(505,32,505,70,.3,yLineM,-.01);line(610,32,610,70,.3,yLineM,-.01);});
 const TEAM=(n,L)=>({n,job:null,out:false,veh:L.map(([g,x,z])=>{g.position.set(x,0,z);return {g,home:[x,z],moving:false};})});
-const FTEAM=TEAM('소방대',[[fireTruck(),518,42],[fireTruck(),532,42]]),ETEAM=TEAM('공병대대',[[dumpTruck(),578,42],[wheelLoader(),592,42]]);
+const FTEAM=TEAM('소방대',[[fireTruck(),1201,97],[fireTruck(),1215,97]]),ETEAM=TEAM('공병대대',[[dumpTruck(),1261,97],[wheelLoader(),1275,97]]);
 // 소방대 · 공병대대 앞 잔디 → 콘크리트 주기장 (소방차 · 공병 장비 대기선)
-pave(585,46,180,36,concMat(180,36),-.0156);
+pave(1268,101,180,36,concMat(180,36),-.0156);
 // 공병대대 앞 중장비: 덤프트럭 · 굴착기(포크레인) · 기중기(크레인 차)
 function excavator(){const g=G(0,0),Y=M(0xe0a81c,.5,.25),K=M(0x22252a,.8,.2);
   for(const sd of[-1,1]){box(.7,.9,4.6,K,sd*1.25,.45,0,g);for(let i=0;i<5;i++){const w=cyl(.32,.32,.72,M(0x3a3d40,.7,.3),12);w.rotation.z=PI/2;w.position.set(sd*1.25,.42,-1.7+i*.85);g.add(w);}}
@@ -104,22 +104,22 @@ function mobileCrane(){const g=G(0,0),Y=M(0xe0a81c,.5,.25),K=M(0x26292d,.7,.3),W
   const bm=new THREE.Group();bm.position.set(0,1.4,.4);bm.rotation.x=-.42;tt.add(bm);box(1.0,.9,9,W,0,0,4.5,bm);box(.8,.7,7,W,0,0,11.5,bm);box(.6,.55,5,W,0,0,17,bm);
   const hk=box(.5,.7,.5,K,0,-.6,19.4,bm);const rope=cyl(.03,.03,6,vM.steel,6);rope.position.set(0,-3,19.4);bm.add(rope);
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),vM.amber);bc.position.set(-.1,3.15,4.7);g.add(bc);shade(g);return g;}
-{const add=(m,x,z,ry=0)=>{m.position.set(x,0,z);m.rotation.y=ry;extBoxes.push([x-1.8,x+1.8,z-3.6,z+3.6]);return m;};
+shiftBlk(683,55,()=>{const add=(m,x,z,ry=0)=>{m.position.set(x,0,z);m.rotation.y=ry;extBoxes.push([x-1.8,x+1.8,z-3.6,z+3.6]);return m;};
   add(dumpTruck(),606,45);add(dumpTruck(),615,45);add(excavator(),629,47,-.2);const cr=add(mobileCrane(),648,46,.06);extBoxes.push([645,651,40,52]);
   for(const [cx,cz,r] of[[662,56,3.4],[669,49,2.6]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.8,14),M(0x9a8a68,1,0));m.position.set(cx,r*.4,cz);m.receiveShadow=m.castShadow=true;scene.add(m);}
-  const s=textPlane('공병대대 중장비 주기장',9,1.1,'#3a4a2a','#f2c230');s.position.set(630,2.6,30.2);scene.add(s);for(const sx of[-4,4])box(.12,2.6,.12,steelM,630+sx,1.3,30.1);}
+  const s=textPlane('공병대대 중장비 주기장',9,1.1,'#3a4a2a','#f2c230');s.position.set(630,2.6,30.2);scene.add(s);for(const sx of[-4,4])box(.12,2.6,.12,steelM,630+sx,1.3,30.1);});
 // 수송대대 본부 (유류 저장소 서쪽) + 주차장
 bldg(922,-28,54,18,3,0,'제251수송비행대대 본부',0xd4ccbc);
 {const cars=[0x2b2f36,0xd8d8d8,0x23324a,0x8a8a8a,0x4a5233];for(let i=0;i<6;i++){const g=new THREE.Group();g.position.set(902+i*6.5,0,-8);scene.add(g);box(1.8,.9,4.4,M(cars[i%5],.35,.5),0,.75,0,g);box(1.6,.7,2.2,M(0x1b232b,.1,.8),0,1.45,-.2,g);shadows(g);}
   for(let i=0;i<7;i++)line(899+i*6.5,-11,899+i*6.5,-5,.15,wLineM,-.01);}
 // C-17 뒤쪽 진입 유도로 (계류장 북쪽): 귀환한 C-17이 뒤로 돌아 들어와 기수를 유도로 쪽으로 두고 주기
-pave(800,47,224,26,asphMat(224,26),-.0157);line(714,TWZ-28,714,62,.3,yLineM,-.009);line(734,44,866,44,.3,yLineM,-.009);
+pave(800,47,224,26,concMat(224,26),-.0157);line(700,TWZ-28,700,58,.3,yLineM,-.009);line(716,42,866,42,.3,yLineM,-.009);
 // 방공포병대대 본부 (패트리어트 포대 앞, 동쪽 콘크리트)
-bldg(1250,96,62,20,3,0,'방공포병대대 본부 · 작전통제소',0xcfc8b6);
-{box(.5,22,.5,steelM,1286,11,90);for(const y of[14,18,21])box(2.6,.12,.12,steelM,1286,y,90);const dsh=new THREE.Mesh(new THREE.SphereGeometry(1.4,16,10,0,PI*2,0,PI/2),M(0xe8e8e2,.5,.2));dsh.rotation.x=-PI/2;dsh.position.set(1258,11.8,92);scene.add(dsh);
-  for(let i=0;i<3;i++){const t=armyTruck();t.position.set(1206+i*5,0,121);t.rotation.y=PI;extBoxes.push([1204+i*5,1208+i*5,117,125]);}
-  const fp=cyl(.12,.16,12,steelM,8);fp.position.set(1222,6,110);scene.add(fp);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.1),new THREE.MeshStandardMaterial({map:canvasTex(256,170,(g,W,Hh)=>{g.fillStyle='#fff';g.fillRect(0,0,W,Hh);g.save();g.translate(W/2,Hh/2);g.fillStyle='#cd2e3a';g.beginPath();g.arc(0,0,42,PI,0);g.fill();g.fillStyle='#0047a0';g.beginPath();g.arc(0,0,42,0,PI);g.fill();g.restore();g.fillStyle='#111';for(const [ax,ay] of[[40,35],[W-40,35],[40,Hh-35],[W-40,Hh-35]])g.fillRect(ax-14,ay-12,28,24);}),side:THREE.DoubleSide}));fl.position.set(1223.7,10.9,110);scene.add(fl);}
+bldg(1121,26,60,22,3,-PI/2,'방공포병대대 본부 · 작전통제소',0xcfc8b6);
+{box(.5,22,.5,steelM,1126,11,-12);for(const y of[14,18,21])box(2.6,.12,.12,steelM,1126,y,-12);const dsh=new THREE.Mesh(new THREE.SphereGeometry(1.4,16,10,0,PI*2,0,PI/2),M(0xe8e8e2,.5,.2));dsh.rotation.x=-PI/2;dsh.position.set(1121,11.8,40);scene.add(dsh);
+  for(let i=0;i<3;i++){const t=armyTruck();t.position.set(1100,0,72+i*6);t.rotation.y=PI/2;extBoxes.push([1096,1104,70+i*6,74+i*6]);}
+  const fp=cyl(.12,.16,12,steelM,8);fp.position.set(1112,6,-12);scene.add(fp);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.1),new THREE.MeshStandardMaterial({map:canvasTex(256,170,(g,W,Hh)=>{g.fillStyle='#fff';g.fillRect(0,0,W,Hh);g.save();g.translate(W/2,Hh/2);g.fillStyle='#cd2e3a';g.beginPath();g.arc(0,0,42,PI,0);g.fill();g.fillStyle='#0047a0';g.beginPath();g.arc(0,0,42,0,PI);g.fill();g.restore();g.fillStyle='#111';for(const [ax,ay] of[[40,35],[W-40,35],[40,Hh-35],[W-40,Hh-35]])g.fillRect(ax-14,ay-12,28,24);}),side:THREE.DoubleSide}));fl.position.set(1113.7,10.9,-12);scene.add(fl);}
 // ---- C-5M 수퍼 갤럭시 (직접 만든 모델): 길이 75.3m · 날개폭 67.9m · 높이 19.8m — 고익 · 후퇴익(하반각) · T꼬리 · CF6 엔진 4발 · 바퀴 28개 · 미 공군 AMC 회색
 // 기수는 +z. 동체는 단면(위 · 아래 높이 · 폭)을 앞뒤로 이어 붙인 매끈한 곡면, 날개 · 꼬리날개는 NACA 익형을 이어 붙여 만듦
 const AF=(()=>{const n=14,t=u=>5*(.2969*Math.sqrt(u)-.126*u-.3516*u*u+.2843*u**3-.1036*u**4),P=[];for(let i=n;i>=0;i--){const u=(1-Math.cos(PI*i/n))/2;P.push([u,t(u)]);}for(let i=1;i<n;i++){const u=(1-Math.cos(PI*i/n))/2;P.push([u,-t(u)]);}return P;})();
@@ -274,7 +274,7 @@ function updPeople(dt){const cx=camera.position.x,cz=camera.position.z,far=tower
 // 유류 저장소 앞 급유차 주차장 (사령관 배치도): 가로 주차 20칸 = 4줄 × 5대. 1 · 3번째 줄은 동쪽, 2 · 4번째 줄은 서쪽을 봄 → 1·2줄, 3·4줄이 마주 보고 그 사이가 출입 통로
 // 차량 사이마다 콘크리트 칸막이. 비행 뒤 급유하러 가는 급유차는 모두 여기서 나가고, 일을 마치면 제 칸으로 돌아옴
 const FLOT=[],lotFree=L=>{L.busy=false;L.g.visible=true;},lotTake=()=>{const f=FLOT.filter(l=>!l.busy);if(!f.length)return null;const L=f[(Math.random()*f.length)|0];L.busy=true;L.g.visible=false;return L;};
-{const X0=956,X1=1094,Z0=-6,Z1=56;pave((X0+X1)/2,(Z0+Z1)/2,X1-X0,Z1-Z0,concMat(X1-X0,Z1-Z0),-.0158);
+shiftBlk(14,0,()=>{const X0=956,X1=1094,Z0=-6,Z1=56;pave((X0+X1)/2,(Z0+Z1)/2,X1-X0,Z1-Z0,concMat(X1-X0,Z1-Z0),-.0158);
   const ROWS=[-.4,8,16.4,24.8,33.2],dvM=M(0xc9c4b6,.9,0);
   [[998,1],[1018.3,-1],[1033.9,1],[1053.7,-1]].forEach(([cx,dir],ci)=>{const lane=ci<2?1008.1:1043.8,mx=cx-dir*.6;
     for(const z of ROWS){const ft=fuelTruck();ft.position.set(cx,0,z);ft.rotation.y=dir*PI/2;FLOT.push({g:ft,x:cx,z,lane,busy:false});extBoxes.push([cx-4.6,cx+4.6,z-1.4,z+1.4]);}
@@ -284,7 +284,7 @@ const FLOT=[],lotFree=L=>{L.busy=false;L.g.visible=true;},lotTake=()=>{const f=F
   {const W=M(0xc9c4b6,.9,0);box(69.4,3.6,.3,W,1026.2,1.8,-4.6);for(const x of[991.5,1026.2,1060.9]){box(.3,3.6,42,W,x,1.8,16.4);extBoxes.push([x-.3,x+.3,-4.6,37.4]);}}   // 트럭보다 높은 칸막이 담 (북쪽 · 뒤쪽 · 칸 사이)
   const t=canvasTex(512,96,(g,W,H)=>{g.fillStyle='#1f3a24';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText('급유차 주차장 · 화기 엄금',W/2,64);});
   const s=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:t}));s.position.set(1025,2.3,57.5);scene.add(s);box(.12,1.6,.12,steelM,1021.8,.8,57.6);box(.12,1.6,.12,steelM,1028.2,.8,57.6);
-  for(const x of[960,1090])box(.35,9,.35,steelM,x,4.5,58);}
+  for(const x of[960,1090])box(.35,9,.35,steelM,x,4.5,58);});FLOT.forEach(L=>{L.x+=14;L.lane+=14;});   // 급유차 주차장 14m 동쪽으로
 // ---- 공군 기지: 차량 배치
 
 {const lv=loaderVeh(),t1=bombTrailer(),t2=bombTrailer();
@@ -369,7 +369,7 @@ for(const S of HAS){const hd=heading(S);
 for(const [x] of APRON_W)for(const sd of[-1,1]){const xs=x+sd*9.8;let z=104+rnd()*2;for(let i=0;i<2+(rnd()<.5);i++){const n=pick(OUT.filter(q=>q!=='msl'&&q!=='tug')),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>129)break;add(n,xs,zc,rnd()<.5?0:PI);z=zc+t.fz+1.2+rnd()*2;}
   add('cone',x+sd*6.6,117,0,false);}
 // 동쪽 차양: 칸 사이(25m) 가운데
-for(const [x] of [...APRON_E,[475],[600]]){const xs=x+12.5;if(xs>395&&xs<445)continue;if(xs>612)continue;let z=98+rnd()*1.5;for(let i=0;i<2;i++){const n=pick(['tool','fire','n2','drums','ammo','acu','hyd','crate']),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>113.5)break;add(n,xs,zc,0);z=zc+t.fz+1.0+rnd()*1.5;}}
+// (옛 F-35 차양 칸 사이 소품은 대각선 차양 출입로라 없앰)
 for(const x of[475,600])add('chockS',x,113.6,0,false);
 // 폭격기: 오른쪽 날개 아래 · B-2 격납고 벽 쪽
 // 폭격기 사이(날개 끝 바깥) 정비 구역 — 출발·도착 경로 밖
@@ -377,7 +377,7 @@ for(const xm of[-872,-766,-675,-585,-478]){let z=BZ-13;for(let i=0;i<4;i++){cons
 for(const [x,sp] of[[-1100,28.5],[-1010,28.5],[-920,28.5],[-820,28.5],[-730,21.3],[-655,21.3],[-580,21.3],[-505,21.3]])for(const sd of[-1,1])add('cone',x+sd*(sp+1.2),BZ+2,0,false);
 for(const H of B2H)for(const sd of[-1,1]){let z=H.z-13;while(z<H.z+11){const n=pick(['tool','drums','n2','fire','ammo','stand','hyd','acu','crate','age','msl']),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>H.z+12)break;add(n,H.x+sd*(H.W/2-1.8-t.fx),zc,0);z=zc+t.fz+1+rnd()*2;}}
 // C-17: 꼬리 양옆 화물 대기 · K-로더 대신 팔레트/상자
-for(const x of[770,845])for(const sd of[-1,1]){add("crate",x+sd*19,72,0);add(pick(['ammo','drums']),x+sd*21.5,72,0);add('tug',x+sd*23.5,100,0);}
+for(const x of[752,824])for(const sd of[-1,1]){add("crate",x+sd*19,64,0);add(pick(['ammo','drums']),x+sd*21.5,64,0);add('tug',x+sd*23.5,94,0);}
 for(const x of[945,1040])add("age",x+15,114,0);
 // 인스턴스 메시로 묶기: 장비 종류 × 재질마다 메시 하나 (그리기 호출 최소화)
 const mergeG=L=>{let n=0;const G=L.map(g=>{const q=g.index?g.toNonIndexed():g;n+=q.attributes.position.count;return q;});const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
@@ -403,7 +403,7 @@ for(const S of HAS){const hd=heading(S),c=shW(S,0,0);
   if(S.open){const q=shW(S,10,30);per(q[0],q[1],hd+.4,{uni:pM.cover,mode:'talk'});const q2=shW(S,11.3,31);per(q2[0],q2[1],hd+PI+.4,{uni:pM.flight,mode:'talk'});}}
 // 주기 기체 옆 (날개 끝 바깥 — 기체가 움직여도 비켜 있는 자리)
 for(const [x] of APRON_W){per(x-7.3,118,face(x-7.3,118,x,112),{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});if(rnd()<.75)per(x+7.3,108+rnd()*12,-PI/2,{uni:pick(UN),mode:pick(['work','idle','kneel'])});}
-for(const [x] of APRON_E){per(x+7.8,109,face(x+7.8,109,x,104),{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});if(rnd()<.6)per(x-7.8,98+rnd()*10,PI/2,{uni:pick(UN),mode:pick(['work','kneel'])});}
+// (옛 F-35 차양 칸마다 서 있던 정비사는 작전 정비조로 바뀜)
 for(const [x,sp] of[[-1100,28.5],[-1010,28.5],[-920,28.5],[-820,28.5],[-730,21.3],[-655,21.3],[-580,21.3],[-505,21.3]]){per(x-sp-4,BZ-14,PI,{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});per(x+sp+2.5,BZ-3,-PI/2,{uni:pM.cover,mode:'work'});per(x+sp+2.8,BZ+4,-PI/2,{uni:pM.olive,vest:pM.vest,mode:'kneel'});}
 for(const xm of[-766,-675,-585]){per(xm+1,BZ+12,.3,{uni:pM.flight,mode:'talk'});per(xm+2.4,BZ+13.2,PI+.3,{uni:pM.flight,mode:'talk'});per(xm-1.5,BZ-14,PI/2,{uni:pick(UN),mode:'work'});}
 for(const H of B2H){per(H.x+30.5,H.z+2,-PI/2,{uni:pM.cover,mode:'work'});per(H.x-30.5,H.z-4,PI/2,{uni:pM.olive,mode:'kneel'});per(H.x-31,H.z+6,PI/2,{uni:pM.cover,vest:pM.vest,mode:'idle'});per(H.x+H.W/2-4,H.z+H.D/2+4,0,{uni:armyM,helm:pM.helm,rifle:true});}

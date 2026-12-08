@@ -2,7 +2,7 @@
 {box(.15,6,.15,steelM,-900,3,300);const s=new THREE.Mesh(new THREE.ConeGeometry(.55,3.2,12,1,true),M(0xff6a1a,.7,0,{side:THREE.DoubleSide}));s.rotation.z=PI/2;s.position.set(-898.2,5.6,300);scene.add(s);}
 // 조명탑 (계류장 · 유도선)
 const mastHeadM=new THREE.MeshStandardMaterial({color:0xfff2d6,emissive:0xffd9a0,emissiveIntensity:3});
-{const P=[],H=[];for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<50)continue;   // x<50: F-22 차양 지붕과 겹쳐 없앰
+{const P=[],H=[];for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<110)continue;   // x<50: F-22 차양 지붕과 겹쳐 없앰
  P.push([x,9,LANEZ+11]);H.push([x,18,LANEZ+11]);}for(let x=-880;x<=-260;x+=70){P.push([x,9,720]);H.push([x,18,720]);}for(const x of[])for(const z of[84,136]){P.push([x,9,z]);H.push([x,18,z]);}
   inst(new THREE.CylinderGeometry(.18,.28,18,8),steelM,P,true);inst(new THREE.BoxGeometry(1.6,.35,.9),mastHeadM,H);}
 const apL=new THREE.PointLight(0xffd9a0,1.2,70,1.4);apL.position.set(0,16,FZ+24);scene.add(apL);
@@ -13,10 +13,10 @@ const NIGHT=[];
 {const pool=[],pole=[],head=[],glow=[];const L=(x,z,r)=>pool.push([x,.06,z,0,r]);const Pl=(x,z,h=16)=>{pole.push([x,h/2,z,0,1,h/18]);head.push([x,h,z]);glow.push(x,h-.3,z);};
   for(const S of SHELTERS){const q=shW(S,0,FZ+FT+13);L(q[0],q[1],27);const p=shW(S,-((S.lw||LEAF)+LEAF/2+2.2),FZ+FT+2.5);Pl(p[0],p[1],12);}
   for(const [x] of APRON_W){L(x,108,24);Pl(x,74);}
-  for(const [x] of[...APRON_C,...APRON_E])L(x,97,17);
-  for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<50)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
+  for(const [x] of[...APRON_C,...APRON_E])L(x,93,17);
+  for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<110)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
   for(let x=-880;x<=-260;x+=70){L(x,720,26);glow.push(x,17.7,720);}
-  for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505,-390,-260])L(x,BZ-6,30);
+  for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505,-390])L(x,BZ-6,30);
   for(const x of[705,807,890,993,1090]){L(x,95,30);Pl(x,58);}
   L(ACX,ACZ,55);for(const sd of[-1,1]){Pl(ACX+sd*40,ACZ-40,14);}
   L(-1130,104,40);L(-158,30,30);L(-80,40,30);
@@ -126,12 +126,19 @@ function equip(g,type){const GB=GEARB[type],LP=LTP[type];if(!GB||!LP)return;g.up
   const sp=(c,p,k,base)=>{const s=new THREE.Sprite(lmat(c));s.position.set(...p);s.userData.keep=true;s.visible=false;g.add(s);if(k!=="land"){const cs=new THREE.Sprite(lcore(c));cs.scale.setScalar(.16);s.add(cs);}e.L.push({s,k,base});};
   sp(0xff3a2a,LP.tip,'nav',.5);sp(0x3aff6a,[-LP.tip[0],LP.tip[1],LP.tip[2]],'nav',.5);sp(0xffffff,LP.tail,'nav',.4);
   sp(0xffffff,[LP.tip[0]-.15,LP.tip[1],LP.tip[2]-.1],'strobe',.9);sp(0xffffff,[-LP.tip[0]+.15,LP.tip[1],LP.tip[2]-.1],'strobe',.9);
-  LP.bcn.forEach((q,i)=>sp(0xff2a1a,q,'bcn'+i,.8));sp(0xfff4dc,LP.land,'land',1.8);}
+  LP.bcn.forEach((q,i)=>sp(0xff2a1a,q,'bcn'+i,.8));sp(0xfff4dc,LP.land,'land',1.8);if(GEAR_COV.has(type))gearCov(g,e);}
+// 2026-12-08: 기어 덮개 — 기어를 지우는 상자가 배 밑 동체까지 지워 구멍(열린 폭탄창처럼 보임)이 나던 B-2: 기어를 다 접으면 상자 둘레의 동체 높이를 재서 만든 덮개판이 그 자리를 막음
+const GEAR_COV=new Set(['b2']);
+function gearCov(g,e){const rc=new THREE.Raycaster(),body=g.children[0],up=new THREE.Vector3(0,1,0),N=8,mat=M(0x3b4044,.62,.3,{side:THREE.DoubleSide});e.cov=[];g.updateMatrixWorld(true);
+  const belly=(x,z)=>{rc.set(g.localToWorld(new THREE.Vector3(x,-2,z)),up);const h=rc.intersectObject(body,true).map(q=>g.worldToLocal(q.point.clone()).y).filter(y=>y>.4)[0];return h;};
+  for(const [x0,x1,z0,z1] of GEARB[e.type].box){const S=[];for(let i=0;i<=10;i++){const u=i/10;for(const [px,pz] of[[x0+(x1-x0)*u,z0-.3],[x0+(x1-x0)*u,z1+.3],[x0-.3,z0+(z1-z0)*u],[x1+.3,z0+(z1-z0)*u]]){const y=belly(px,pz);if(y!=null)S.push([px,pz,y]);}}if(S.length<4)continue;
+    const geo=new THREE.PlaneGeometry(1,1,N,N),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=x0+(p.getX(i)+.5)*(x1-x0),z=z0+(.5-p.getY(i))*(z1-z0);let ws=0,ys=0;for(const s of S){const w=1/Math.pow(Math.hypot(s[0]-x,s[1]-z)+.05,2);ws+=w;ys+=w*s[2];}p.setXYZ(i,x,ys/ws-.02,z);}
+    geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.visible=false;m.castShadow=true;g.add(m);e.cov.push(m);}}
 const landSpot=new THREE.SpotLight(0xfff2d8,0,700,.28,.5,1.2);landSpot.position.set(0,-100,0);scene.add(landSpot,landSpot.target);
 let landBest=null,landBD=1e9;
 function eqTick(J,dt){const g=J.g,e=g.userData.eq;if(!e)return;if(g.userData.whl&&e.gu<.9){const r=(J.v||0)*dt/.63;for(const w of g.userData.whl)w.rotation.x+=r;}const p=g.position,alt=p.y,on=!!((J.act||J.engT!=null)&&g.visible&&!J.done);e.t+=dt;
   let down=e.down;if(alt<1)down=true;else if(alt>10)down=!!(J.R&&!J.landed&&J.s>=J.m.path.ws[J.R.iBase]);e.down=down;
-  e.gu=Math.max(0,Math.min(1,e.gu+(down?-1:1)*dt/5));if(g.userData.gearM){const gv=e.gu<.5;for(const q of g.userData.gearM)q.visible=gv;}const GB=GEARB[e.type];for(let i=0;i<GB.top.length;i++)e.tops[i]=GB.top[i]*e.gu-(e.gu<.01?5:0);
+  e.gu=Math.max(0,Math.min(1,e.gu+(down?-1:1)*dt/5));if(g.userData.gearM){const gv=e.gu<.5;for(const q of g.userData.gearM)q.visible=gv;}const GB=GEARB[e.type];for(let i=0;i<GB.top.length;i++)e.tops[i]=GB.top[i]*e.gu-(e.gu<.01?5:0);if(e.cov)for(const c of e.cov)c.visible=e.gu>.96;
   const d=Math.hypot(p.x-camera.position.x,p.y-camera.position.y,p.z-camera.position.z),ft=e.t%1.4,fb=e.t%1.2,rw=on&&(alt>1||(J.v||0)>15);
   for(const L of e.L){let v=false,k=1;if(on){if(L.k==='nav')v=true;else if(L.k==='bcn0')v=fb<.22;else if(L.k==='bcn1')v=fb>.6&&fb<.82;else if(L.k==='strobe')v=rw&&(ft<.06||(ft>.18&&ft<.24));else if(L.k==='land'){v=down&&(alt>1||(J.v||0)>2);k=alt>1||(J.v||0)>12?1:.55;}}
     L.s.visible=v;if(v)L.s.scale.setScalar(Math.max(L.base*k*1.1,d*.0032*L.base*k*(L.k==='land'?2:1))*(L.k==='strobe'?1.6:1));}   // 거리가 멀어도 점처럼 보이게 (화면 크기 거의 일정)

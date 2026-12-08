@@ -5,7 +5,7 @@ function warHud(){if(!warEl){warEl=document.createElement('div');warEl.id='warba
   const h=`<span style="color:#ff6b5a">⚔ 전시 · 데프콘 2</span> │ 격추 ${WAR.kill} │ 요격 ${WAR.icp} │ 피탄 ${WAR.hit} │ 작전 ${WAR.opOk}성공 ${WAR.opFail}실패${campBar()}${na?` │ 📜 진행 ${na}`:''}${dm?` │ <span style="color:#ffb07a">🚒 복구 중 ${dm}곳</span>`:''}${R?` │ <span style="color:#ffcf4a">🚀 공습 — 잔여 ${R.left}발</span>`:''}${E?` │ <span style="color:#ffcf4a">✈ 적기 ${E.B.filter(b=>b.alive).length}기 · 기지 도달 ${Math.ceil(E.left)}초</span>`:''}`;
   if(h!==warLast){warLast=h;warEl.innerHTML=h;}}
 function warOrders(L){const R=WAR.raid;if(R&&!R.roe&&R.left>0)L.push({red:1,fn:raidROE,h:`🚀 <b>패트리어트 포대 교전 승인</b><small>미사일 ${R.n}발 접근 — 승인하면 원거리부터 2발씩 요격 (안 하면 근거리에서 1발만)</small>`});}
-function warHTML(){const R=WAR.raid;let h=`<div class="strip" style="border-color:#c0392b;background:rgba(60,12,8,.35)"><div><b>⚔ 전시 상황 — 데프콘 2</b></div><div class="st">적기 격추 ${WAR.kill} · 미사일 요격 ${WAR.icp} (요격탄 ${WAR.icpN}발 발사) · 기지 피탄 ${WAR.hit} · 작전 성공 ${WAR.opOk} · 실패 ${WAR.opFail} · 패트리어트 잔탄 ${WAR.ammo}/24</div>`;
+function warHTML(){const R=WAR.raid;let h=`<div class="strip" style="border-color:#c0392b;background:rgba(60,12,8,.35)"><div><b>⚔ 전시 상황 — 데프콘 2</b></div><div class="st">적기 격추 ${WAR.kill} · 미사일 요격 ${WAR.icp} (요격탄 ${WAR.icpN}발 발사) · 기지 피탄 ${WAR.hit} · 작전 성공 ${WAR.opOk} · 실패 ${WAR.opFail} · 패트리어트 잔탄 ${WAR.ammo}/32</div>`;
   if(R)h+=`<div class="st" style="color:#ffcf4a">🚀 미사일 공습 진행 중 — 잔여 ${R.left}발 · 요격 ${R.ok} · 피탄 ${R.leak}</div><div class="st" style="color:#9fb0bd;font-size:12px">패트리어트 포대 자동 교전 중 (원거리부터 2발씩 요격)</div>`;
   const dm=DMG.filter(D=>D.st!=='done');if(dm.length)h+=`<div class="st" style="color:#ffb07a">🚒 기지 피해 복구: ${dm.map(D=>DMG_TXT[D.st]).join(' · ')}</div>`;
   return h+'</div>';}
@@ -39,7 +39,7 @@ function svcRoute(J,front){let w=[];try{w=J.home.dep({}).w||[];}catch(e){}const 
   pts.push(front);return pts.filter((p,i)=>i===0||Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.5);}
 // 급유차: 유류 트럭 주차장 제 칸 → 통로 → C-5 계류장 사이 길 → 평행 유도로(남쪽 기체는 31 끝 연결로로 건너감) → 항공기 출발 경로를 거꾸로 → 기체 옆
 function lotRoute(J,L,front,head){let w=[];try{w=J.home.dep({}).w||[];}catch(e){}if(w.length<3)return null;
-  const out=head?head.slice():[[L.x,L.z],[L.lane,L.z],[L.lane,58],[1022,62],[1022,TWZ]];let i=w.findIndex((p,k)=>k>0&&Math.abs(p[1]-TWZ)<4);
+  const out=head?head.slice():[[L.x,L.z],[L.lane,L.z],[L.lane,58],[1004,62],[1004,TWZ]];let i=w.findIndex((p,k)=>k>0&&Math.abs(p[1]-TWZ)<4);
   if(i>0)out.push([w[i][0],TWZ]);else{i=w.findIndex((p,k)=>k>0&&Math.abs(p[1]-NTWZ)<4);if(i<=0)return null;out.push([1388,TWZ],[1388,NTWZ],[w[i][0],NTWZ]);}
   for(let k=i-1;k>=1;k--)out.push([w[k][0],w[k][1]]);out.push(front);return out.filter((p,k)=>k===0||Math.hypot(p[0]-out[k-1][0],p[1]-out[k-1][1])>.5);}
 function fvHome(S,cb){const g=S.fv,Lt=S.lot;if(!g)return;S.fv=null;S.lot=null;dvGo(g,S.route.slice().reverse(),S.fs||7,()=>{scene.remove(g);if(Lt)lotFree(Lt);if(cb)cb();});}
