@@ -6,7 +6,7 @@ function toggleRadar(on=!radarOpen()){if(on===radarOpen())return;$('bigrad').hid
 function brLoop(){if(!radarOpen())return;const now=performance.now();if(now-BR.t>60){BR.t=now;drawRadar(now,$('radar2'),BR.range);}requestAnimationFrame(brLoop);}
 $('brRng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r;if(!r){toggleRadar(false);return;}BR.range=r;for(const x of $('brRng').children)x.classList.toggle('on',x===b);});
 for(const [id,fn] of[['bSet',()=>{if(radarOpen())toggleRadar(false);toggleSet();}],['bOps',()=>{if(radarOpen())toggleRadar(false);toggleSet(false);toggleCmd();}],['bSit',()=>{if(radarOpen())toggleRadar(false);toggleSet(false);toggleSit();}],['bMap',()=>{toggleRadar(false);toggleSet(false);if(!$('cmd').hidden)toggleCmd();if(!$('sit').hidden)toggleSit();if(!boarded)openMap(true);}],['bRad',()=>{toggleSet(false);toggleRadar();}],
-  ['mapX',()=>openMap(false)],['mapTh',()=>mapView(true)],['mapHome',()=>mapView(false)]]){const el=$(id);
+  ['mapX',()=>openMap(false)],['mapTh',()=>mapView(true)],['mapHome',()=>mapView(false)],['mapGate',()=>travelTo(['정문 검문소',GATE.x,GATE.z-14,PI])]]){const el=$(id);
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn();},{passive:false});}
 // 화면 드래그: 시선 회전 / 지도에서는 이동, 두 손가락 벌리기로 확대
 const LOOK={};let pinch=0;
@@ -58,9 +58,9 @@ const TRAVEL=[["엄체호 07 (내 F-15K)",15,-8+DZ07,.49+PI/2],['비행단 본�
   ["유류 트럭 주차장",1039,62,0],["제251수송비행대대 본부",922,-6,0],['패트리어트 방공 포대 (PAC-3 8기)',1240,72,0],
   ['라스트 찬스 — 13L 서쪽 끝',-1180,150,PI*.85],['라스트 찬스 — 31R 동쪽 끝',1180,150,-PI*.85],['라스트 찬스 — 13R 서쪽 끝',-1180,495,PI*.15],['라스트 찬스 — 31L 동쪽 끝',1180,495,-PI*.15],
   ['활주로 13L 시단',-1360,RWZ,-PI/2],['활주로 13R 시단',-1360,RWZ2,-PI/2],
-  ['B-2 격납고 단지 (3~4호)',44,572,PI],['폭격기 대대 주기장 (B-52 · B-1B)',-680,600,0],['B-2 격납고 단지 (1~2호)',-178,572,PI],['남쪽 알러트 (F-22 · F-35)',-1400,650,PI*.75],['헬기 대대 (UH-60 · AH-64 · CH-47)',230+HO,600,PI],
+  ['정문 검문소',GATE.x,GATE.z-14,PI],['B-2 격납고 단지 (3~4호)',44,572,PI],['폭격기 대대 주기장 (B-52 · B-1B)',-680,600,0],['B-2 격납고 단지 (1~2호)',-178,572,PI],['남쪽 알러트 (F-22 · F-35)',-1400,650,PI*.75],['헬기 대대 (UH-60 · AH-64 · CH-47)',230+HO,600,PI],
   ['쌍둥이 격납고 단지 1 (S01~S14)',306,690,PI],['쌍둥이 격납고 단지 2 (S15~S28)',498,699,PI],['F-35 엄체호 단지 1 (1~8호)',674.7,686,0],['F-35 엄체호 단지 2 (9~16호)',787.5,686,0]];
-const MAP_LABELS=[["엄체호 07",0,-8+DZ07],['비행단 본부',HQ.x,HQ.z],['남쪽 알러트 대기실',-1438,680],...HAS_DEF.map(([no,lp,x,z])=>[`HAS ${no}`,x,z]),['제1 엄체호 단지',-390,-300],['제2 엄체호 단지',180,-300],
+const MAP_LABELS=[["엄체호 07",0,-8+DZ07],['정문 검문소',GATE.x,GATE.z+20],['비행단 본부',HQ.x,HQ.z],['남쪽 알러트 대기실',-1438,680],...HAS_DEF.map(([no,lp,x,z])=>[`HAS ${no}`,x,z]),['제1 엄체호 단지',-390,-300],['제2 엄체호 단지',180,-300],
   ['알러트 단지',ACX,ACZ],['제103전투비행대대',-1358,36],...WHAS.map(S=>[`HAS ${S.no}`,S.x,S.z]),['제102전투비행대대',-80,22],["유류 트럭",1039,26],['F-35 차양 A',178,100],['F-35 차양 B',390,100],["F-22 차양 A",-394,100],['F-22 차양 B',-71,100],['패트리어트 포대',1240,-8],['활주로 13R/31L',0,RWZ2-32],['활주로 13L/31R',0,RWZ-32],['평행 유도로',-700,NTWZ],
   ['폭격기 대대',-680,BZ-50],['B-52',-820,BZ],['B-52',-920,BZ],['B-52',-1010,BZ],['B-52',-1100,BZ],['종합정비동',-1212,724],['남쪽 알러트 F-22',-1480,612],['남쪽 알러트 F-35',-1330,690],["B-1B",-730,BZ],["B-1B",-655,BZ],["B-1B",-580,BZ],["B-1B",-505,BZ],...B2X.map((x,i)=>[`B-2 격납고 ${i+1}`,x,BZ]),['F/A-18',-765,96],['헬기 대대',230+HO,640],['남쪽 비행대대 본부',378,601],['남쪽 격납고 정비동',586,607],...FDOME.map(S=>[`F-35 ${S.no}`,S.x,S.z]),...TWINS.map((T,i)=>[`S${String(i*2+1).padStart(2,'0')}·${String(i*2+2).padStart(2,'0')}`,T.cx,T.cz]),['제110전투비행대대',146,44],['미 해군 VFA-154 분견대',-839,56],['제38항공정비대대',-697,56],['제111전투비행대대',-397,28],...Object.values(LCZONES).map(Z=>['라스트 찬스',...Z.P(-1243,192)]),["수송대대",922,-28],["방공포병대대",1121,26],['F/A-18 주기장',-765,96],['대대 본부 · 생활관',-700,BNZ],["C-17 계류장",860,84],['관제탑',TWR.x,TWR.z],['소방대 · 공병대대',1238,82],["정비고",432,-34],["유류 저장소",1025,-51],['유도로',-600,150]];
 // 3인칭 시점: 내 모습(사령관)을 뒤에서 비춤. 벽에 막히면 카메라가 앞으로 당겨짐
@@ -74,7 +74,7 @@ function blocked(x,z0){const wx=x,wz=z0;if(ROT07)[x,z0]=to07(x,z0);const z=z0;
   if(ogMin(wx,wz)<headH())return true;
   for(const b of boxes)if(x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3)return true;
   for(const b of extBoxes)if(x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3)return true;
-  if(x<-1600||x>1480||z>765||z<-870||(z<-300&&!(x>-1160&&x<-640)))return true;
+  if(!inBase(wx,wz))return true;
   if(alertBlocked(x,z))return true;
   for(const v of VEH){const p=v.g.position,c=Math.cos(v.hdg),sn=Math.sin(v.hdg),dx=x-p.x,dz=z-p.z;if(Math.abs(dx*c-dz*sn)<v.w/2+.3&&Math.abs(dx*sn+dz*c)<v.len/2+.3)return true;}
   for(const q of PPL){const p=q.g.position;if((x-p.x)**2+(z-p.z)**2<.3)return true;}

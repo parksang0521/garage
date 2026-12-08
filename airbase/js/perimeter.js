@@ -33,21 +33,21 @@ const PERIM=[[-1600,860],[-1600,-60],[-1300,-90],[-1000,-200],[-860,-330],[-650,
   const chainM=new THREE.MeshStandardMaterial({map:chainT,transparent:true,alphaTest:.35,side:THREE.DoubleSide,roughness:.6,metalness:.5});
   const coilT=canvasTex(256,64,(q,w,h)=>{q.clearRect(0,0,w,h);q.strokeStyle='rgba(185,190,194,1)';q.lineWidth=2.4;for(let x=-24;x<w+24;x+=11){q.beginPath();q.ellipse(x,h/2,14,h/2-3,.5,0,PI*2);q.stroke();}});
   const coilM=new THREE.MeshStandardMaterial({map:coilT,transparent:true,alphaTest:.4,side:THREE.DoubleSide,roughness:.5,metalness:.6}),wireM=M(0x9aa0a4,.5,.6),curbM=M(0xa8a59c,.9,0);
-  const posts=[],arms=[],cx=0,cz=250,TW=[];
+  const posts=[],arms=[],cx=0,cz=250,TW=[],WH=4.6,wallM=M(0xcdc8bc,.92,0),capM=M(0x9e998e,.85,0);
   const edge=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ang=Math.atan2(dz,dx),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;let nx=-uz,nz=ux;if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz;}   // n: 바깥쪽
-    for(let s=0;s<=L;s+=3.2){const x=a[0]+ux*s,z=a[1]+uz*s;posts.push([x,1.6,z]);arms.push([x+nx*.3,3.32,z+nz*.3,Math.atan2(nx,nz)]);}
+    for(let s=0;s<=L;s+=6){const x=a[0]+ux*s,z=a[1]+uz*s;posts.push([x,WH/2,z,-ang]);arms.push([x+nx*.3,WH+.32,z+nz*.3,Math.atan2(nx,nz)]);}
     const G=new THREE.Group();G.position.set(mx,0,mz);G.rotation.y=-ang;scene.add(G);
-    const net=new THREE.Mesh(new THREE.PlaneGeometry(L,2.9),chainM);net.position.y=1.7;chainT.repeat&&0;G.add(net);net.material=chainM;
-    const cb=box(L,.3,.35,curbM,0,.15,0,G);cb.receiveShadow=true;
+    const wl=box(L,WH,.36,wallM,0,WH/2,0,G);wl.castShadow=true;wl.receiveShadow=true;box(L,.18,.5,capM,0,WH+.09,0,G);   // 콘크리트 담벼락 + 위 덮개
+    const cb=box(L,.35,.6,curbM,0,.17,0,G);cb.receiveShadow=true;
     const so=-Math.sign(nx*Math.sin(ang)*-1+nz*Math.cos(ang))||1;   // 그룹 기준 바깥쪽(z) 부호
-    for(const [y,o] of[[3.2,.18],[3.4,.36],[3.6,.54]])box(L,.025,.025,wireM,0,y,o*so,G);
-    const co=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,L,10,1,true),coilM);co.rotation.z=PI/2;co.position.set(0,3.55,.3*so);G.add(co);
+    for(const [y,o] of[[WH+.3,.12],[WH+.5,.3],[WH+.7,.48]])box(L,.025,.025,wireM,0,y,o*so,G);
+    const co=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,L,10,1,true),coilM);co.rotation.z=PI/2;co.position.set(0,WH+.62,.05*so);G.add(co);
     for(let s=180;s<L-120;s+=440)TW.push([a[0]+ux*s-nx*6,a[1]+uz*s-nz*6,Math.atan2(nx,nz)]);};
   chainT.wrapS=THREE.RepeatWrapping;
   for(let i=0;i<PERIM.length-1;i++)edge(PERIM[i],PERIM[i+1]);
   const L0=PERIM[PERIM.length-1],L1=PERIM[0];edge(L0,[GATE.x+GATE.w/2,GATE.z]);edge([GATE.x-GATE.w/2,GATE.z],L1);
   chainM.map.repeat.set(1,1);
-  inst(new THREE.BoxGeometry(.09,3.2,.09),steelM,posts,true);inst(new THREE.BoxGeometry(.06,.06,.7),steelM,arms);
+  inst(new THREE.BoxGeometry(.6,WH+.12,.6),wallM,posts,true);inst(new THREE.BoxGeometry(.06,.06,.7),steelM,arms);
   // 철망 무늬가 길이에 맞게 반복되도록 각 철망 판의 UV를 늘림
   scene.traverse(o=>{if(o.material===chainM&&o.geometry.parameters){const g=o.geometry,u=g.attributes.uv,k=g.parameters.width/2.6;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*k);u.needsUpdate=true;}if(o.material===coilM&&o.geometry.parameters){const g=o.geometry,u=g.attributes.uv,k=g.parameters.height/1.6;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*k);u.needsUpdate=true;}});
   chainT.wrapS=chainT.wrapT=THREE.RepeatWrapping;coilT.wrapS=coilT.wrapT=THREE.RepeatWrapping;
@@ -87,7 +87,7 @@ const PERIM=[[-1600,860],[-1600,-60],[-1300,-90],[-1000,-200],[-860,-330],[-650,
   jb(X-7.6,Z+26,3);jb(X-2.4,Z+40,3);jb(X-7.6,Z+54,3);jb(X-2.4,Z+68,3);
   // 정문 양옆 볼라드 · 열려 있는 미닫이 문
   for(const s of[-1,1])for(let i=0;i<5;i++){const b=cyl(.18,.18,1.1,M(0x3a3d40,.6,.4),10);b.position.set(X+s*(9+i*1.2),.55,Z+2);scene.add(b);}
-  for(const s of[-1,1]){const g=new THREE.Mesh(new THREE.PlaneGeometry(12,2.9),M(0x9aa0a4,.5,.6,{transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));g.position.set(X+s*(GATE.w/2+6.5),1.6,Z-.6);scene.add(g);box(12,.12,.12,steelM,X+s*(GATE.w/2+6.5),3,Z-.6);box(12,.12,.12,steelM,X+s*(GATE.w/2+6.5),.2,Z-.6);}
+  for(const s of[-1,1]){box(12,4.2,.16,M(0x3d4448,.55,.5),X+s*(GATE.w/2+6.5),2.3,Z-.7);box(12,.12,.3,steelM,X+s*(GATE.w/2+6.5),.08,Z-.7);const pl=box(1.4,6.2,1.4,M(0xb3ad9f,.9,0),X+s*(GATE.w/2+.7),3.1,Z);pl.castShadow=true;box(1.7,.4,1.7,M(0x8a857a,.8,0),X+s*(GATE.w/2+.7),6.4,Z);extBoxes.push([X+s*(GATE.w/2+.7)-.7,X+s*(GATE.w/2+.7)+.7,Z-.7,Z+.7]);}   // 정문 기둥 + 담 안쪽으로 밀려 열린 철문
   // 방문객 안내소 · 기지 표지석 · 국기
   bldg(X+28,Z+34,22,12,1,0,'방문객 안내소 · 출입증 발급',0xcfc8b8);
   {const s=textPlane('대한민국 공군 제11전투비행단 · 한미 연합 공군기지',12,1.5,'#14233a','#fff');s.position.set(X-22,2.2,Z+30);scene.add(s);box(12.6,2.8,.8,con,X-22,1.3,Z+29.55);}
@@ -105,3 +105,7 @@ function crewAt(J,list){const ty=J.type,K=TRANS_T.has(ty)?'tr':ty==='b2'?'b2':BO
   CREWSPOT[K].forEach(([x,z,m],i)=>{const q=loc(J,x,z),ry=Math.atan2(c.x-q[0],c.z-q[1]);const P=mkPerson(q[0],q[1],ry,{uni:U[i%4],vest:i%2?pM.vest:null,ear:i%3===0});P.mode=m;out.push(P);list.push(P);});return out;}
 function prepExtra(F,J){crewAt(J,F.tmpP);}
 function postCrew(J,S){S.M=[];crewAt(J,S.M);}
+// 걸어 다닐 수 있는 곳: 담장 안 (담장에서 1.5m 떨어진 곳까지) + 정문 밖 진입로
+function inBase(x,z){if(Math.abs(x-GATE.x)<8&&z>GATE.z-2&&z<1035)return true;if(z>GATE.z-1.5)return false;let c=false;const P=PERIM;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}
+  if(!c)return false;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));if(Math.hypot(x-ax-dx*t,z-az-dz*t)<1.5)return false;}return true;}
