@@ -44,11 +44,11 @@ function lotRoute(J,L,front,head){let w=[];try{w=J.home.dep({}).w||[];}catch(e){
   for(let k=i-1;k>=1;k--)out.push([w[k][0],w[k][1]]);out.push(front);return out.filter((p,k)=>k===0||Math.hypot(p[0]-out[k-1][0],p[1]-out[k-1][1])>.5);}
 function fvHome(S,cb){const g=S.fv,Lt=S.lot;if(!g)return;S.fv=null;S.lot=null;dvGo(g,S.route.slice().reverse(),S.fs||7,()=>{scene.remove(g);if(Lt)lotFree(Lt);if(cb)cb();});}
 function svcStart(J){if(J.svc||!J.home)return;const ty=J.type||(J.F&&J.F.ac);if(!ty||ty==='heli')return;
-  J.svc={ph:'wait',t:0,ty,big:BOMBER_T.has(ty),arm:!TRANS_T.has(ty)&&ty!=='kc330',P:[]};SVCJ.push(J);ladder(J,true);}
+  J.svc={ph:'wait',t:0,ty,big:BOMBER_T.has(ty),arm:!TRANS_T.has(ty)&&ty!=='kc330',P:[]};SVCJ.push(J);ladder(J,true);postCrew(J,J.svc);}
 function svcCrew(J,S,spots){spots.forEach(([x,z])=>{const q=loc(J,x,z),P=mkPerson(q[0],q[1],J.g.rotation.y+(x>0?-PI/2:PI/2),{uni:pM.cover,vest:pM.vest,ear:true});P.mode='kneel';S.P.push(P);});}
 function svcDrop(S){S.P.forEach(rmPerson);S.P=[];}
-function svcArm(J,S){const ty=S.ty,g=J.g;J.amm=null;if(J.F&&J.F.alert){alertRearm(g);return;}ammoReturn(g);if(ty==='f15e'||ty==='f16')setLoadout(g,ty,'TR');else if(ty==='f22'||ty==='f35')setLoadout(g,ty,'NONE');}   // 남은 실탄은 탄약고로 반납, 주기용 기본 장착
-function svcTick(dt){for(let i=SVCJ.length-1;i>=0;i--){const J=SVCJ[i],S=J.svc;if(!S||J.act){if(S){svcDrop(S);if(S.ph==='fuel')fvHome(S);J.svc=null;}SVCJ.splice(i,1);continue;}S.t+=dt;const nz=(NOSE[S.ty]||10)+(S.big?9:7),sx=S.big?10:5;
+function svcArm(J,S){const ty=S.ty,g=J.g;J.amm=null;if(J.F&&J.F.alert){alertRearm(g);return;}ammoReturn(g);if(ty==='b52')b52Ext(g,false);if(ty==='f15e'||ty==='f16')setLoadout(g,ty,'TR');else if(ty==='f22'||ty==='f35')setLoadout(g,ty,'NONE');}   // 남은 실탄은 탄약고로 반납, 주기용 기본 장착
+function svcTick(dt){for(let i=SVCJ.length-1;i>=0;i--){const J=SVCJ[i],S=J.svc;if(!S||J.act){if(S){svcDrop(S);(S.M||[]).forEach(rmPerson);if(S.ph==='fuel')fvHome(S);J.svc=null;}SVCJ.splice(i,1);continue;}S.t+=dt;const nz=(NOSE[S.ty]||10)+(S.big?9:7),sx=S.big?10:5;
     if(S.ph==='wait'&&S.t>3){S.ph='fuelGo';S.t=0;const g=fuelTruck(),fr=loc(J,sx,nz),Lt=lotTake(),lr=Lt&&lotRoute(J,Lt,fr);if(Lt&&!lr)lotFree(Lt);S.lot=lr?Lt:null;S.fs=lr?12:7;S.route=lr||svcRoute(J,fr);g.position.set(S.route[0][0],0,S.route[0][1]);S.fv=g;
       dvGo(g,S.route,S.fs,()=>{if(J.svc!==S){fvHome(S);return;}S.ph='fuel';S.t=0;svcCrew(J,S,[[S.big?5:2.6,S.big?6:3]]);});}
     else if(S.ph==='fuel'&&S.t>(S.big?40:26)){S.ph='fuelOut';S.t=0;svcDrop(S);const nx=()=>{if(J.svc!==S||S.ph!=='fuelOut')return;if(S.arm){S.ph='armGo';S.t=0;}else{S.ph='close';S.t=0;}};if(S.lot){S.nxT=nx;fvHome(S);}else fvHome(S,nx);}
@@ -57,7 +57,7 @@ function svcTick(dt){for(let i=SVCJ.length-1;i>=0;i--){const J=SVCJ[i],S=J.svc;i
       dvGo(g,rt,14,()=>{S.ph='arm';S.t=0;svcCrew(J,S,S.big?[[4.5,-1],[-4.5,-1]]:[[3.4,.4],[-3.4,.4]]);},{g:tr,off:5.2}).dep=1;}
     else if(S.ph==='arm'&&S.t>(S.big?40:26)){S.ph='armOut';S.t=0;svcDrop(S);svcArm(J,S);const g=S.av,tr=S.at;dvGo(g,S.aroute.slice().reverse(),14,()=>{scene.remove(g);scene.remove(tr);},{g:tr,off:-5.2}).dep=1;S.av=S.at=null;S.ph='close';S.t=0;}
     else if(S.ph==='close'&&S.t>.2&&!S.cl){S.cl=1;spClose(J.home);}
-    else if(S.ph==='close'&&S.t>5){J.svc=null;SVCJ.splice(i,1);ordUpd=1;}}}
+    else if(S.ph==='close'&&S.t>5){(S.M||[]).forEach(rmPerson);J.svc=null;SVCJ.splice(i,1);ordUpd=1;}}}
 
 /* ---- 기지 피탄 복구: 소방대 화재 진압 → 공병대대 패인 곳 메우기 · 재포장 */
 const DMG=[],DMG_TXT={fire:'🔥 화재 · 소방대 출동',go:'🚒 소방차 출동 중',spray:'🚒 화재 진압 중',repair:'🚧 공병 출동 대기',eng:'🚧 공병대대 이동 중',fix:'🚧 공병 복구 중',done:'복구 완료'};

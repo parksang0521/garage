@@ -397,16 +397,8 @@ const UN=[pM.cover,pM.olive,pM.flight,pM.cover,pM.navy],MO=['work','kneel','idle
 const per=(x,z,ry,o)=>mkPerson(x,z,ry,o);
 const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
 const heading=S=>{const a=shW(S,0,0),b=shW(S,0,1);return Math.atan2(b[0]-a[0],b[1]-a[1]);};
-for(const S of HAS){const hd=heading(S),c=shW(S,0,0);
-  const n=2+(rnd()<.55);for(let i=0;i<n;i++){const sd=i%2?1:-1,lx=sd*(8.2+rnd()*1.2),lz=-6+rnd()*12,q=shW(S,lx,lz),m=pick(MO);per(q[0],q[1],m==='talk'?hd+PI/2*sd:face(q[0],q[1],c[0],c[1]),{uni:pick(UN),vest:rnd()<.3?pM.vest:null,ear:rnd()<.4,mode:m==='talk'?'idle':m});}
-  if(rnd()<.6){const q=shW(S,-20,24.5);per(q[0],q[1],hd,{uni:armyM,helm:pM.helm,rifle:true});}
-  if(S.open){const q=shW(S,10,30);per(q[0],q[1],hd+.4,{uni:pM.cover,mode:'talk'});const q2=shW(S,11.3,31);per(q2[0],q2[1],hd+PI+.4,{uni:pM.flight,mode:'talk'});}}
 // 주기 기체 옆 (날개 끝 바깥 — 기체가 움직여도 비켜 있는 자리)
-for(const [x] of APRON_W){per(x-7.3,118,face(x-7.3,118,x,112),{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});if(rnd()<.75)per(x+7.3,108+rnd()*12,-PI/2,{uni:pick(UN),mode:pick(['work','idle','kneel'])});}
 // (옛 F-35 차양 칸마다 서 있던 정비사는 작전 정비조로 바뀜)
-for(const [x,sp] of[[-1100,28.5],[-1010,28.5],[-920,28.5],[-820,28.5],[-730,21.3],[-655,21.3],[-580,21.3],[-505,21.3]]){per(x-sp-4,BZ-14,PI,{uni:pM.cover,vest:pM.vest,ear:true,mode:'idle'});per(x+sp+2.5,BZ-3,-PI/2,{uni:pM.cover,mode:'work'});per(x+sp+2.8,BZ+4,-PI/2,{uni:pM.olive,vest:pM.vest,mode:'kneel'});}
-for(const xm of[-766,-675,-585]){per(xm+1,BZ+12,.3,{uni:pM.flight,mode:'talk'});per(xm+2.4,BZ+13.2,PI+.3,{uni:pM.flight,mode:'talk'});per(xm-1.5,BZ-14,PI/2,{uni:pick(UN),mode:'work'});}
-for(const H of B2H){per(H.x+30.5,H.z+2,-PI/2,{uni:pM.cover,mode:'work'});per(H.x-30.5,H.z-4,PI/2,{uni:pM.olive,mode:'kneel'});per(H.x-31,H.z+6,PI/2,{uni:pM.cover,vest:pM.vest,mode:'idle'});per(H.x+H.W/2-4,H.z+H.D/2+4,0,{uni:armyM,helm:pM.helm,rifle:true});}
 // 이동 인원: 주기장 뒤 보행로 · 엄체호 단지 도로변 · 폭격기 주기장
 walker(per(-1080,90,0,{uni:pM.cover}),[[-1080,90,0,1],[-660,90,0,1],[-1080,90,0,1]],1.25,[[1,12]]);
 walker(per(-660,91.2,0,{uni:pM.olive}),[[-660,91.2,0,1],[-1080,91.2,0,1],[-660,91.2,0,1]],1.4,[[1,8]]);

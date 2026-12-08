@@ -6,7 +6,9 @@ function poseAt(m,s,dt,vAct){const P=m.path,L=P[P.length-1][4];if(!m.loop)s=Math
   const pitch=-Math.atan2(a[2]-b[2],Math.max(hd,1))-(p[2]>.5&&p[2]<60&&v>60?.12:0);
   let dh=hdg-(m.hdg??hdg);dh=Math.atan2(Math.sin(dh),Math.cos(dh));const tb=p[2]>20&&dt>0?Math.max(-1.35,Math.min(1.35,-dh/dt*v/9.8)):0;m.bank=(m.bank||0)*.92+tb*.08;m.hdg=hdg;
   const pt=(dt>0&&m.pt!=null&&Math.abs(pitch-m.pt)<.6)?m.pt+(pitch-m.pt)*Math.min(1,dt*1.8):pitch;m.pt=pt;   // 자세를 천천히 바꿈: 접지 뒤 기수가 툭 떨어지지 않음
-  m.g.position.set(p[0],p[2],p[1]);m.g.rotation.order='YXZ';m.g.rotation.set(pt,hdg,m.bank);
+  let gx=0,gy=0,gr=0,gw=0;if(WXNOW==='wind'&&dt>0&&p[2]>1.2&&p[2]<450&&(m.alt??p[2])>=p[2]-.02){const T=performance.now()/1000+(m.ph||(m.ph=Math.random()*100)),k=Math.min(1,(p[2]-1.2)/30)*Math.min(1,(450-p[2])/150);   // 2026-12-08: 바람 부는 날 착륙 접근 중 돌풍에 흔들림 (접지 직전엔 잦아듦)
+    gr=k*(.11*Math.sin(T*1.7)+.06*Math.sin(T*4.1+1.3));gw=k*.04*Math.sin(T*1.1+.7);gx=k*(1.8*Math.sin(T*.8+2.1)+.5*Math.sin(T*2.9));gy=k*(.6*Math.sin(T*2.3)+.3*Math.sin(T*5.3+.4));}
+  m.g.position.set(p[0]+gx*Math.cos(hdg),p[2]+gy,p[1]-gx*Math.sin(hdg));m.g.rotation.order='YXZ';m.g.rotation.set(pt,hdg+gw,m.bank+gr);
   const acc=dt>0?(v-(m.v??v))/dt:0,clb=dt>0?(p[2]-(m.alt??p[2]))/dt:0;m.v=v;m.alt=p[2];
   m.abT=((v>6&&acc>2.5&&p[2]<5)||(clb>8&&v>60&&p[2]<1400))?1.2:Math.max(0,(m.abT||0)-dt);
   m.ab.forEach(c=>{c.visible=m.abT>0;c.scale.setScalar(.8+Math.random()*.4);});

@@ -33,9 +33,9 @@ function wbox(t){if(WBB[t])return WBB[t];const m=wpn(t);if(!m)return null;m.upda
 // 무장 m을 (x, 윗면 y, z)에 매달기: 모양 상자의 윗면을 ytop에 맞춤
 function hangW(g,t,x,ytop,z,o={}){const m=wpn(t),bb=wbox(t);if(!m||!bb)return null;m.position.set(x-(bb.min.x+bb.max.x)/2,ytop-bb.max.y,z-(bb.min.z+bb.max.z)/2);if(o.rz)m.rotation.z=o.rz;
   m.userData.wt=t;m.userData.ag=AG_T.has(t);if(o.trn)m.userData.trn=1;g.add(m);return m;}
-const AG_T=new Set(['GBU12','GBU24','GBU31','MK82','MK84','TAURUS','AGM65','AGM88']),AA_T=new Set(['AIM9','AIM120']);
+const AG_T=new Set(['GBU12','GBU24','GBU31','GBU57','MK82','MK84','TAURUS','AGM65','AGM88']),AA_T=new Set(['AIM9','AIM120']);
 const WNAME={AIM120:'AIM-120 중거리 공대공',AIM9:'AIM-9 단거리 공대공',MK82:'Mk-82 500lb 폭탄',MK84:'Mk-84 2000lb 폭탄',GBU12:'GBU-12 레이저 유도폭탄',GBU24:'GBU-24 레이저 유도폭탄',GBU31:'GBU-31 2000lb JDAM',TAURUS:'타우러스 순항미사일',AGM65:'AGM-65 매버릭',AGM88:'AGM-88 대레이더 미사일',PAC3:'패트리어트 PAC-3 요격탄'};
-const WSHORT={AIM120:'AIM-120',AIM9:'AIM-9',MK82:'Mk-82',MK84:'Mk-84',GBU12:'GBU-12',GBU24:'GBU-24',GBU31:'JDAM',TAURUS:'타우러스',AGM65:'매버릭',AGM88:'HARM',PAC3:'PAC-3'};
+const WSHORT={AIM120:'AIM-120',AIM9:'AIM-9',MK82:'Mk-82',MK84:'Mk-84',GBU12:'GBU-12',GBU24:'GBU-24',GBU31:'JDAM',GBU57:'GBU-57',TAURUS:'타우러스',AGM65:'매버릭',AGM88:'HARM',PAC3:'PAC-3'};
 
 /* ---- 기종별 무장 구성: 이름 · 소모 수량(재고 계산) ---- */
 Object.assign(PRESET.f15e,{AA:'공대공 CAP (AIM-120×4 · AIM-9×2 · 날개 연료탱크×2)',JDAM:'폭격 (2,000lb JDAM×2 · AIM-120×2 · AIM-9×2 · 연료탱크×2)',MK82:'기지 폭격 (Mk-82 500lb×12 · 공대공×4 · 연료탱크×2)',
@@ -46,11 +46,11 @@ PRESET.f16={AA:'공대공 CAP (AIM-120×4 · AIM-9×2 · 연료탱크×2)',JDAM:
   SEAD:'방공망 제압 (AGM-88 HARM×2 · 공대공×4 · 연료탱크×2)',ASH:'대함 · 대기갑 (AGM-65 매버릭×4 · 공대공×4 · 연료탱크×2)',TR:'기본 (날개 연료탱크×2)',NONE:'무장 해제'};
 const LOADC={f15e:{AA:{AIM120:4,AIM9:2},JDAM:{GBU31:2,AIM120:2,AIM9:2},MK82:{MK82:12,AIM120:2,AIM9:2},LGB:{GBU12:4,AIM120:2,AIM9:2},SEAD:{AGM88:2,AIM120:2,AIM9:2},ASH:{AGM65:6,AIM120:2,AIM9:2},AG:{TAURUS:2,GBU31:4,AIM120:2,AIM9:2},CAS:{GBU12:6,AIM9:2}},
   f16:{AA:{AIM120:4,AIM9:2},JDAM:{GBU31:2,AIM120:2,AIM9:2},MK82:{MK82:6,AIM120:2,AIM9:2},LGB:{GBU12:4,AIM120:2,AIM9:2},SEAD:{AGM88:2,AIM120:2,AIM9:2},ASH:{AGM65:4,AIM120:2,AIM9:2}},
-  f22:{AA:{AIM120:6}},f35:{AA:{AIM120:4},AG:{GBU31:2,AIM120:2}},f18:{AA:{AIM120:4,AIM9:2},AG:{GBU12:4,AIM9:2}},b52:{BOMB:{MK82:18}},b1b:{BOMB:{GBU31:12}},b2:{BOMB:{GBU31:6}}};
+  f22:{AA:{AIM120:6}},f35:{AA:{AIM120:4},AG:{GBU31:2,AIM120:2}},f18:{AA:{AIM120:4,AIM9:2},AG:{GBU12:4,AIM9:2}},b52:{BOMB:{GBU31:12,MK82:27}},b1b:{BOMB:{GBU31:24}},b2:{BOMB:{GBU31:16},MOP:{GBU57:2}}};   // 2026-12-08: B-52 날개 JDAM 12 + 폭탄창 Mk-82 27 · B-1B JDAM 24 · B-2 JDAM 16 또는 GBU-57 2
 const AAMIS=new Set(['CAP','ESC','TESC','AAR','INT','STK','CAPR']);
 // 임무 + 표적 종류 → 무장 구성
 function pickLoad(ac,mis,O){const tt=O&&O.tgt&&O.tgt.ty;
-  if(BOMB_T.has(ac))return mis==='STRIKE'||mis==='BOMB'?'BOMB':null;
+  if(BOMB_T.has(ac))return mis==='STRIKE'||mis==='BOMB'?(ac==='b2'&&(O&&O.mop||['cmd','msl'].includes(tt))?'MOP':'BOMB'):null;   // B-2: 지휘소 · 미사일 기지 같은 지하 표적엔 초대형 벙커버스터
   if(ac==='f22')return AAMIS.has(mis)?'AA':'NONE';
   if(ac==='f35')return mis==='STRIKE'||mis==='BOMB'||mis==='MAR'?'AG':AAMIS.has(mis)?'AA':'NONE';
   if(ac==='f18')return mis==='STRIKE'||mis==='BOMB'?'AG':AAMIS.has(mis)?'AA':null;
@@ -59,7 +59,7 @@ function pickLoad(ac,mis,O){const tt=O&&O.tgt&&O.tgt.ty;
   if(mis==='STRIKE')return ({air:'MK82',art:'LGB',mlrs:'LGB',sam:'SEAD',rad:'SEAD',nav:'ASH',army:ac==='f16'?'ASH':'CAS',msl:ac==='f15e'?'AG':'JDAM',cmd:ac==='f15e'?'AG':'JDAM',dep:'JDAM'})[tt]||'JDAM';
   return 'TR';}
 const loadNeed=(ac,k)=>(LOADC[ac]&&LOADC[ac][k])||{};
-function loadName(ac,k){if(!k)return '—';if(k==='BOMB'){const n=loadNeed(ac,k);return '폭탄창 '+Object.keys(n).map(t=>`${WSHORT[t]}×${n[t]}`).join(' · ');}return (PRESET[ac]&&PRESET[ac][k])||(ac==='f18'?(k==='AA'?'공대공 (AIM-120×4 · AIM-9×2)':'공대지 (GBU-12×4 · AIM-9×2)'):k);}
+function loadName(ac,k){if(!k)return '—';const BN={b52:'날개 파일런 2,000lb JDAM×12 · 폭탄창 Mk-82(500lb)×27',b1b:'폭탄창 2,000lb JDAM×24',b2:'폭탄창 2,000lb JDAM×16'};if(k==='MOP')return '폭탄창 GBU-57 MOP 초대형 벙커버스터×2';if(k==='BOMB'&&BN[ac])return BN[ac];if(k==='BOMB'){const n=loadNeed(ac,k);return '폭탄창 '+Object.keys(n).map(t=>`${WSHORT[t]}×${n[t]}`).join(' · ');}return (PRESET[ac]&&PRESET[ac][k])||(ac==='f18'?(k==='AA'?'공대공 (AIM-120×4 · AIM-9×2)':'공대지 (GBU-12×4 · AIM-9×2)'):k);}
 
 /* ---- F-16 스테이션 (기체 기준 좌표, 기수 +z): 날개 아래면 높이를 모델에서 재어 둔 값 ---- */
 const F16S={tip:{x:4.82,z:-2.45,y:1.95},s2:{x:3.85,z:-2.45,y:1.94},s3:{x:3.0,z:-2.2,y:1.96},s4:{x:2.1,z:-1.3,y:2.02}};
@@ -71,7 +71,7 @@ function f16Load(g,key){if(key==='NONE')return;const L=key!=='TR';
     {const y=f16Pyl(g,sd*S.s4.x,S.s4,.44,1.7),t=wpn('TANK');t.scale.set(.93,.93,.86);t.position.set(sd*2.1,1.29,-1.0);t.userData.wt='TANK';g.add(t);}
     if(!L)continue;
     // 1 · 9번(날개 끝 레일): AIM-120 · 2 · 8번: AIM-9 (LAU-129 레일)
-    hangW(g,'AIM120',sd*S.tip.x,S.tip.y-.07,S.tip.z+.6);
+    {const r=box(.08,.14,2.5,WM.rack,sd*4.8,1.86,S.tip.z+.55,g);r.userData.rack=1;hangW(g,'AIM120',sd*4.97,1.86+.29,S.tip.z+.6);}   // 2026-12-08: 날개 끝 LAU-129 레일 옆에 붙음 (예전엔 날개 밑에 매달림)
     {const y=f16Pyl(g,sd*S.s2.x,S.s2,.2,1.1);const r=box(.09,.08,2.2,WM.rack,sd*S.s2.x,y-.04,S.s2.z+.5,g);r.userData.rack=1;hangW(g,'AIM9',sd*S.s2.x,y-.06,S.s2.z+.5);}
     // 3 · 7번: 임무 무장
     const y3=f16Pyl(g,sd*S.s3.x,S.s3,.34,1.6),x3=sd*S.s3.x,z3=S.s3.z+.25;
@@ -104,7 +104,7 @@ function setLoadout(g,type,key){if(type==='f16'||(type==='f15e'&&['JDAM','MK82',
   g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});}
 
 /* ---- 탄약고 재고 ---- */
-const STOCK0={AIM120:96,AIM9:64,MK82:240,MK84:48,GBU12:96,GBU24:24,GBU31:64,TAURUS:12,AGM65:48,AGM88:24,PAC3:48};
+const STOCK0={AIM120:96,AIM9:64,MK82:480,MK84:48,GBU12:96,GBU24:24,GBU31:240,GBU57:8,TAURUS:12,AGM65:48,AGM88:24,PAC3:64};   // 최대 한도 없음 (보급하면 계속 늘어남)
 STOCK=Object.assign({},STOCK0,(CAMP&&CAMP.ammo)||{});
 function stkSave(){depBoard();ordUpd=1;try{campSave();}catch(e){}}
 function stkHas(need){const miss=[];for(const t in need)if((STOCK[t]||0)<need[t])miss.push(`${WSHORT[t]} ${need[t]-(STOCK[t]||0)}발`);return miss;}
@@ -198,7 +198,7 @@ function supUnload(F){if(!F.sup)return;const pk=SUP_PKG[F.sup];F.sup=null;
       radio('탄약정비중대',`보급품 입고 완료 — ${pkgTxt(pk)}. 현재 재고: ${Object.keys(pk).map(t=>`${WSHORT[t]} ${STOCK[t]}`).join(' · ')}.`);toast('🧨 탄약고 보급 입고: '+pkgTxt(pk));},{g:tr,off:-5.2});d.dep=1;},30000);});},20000+k*8000);});}
 
 /* ---- 게임 시작 때: 격납고 · 엄체호 1/3 정도 문 열어 두기 · 알러트기 실탄 ---- */
-function armInit(){const sh=SHELTERS.filter(S=>!S.own&&S.leaves),bh=BH.slice();
+function armInit(){UNITS.filter(u=>u.type==='b52').forEach(u=>b52Pylons(u.J.g));const sh=SHELTERS.filter(S=>!S.own&&S.leaves),bh=BH.slice();
   const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;};let need=Math.round(sh.length/3)-sh.filter(S=>S.open).length;   // 원래 열려 있던 곳까지 합쳐 1/3쯤
   for(const S of shuf(sh.filter(S=>!S.open))){if(need--<=0)break;S.open=true;S.d=S.dT=1;S.leaves.forEach((m,i)=>m.position.x=(i?1:-1)*(S.lw||LEAF)*S.d);}
   shuf(bh).slice(0,Math.round(bh.length/3)).forEach(H=>{H.open=true;H.d=H.dT=1;H.setLeaves();});
@@ -344,3 +344,17 @@ pave(712,-24,200,22,concMat(200,22),-.0205);   // 이글루 앞 공용 마당 �
   shuttle(forklift(796,20,0),[[796,20],[812,26],[842,20],[848,6]],3,12000);
   shuttle(kloader(720,24,0),[[720,24],[720,36],[740,42],[860,42],[884,30],[884,16]],4.5,40000);
   shuttle(flat(905,6,0),[[905,6],[912,24],[900,36],[760,40],[730,30],[730,22]],5,30000);}
+
+/* ---- 2026-12-08: B-52H 날개 파일런 (동체와 안쪽 엔진 사이, 좌우 6.5m) — 유선형 파일런 + 흔들림 방지 버팀쇠 + 대형 무장 어댑터 빔(HSAB).
+   출격 무장(BOMB)이면 파일런마다 2,000lb JDAM 6발(앞 · 뒤 묶음 × 3발)을 매달고, 투하하면 하나씩 사라짐 ---- */
+function b52Pylons(g){if(g.userData.b52p)return;g.userData.b52p=1;const pm=M(0x6e757a,.55,.45),dk=M(0x3d4246,.6,.4);
+  for(const sd of[-1,1]){const x=sd*6.5,P=new THREE.Group();P.userData.keep=true;g.add(P);
+    const py=box(.42,.95,5.4,pm,x,3.34,4.3,P);const nc=cyl(.01,.24,1.1,pm,10);nc.rotation.x=PI/2;nc.scale.set(1,1,2);nc.position.set(x,3.3,7.4);P.add(nc);
+    const tl=box(.3,.6,1.2,pm,x,3.45,1.0,P);tl.rotation.x=-.35;
+    box(.34,.32,8.4,dk,x,2.74,3.6,P);for(const zz of[-.4,3.6,7.6])box(.5,.18,.26,dk,x,2.62,zz,P);
+    for(const zz of[1.6,5.6])for(const s of[-1,1]){const b=box(.06,.45,.06,dk,x+s*.24,2.78,zz,P);b.rotation.z=s*.5;}
+    P.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});}}
+function b52Ext(g,on){for(let i=g.children.length-1;i>0;i--)if(g.children[i].userData.ext)g.remove(g.children[i]);if(!on)return;
+  for(const sd of[-1,1])for(const zz of[5.6,1.6]){const x=sd*6.5;
+    const add=(dx,yt,rz)=>{const m=hangW(g,'GBU31',x+dx,yt,zz,{rz});if(m){m.userData.wt='GBU31';m.userData.ag=true;m.userData.ext=1;}};
+    add(0,2.58,0);add(-.42,2.66,.5);add(.42,2.66,-.5);}}

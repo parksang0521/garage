@@ -99,10 +99,11 @@ const FINAL={uniforms:{tDiffuse:{value:null},exposure:{value:.8},time:{value:0},
     float d=distance(vUv,vec2(.5));c*=mix(1.,.8,smoothstep(.4,.9,d));
     c+=(rnd(vUv*res)-.5)*.022;
     gl_FragColor=vec4(c,1.);}`};
+const CLAMPF={uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 v=c.rgb;bvec3 n=notEqual(v,v);v=mix(v,vec3(0.),vec3(n));v=clamp(v,0.,3.);gl_FragColor=vec4(v,1.);}`};   // 빛번짐 전에 깨진 값(NaN)·너무 센 값 정리 → 아이패드에서 번짐이 색 얼룩으로 퍼지던 문제
 function makeComposer(){try{
   if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.ShaderPass)return null;
   const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-  const c=new THREE.EffectComposer(renderer,rt);c.addPass(new THREE.RenderPass(scene,camera));
+  const c=new THREE.EffectComposer(renderer,rt);c.addPass(new THREE.RenderPass(scene,camera));c.addPass(new THREE.ShaderPass(CLAMPF));
   bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.2,.18,1.25);c.addPass(bloom);   // 빛번짐: 약하고 좁게, 정말 밝은 불빛만 (예전엔 주석 뒤에 붙어 꺼져 있었음)
   finalPass=new THREE.ShaderPass(FINAL);c.addPass(finalPass);return c;}catch(e){console.warn(e);return null;}}
 function setFX(v){FX=v;try{localStorage.setItem('f15gq',v?'high':'lite');}catch(e){}
