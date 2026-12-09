@@ -8,7 +8,7 @@ const tankCamoT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#4f5a35';g.fillRect(0,0
 const tankM=M(0xffffff,.78,.2,{map:tankCamoT}),armyM=M(0xffffff,.85,0,{map:armyCamoT});
 const G=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g);return g;};
 const shade=g=>g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});
-function vWheel(g,x,z,r=.5,w=.35){const t=cyl(r,r,w,vM.tire,16);t.rotation.z=PI/2;t.position.set(x,r,z);g.add(t);const h=cyl(r*.55,r*.55,w+.02,vM.hub,8);h.rotation.z=PI/2;h.position.set(x,r,z);g.add(h);}
+function vWheel(g,x,z,r=.5,w=.35){wheelPair(g,x,r,z,r,w,vM.hub.color.getHex());}
 function vCab(g,z,w,h,mat,len=2,y=.75){box(w,h,len,mat,0,y+h/2,z,g);const ws=new THREE.Mesh(new THREE.PlaneGeometry(w-.25,h*.42),vM.glass);ws.position.set(0,y+h*.68,z+len/2+.01);g.add(ws);
   for(const sd of[-1,1]){const sw=new THREE.Mesh(new THREE.PlaneGeometry(len*.45,h*.38),vM.glass);sw.position.set(sd*(w/2+.01),y+h*.68,z+len*.15);sw.rotation.y=sd*PI/2;g.add(sw);
     box(.2,.12,.05,vM.light,sd*(w/2-.32),y+.28,z+len/2+.02,g);box(.05,.3,.18,vM.oliveD,sd*(w/2+.22),y+h*.72,z+len*.38,g);}

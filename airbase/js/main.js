@@ -124,7 +124,7 @@ scene.traverse(o=>{if(o.isMesh&&(o.material===vaultM||o.material===grassM||o.mat
 const clock=new THREE.Clock();let lastHud=0;
 function loop(){
   requestAnimationFrame(loop);
-  if(!FX){const t=performance.now();if(t-lastFrame<31)return;lastFrame=t;}   // 가벼움: 30fps로 제한 (발열 · 배터리)
+  {const t=performance.now();if(t-lastFrame<(FX?12:28))return;lastFrame=t;}   // 가벼움 30fps · 고품질도 60fps까지만 (120Hz 아이패드 발열 · 배터리)
   const raw=clock.getDelta(),dt=Math.min(raw,.1),now=performance.now();
   updateDoor(Math.min(raw,.1),now);
   if(boarded&&boarded.it.J&&boarded.it.J.done&&!boarded.it.g.visible){unboard();toast('기체가 임무 공역으로 떠났습니다 — 기지로 돌아왔습니다');}
@@ -160,7 +160,7 @@ function loop(){
   }
   const inHQ=Math.abs(camera.position.x-HQ.x)<14&&Math.abs(camera.position.z-HQ.z)<6&&camera.position.y<5,inNow=!st.started||inHQ||((q=>q[1]<FZ+.6&&q[1]>-HZ-1&&Math.abs(q[0])<HX+1)(l07(camera.position.x,camera.position.z)));
   hemi.intensity=!inNow?.16+.44*dayF:.16;scene.environment=inNow?envInside:(envOutside||envTex);
-  sky.position.copy(camera.position);stars.position.copy(camera.position);
+  sky.position.copy(camera.position);stars.position.copy(camera.position);skyTick(now);
   if(sun.visible){sun.position.copy(camera.position).addScaledVector(skyU.sunDir.value,220);sun.target.position.copy(camera.position);sun.target.updateMatrixWorld();}
   if(window.towerBeacon)towerBeacon.rotation.y+=dt*2.4;if(window.radarHead)radarHead.rotation.y+=dt*1.3;alsTick(now);
   statusM.emissiveIntensity=door!==doorT?(Math.floor(now/260)%2?3.5:.3):(door>0?2:.4);
@@ -170,10 +170,10 @@ function loop(){
   atcTick(now);cmdTick(now);ordTick(now);hqBoardTick(now);evTick(dt);warTick(dt);if(st.playing)todTick(dt);wxTick(dt,inNow);campTick(dt);{const fv=68/ZOOM;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix();}}
   updVehicles(dt);updPeople(dt);updProps();updateJetAudio();for(const f of FLAGS){const p=f.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+1.5;p.setZ(i,Math.sin(x*2.2-now*.004)*.18*x/3);}p.needsUpdate=true;}
   {const near=updTraffic(dt);if(jetG&&ac)jetG.gain.setTargetAtTime(Math.min(.5,60/(near+40)),ac.currentTime,.3);}
-  parkCull(now);let cam=camera;
+  parkCull(now);mrgTick(now);let cam=camera;
   if(mapOpen){const a=innerWidth/innerHeight;Object.assign(mapCam,{left:-MV.h*a,right:MV.h*a,top:MV.h,bottom:-MV.h});mapCam.position.set(MV.cx,3000,MV.cz);mapCam.up.set(0,0,-1);mapCam.lookAt(MV.cx,0,MV.cz);mapCam.updateProjectionMatrix();
     cam=mapCam;scene.fog.far+=1e6;scene.fog.near+=1e6;sky.visible=stars.visible=false;if(sun.visible){sun.position.set(MV.cx,0,MV.cz).addScaledVector(skyU.sunDir.value,600);sun.target.position.set(MV.cx,0,MV.cz);sun.target.updateMatrixWorld();}}
-  renderer.shadowMap.autoUpdate=false;if((SHF=(SHF+1)%2)===0||!FX)renderer.shadowMap.needsUpdate=true;   // 렉 줄이기: 고품질에서는 그림자 지도를 두 프레임에 한 번만 다시 그림 (가벼움은 30fps라 매번)
+  renderer.shadowMap.autoUpdate=false;if((SHF=(SHF+1)%3)===0||(!FX&&SHF===1))renderer.shadowMap.needsUpdate=true;   // 렉 줄이기: 고품질에서는 그림자 지도를 두 프레임에 한 번만 다시 그림 (가벼움은 30fps라 매번)
   if(FX&&composer){composer.passes[0].camera=cam;finalPass.uniforms.time.value=(now*.001)%1000;composer.render(raw);}else renderer.render(scene,cam);
   if(mapOpen){scene.fog.far-=1e6;scene.fog.near-=1e6;sky.visible=true;stars.visible=!DAY;drawMapLabels();}
 }

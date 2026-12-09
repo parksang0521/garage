@@ -49,6 +49,15 @@ const B2H=B2X.map((x,i)=>b2Hangar(x,B2Z,i+1,true));
 
 {const W=3000,D=768-(NTWZ+12),sl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));sl.rotation.x=-PI/2;sl.position.set(0,-.035,(768+NTWZ+12)/2);sl.receiveShadow=true;scene.add(sl);PAVES.push([-W/2,W/2,NTWZ+12,768]);}
 // 폭격기 대대: 대대 본부 + 생활관 2동 (3층) · 주차장 · 국기 게양대
+// 2026-12-09 건물 디테일: 옥상 공조기(팬 달린 실외기) · 환기 배관 · 통신 안테나와 작은 접시 · 모서리 빗물 홈통 — 실제 군 시설처럼
+function kitM(){return kitM.c||(kitM.c={hv:M(0xb4b5ae,.6,.3),dk:M(0x2c2f31,.7,.3),pipe:M(0x8a8e92,.5,.35),dish:M(0xdedcd5,.5,.2,{side:THREE.DoubleSide})});}
+function roofKit(G,w,d,top,down){const KIT=kitM();let s=Math.abs(Math.sin(w*12.9898+d*78.233))*43758.5;const r=()=>{s=(s*9301+49297)%233280;return s/233280;};
+  const n=Math.max(1,Math.min(6,w*d/260|0));for(let i=0;i<n;i++){const x=(r()-.5)*(w-5),z=(r()-.5)*(d-4);box(2.2,1.1,1.6,KIT.hv,x,top+.55,z,G);box(2.24,.1,1.64,KIT.dk,x,top+.05,z,G);
+    const f=cyl(.52,.52,.06,KIT.dk,14);f.position.set(x-.45,top+1.13,z);G.add(f);const f2=f.clone();f2.position.x=x+.45;G.add(f2);}
+  for(let i=0;i<3;i++){const p=cyl(.12,.12,1.2,KIT.pipe,8);p.position.set((r()-.5)*(w-3),top+.6,(r()-.5)*(d-3));G.add(p);const c=cyl(.2,.2,.08,KIT.pipe,8);c.position.set(p.position.x,top+1.24,p.position.z);G.add(c);}
+  if(w>14){const ax=w/2-1.5,az=-d/2+1.5,m=cyl(.06,.08,6,KIT.pipe,6);m.position.set(ax,top+3,az);G.add(m);for(const h of[2,4])box(.9,.04,.04,KIT.pipe,ax,top+h,az,G);
+    const dsh=new THREE.Mesh(new THREE.SphereGeometry(.7,14,6,0,PI*2,0,PI*.35),KIT.dish);dsh.rotation.x=-PI/2-.5;dsh.position.set(ax-1.4,top+.9,az+.6);G.add(dsh);box(.12,.9,.12,KIT.pipe,ax-1.4,top+.45,az+.95,G);}
+  if(down)for(const sx of[-1,1])for(const sz of[-1,1])box(.16,top,.16,KIT.pipe,sx*(w/2+.08),top/2,sz*(d/2+.08),G);}
 function bldg(x,z,w,d,fl,ry,name,col=0xd9d2c3){const G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;scene.add(G);const H=fl*3.4+.6;
   const wt=canvasTex(512,256,(g,W,Hh)=>{g.fillStyle='#'+col.toString(16).padStart(6,'0');g.fillRect(0,0,W,Hh);const nx=8,ny=4;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const px=i*W/nx+10,py=j*Hh/ny+12,ww=W/nx-20,hh=Hh/ny-26;g.fillStyle='#3d4a55';g.fillRect(px,py,ww,hh);g.fillStyle='rgba(180,205,225,.35)';g.fillRect(px+2,py+2,ww/2-3,hh-4);g.fillStyle='#bdb5a5';g.fillRect(px-3,py+hh,ww+6,5);}stain(g,W,Hh,10,'rgba(90,85,75,A)',.12);},[w/26,fl/4]);
   const wm=M(0xffffff,.85,.05,{map:wt}),rm=M(0x8d8a84,.9,0),tm=M(0x6b6458,.8,.1);
@@ -57,7 +66,7 @@ function bldg(x,z,w,d,fl,ry,name,col=0xd9d2c3){const G=new THREE.Group();G.posit
   box(8,.35,4,tm,0,3.3,d/2+2,G);for(const sx of[-3.6,3.6])box(.35,3.3,.35,steelM,sx,1.65,d/2+3.8,G);box(4,2.6,.15,M(0x23303a,.2,.6),0,1.3,d/2+.08,G);
   const t=canvasTex(512,96,(g,W,Hh)=>{g.fillStyle='#16324f';g.fillRect(0,0,W,Hh);g.fillStyle='#fff';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText(name,W/2,64);});
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.6,16),2.6),new THREE.MeshBasicMaterial({map:t}));sg.position.set(0,H-1.2,d/2+.05);G.add(sg);
-  const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-w/2-.3,x+w/2+.3,z-d/2-.3,z+d/2+.3]:[x-d/2-.3,x+d/2+.3,z-w/2-.3,z+w/2+.3]);return G;}
+  roofKit(G,w,d,H+.6,true);const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-w/2-.3,x+w/2+.3,z-d/2-.3,z+d/2+.3]:[x-d/2-.3,x+d/2+.3,z-w/2-.3,z+w/2+.3]);return G;}
 const BNZ=750;bldg(-820,BNZ,46,16,3,PI,'제8폭격비행대대 본부',0xd6cfbf);bldg(-700,BNZ,54,14,4,PI,'대대 생활관 1동 (병사)',0xcfc6b2);bldg(-580,BNZ,54,14,4,PI,'대대 생활관 2동 (간부 숙소)',0xcfc6b2);
 {for(let i=0;i<10;i++)line(-508+i*6,BNZ-6,-508+i*6,BNZ+6,.15,wLineM,-.01);const cars=[0x2b2f36,0xd8d8d8,0x7a1d1d,0x23324a,0x8a8a8a];for(let i=0;i<7;i++){const g=new THREE.Group();g.position.set(-505+i*6*(1+(i%3===1)),0,BNZ);scene.add(g);box(1.8,.9,4.4,M(cars[i%5],.35,.5),0,.75,0,g);box(1.6,.7,2.2,M(0x1b232b,.1,.8),0,1.45,-.2,g);shadows(g);}
   const fp=cyl(.12,.16,14,steelM,8);fp.position.set(-852,7,BNZ-11);scene.add(fp);const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.4),new THREE.MeshStandardMaterial({map:canvasTex(256,170,(g,W,Hh)=>{g.fillStyle='#fff';g.fillRect(0,0,W,Hh);g.save();g.translate(W/2,Hh/2);g.fillStyle='#cd2e3a';g.beginPath();g.arc(0,0,42,PI,0);g.fill();g.fillStyle='#0047a0';g.beginPath();g.arc(0,0,42,0,PI);g.fill();g.restore();g.fillStyle='#111';for(const [ax,ay] of[[40,35],[W-40,35],[40,Hh-35],[W-40,Hh-35]])g.fillRect(ax-14,ay-12,28,24);}),side:THREE.DoubleSide}));fl.position.set(-850.1,12.6,BNZ-11);fl.rotation.y=PI/2;scene.add(fl);}
@@ -71,7 +80,7 @@ const winTex=(cols,rows,lit)=>canvasTex(512,256,(g,w,h)=>{g.fillStyle='#b9b4a8';
 const bldM=(cols,rows,lit,rx=1)=>M(0xffffff,.85,.05,{map:winTex(cols,rows,lit),emissive:0xffffff,emissiveMap:winTex(cols,rows,lit),emissiveIntensity:0});
 const litMats=[];
 function building(x,z,w,h,d,cols,rows,ry=0){const top=M(0x8f8a80,.9,0);const mA=bldM(cols,rows,.35),mB=bldM(Math.max(2,cols*d/w|0),rows,.3);litMats.push(mA,mB);
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[mB,mB,top,top,mA,mA]);m.position.set(x,h/2,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;scene.add(m);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[mB,mB,top,top,mA,mA]);m.position.set(x,h/2,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;scene.add(m);{const G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;scene.add(G);roofKit(G,w,d,h,false);}
   extBoxes.push(ry?[x-d/2,x+d/2,z-w/2,z+w/2]:[x-w/2,x+w/2,z-d/2,z+d/2]);return m;}
 // 관제탑
 const TWR={x:-50,z:36};   // 관제탑: 제102전투비행대대 본부 바로 앞(남쪽) — 옛 자리(정비고 동쪽)엔 소방대 · 공병대대
@@ -232,7 +241,7 @@ function truck(x,z,ry,body,len,kind){const g=new THREE.Group();g.position.set(x,
   box(2.5,2.4,2.4,M(body,.5,.3),0,1.6,len/2-1.2,g);box(2.4,.9,1.2,M(0x1b232b,.1,.8),0,2.3,len/2-.2,g);
   if(kind==='fuel'){const t=cyl(1.2,1.2,len-3,M(0xd8d8d0,.4,.5),18);t.rotation.x=PI/2;t.position.set(0,1.9,-1.2);g.add(t);}
   else box(2.5,2.2,len-3,M(body,.5,.3),0,1.6,-1.2,g);
-  for(const sz of[len/2-1.4,-len/2+1.2,-len/2+2.4])for(const sx of[-1.15,1.15]){const w=cyl(.5,.5,.4,M(0x111111,.9,0),14);w.rotation.z=PI/2;w.position.set(sx,.5,sz);g.add(w);}
+  for(const sz of[len/2-1.4,-len/2+1.2,-len/2+2.4])for(const sx of[-1.15,1.15])wheelPair(g,sx,.5,sz,.5,.4,0x8a8d8f);
   shadows(g);const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-1.4,x+1.4,z-len/2,z+len/2]:[x-len/2,x+len/2,z-1.4,z+1.4]);}
 truck(300,90,0,0x6b7a3a,9,'fuel');truck(25,48,-.4,0xd8a31c,5,'tug');truck(640,52,PI/2,0xc0281f,9,'fire');truck(-40,52,PI/2,0x6b7a3a,9,'fuel');
 truck(-1090,100,0,0xd8a31c,5,'tug');
@@ -337,10 +346,10 @@ let alertHorn=0;
     for(let i=0;i<80;i++){g.fillStyle=C[i%4];g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let k=0;k<8;k++)g.lineTo(x+(Math.random()-.5)*150,y+(Math.random()-.5)*100);g.closePath();g.fill();}
     speck(g,w,h,5000,.1);g.fillStyle='rgba(120,100,70,.2)';g.fillRect(0,h*.84,w,h*.16);},[1,1]);
   const od=M(0xffffff,.8,.12,{map:camoT}),odD=M(0x3f4630,.75,.2),dk=M(0x1b1e16,.85,.1),tire=M(0x0a0a0a,.9,0,{envMapIntensity:.3}),hubM=M(0x2f3524,.6,.3),glassD=M(0x141c24,.08,.85),
-    capM=M(0xddd6bf,.7,0),metal=M(0x5d6250,.5,.6),lightM=new THREE.MeshStandardMaterial({color:0xfff1c8,emissive:0x2a2210,roughness:.3});
+    capM=M(0xffffff,.75,0,{map:canvasTex(128,128,(q,w,h)=>{q.fillStyle="#d9d2bb";q.fillRect(0,0,w,h);q.strokeStyle="rgba(80,72,55,.55)";q.lineWidth=2;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;q.beginPath();q.moveTo(w/2,h/2);q.lineTo(w/2+Math.cos(a)*w/2,h/2+Math.sin(a)*h/2);q.stroke();}q.beginPath();q.arc(w/2,h/2,w*.18,0,7);q.stroke();q.fillStyle="rgba(60,55,40,.18)";for(let i=0;i<300;i++)q.fillRect(Math.random()*w,Math.random()*h,2,2);})}),canM=M(0xffffff,.72,.15,{map:canvasTex(512,128,(q,w,h)=>{q.fillStyle="#4c5334";q.fillRect(0,0,w,h);for(let x=0;x<w;x+=64){q.fillStyle="rgba(0,0,0,.28)";q.fillRect(x,0,5,h);q.fillStyle="rgba(255,255,255,.07)";q.fillRect(x+5,0,3,h);}q.fillStyle="#c9a227";q.fillRect(w*.83,0,w*.04,h);q.fillStyle="#16170f";q.font="bold 17px sans-serif";q.textAlign="center";q.fillText("GUIDED MISSILE INTERCEPT-AERIAL",w*.42,h*.42);q.font="14px sans-serif";q.fillText("PATRIOT  M903 LCHR  PAC-3 MSE  LOT 0941-26",w*.42,h*.62);q.fillStyle="rgba(30,30,20,.12)";for(let i=0;i<900;i++)q.fillRect(Math.random()*w,Math.random()*h,3,1);})}),metal=M(0x5d6250,.55,.35),lightM=new THREE.MeshStandardMaterial({color:0xfff1c8,emissive:0x2a2210,roughness:.3});
   const all=g=>g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});
   const grp=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);return g;};
-  const wheel=(g,x,z,r)=>{const t=cyl(r,r,.48,tire,18);t.rotation.z=PI/2;t.position.set(x,r,z);g.add(t);const h=cyl(r*.5,r*.5,.5,hubM,10);h.rotation.z=PI/2;h.position.set(x,r,z);g.add(h);};
+  const wheel=(g,x,z,r)=>wheelPair(g,x,r,z,r,.48,hubM.color.getHex());
   const axle=(g,z,hw=1.05,r=.62)=>{wheel(g,-hw,z,r);wheel(g,hw,z,r);box(hw*2-.4,.16,.16,dk,0,r,z,g);};
   // 대형 전술 트럭 캡 (앞 = +z): 앞유리 · 옆창 · 거울 · 라디에이터 그릴 · 범퍼 · 전조등 · 배기관 · 공기흡입구
   function cab(g,z,w=2.44){const y=1.05;box(w,1.75,2.2,od,0,y+1.15,z,g);box(w-.1,.12,2.1,odD,0,y+2.08,z,g);
@@ -365,7 +374,7 @@ let alertHorn=0;
     box(2.2,1.2,1.6,odD,0,2.85,4.2,g);for(let i=0;i<5;i++)box(.04,.7,1.3,dk,1.11,2.85,3.6+i*.3,g);box(1.2,1,1,od,-.5,2.2,2.2,g);
     const tt=cyl(1.1,1.2,.35,metal,20);tt.position.set(0,1.88,-5.6);g.add(tt);
     const L=new THREE.Group();L.position.set(0,2.2,-7.2);L.rotation.x=-1.2;g.add(L);const len=pac3?5.3:6.1;
-    for(const cx of[-.5,.5])for(const cy of[.52,1.56]){box(.98,.98,len,od,cx,cy,len/2,L);for(let r=.6;r<len;r+=1.3)box(1.03,1.03,.08,odD,cx,cy,r,L);
+    for(const cx of[-.5,.5])for(const cy of[.52,1.56]){box(.98,.98,len,canM,cx,cy,len/2,L);for(let r=.6;r<len;r+=1.3)box(1.03,1.03,.08,odD,cx,cy,r,L);
       if(pac3){for(const dx of[-.22,.22])for(const dy of[-.22,.22]){const f=new THREE.Mesh(new THREE.CircleGeometry(.17,16),capM);f.position.set(cx+dx,cy+dy,len+.01);L.add(f);}}
       else{const f=new THREE.Mesh(new THREE.CircleGeometry(.42,24),capM);f.position.set(cx,cy,len+.01);L.add(f);}}
     box(2.3,.2,len+.4,metal,0,0,len/2,L);for(const s of[-1,1])box(.16,2.3,.2,metal,s*1.08,1.05,len-.3,L);

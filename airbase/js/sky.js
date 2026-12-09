@@ -30,22 +30,84 @@ const NIGHT=[];
 {const F=[];for(let x=-1500;x<=1500;x+=4)F.push([x,1.25,770]);inst(new THREE.BoxGeometry(.08,2.5,.08),steelM,F);
   const net=new THREE.Mesh(new THREE.PlaneGeometry(3000,2.4),M(0x8a9096,.7,.5,{transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));net.position.set(0,1.25,770);scene.add(net);}
 {const T=[];let n=0;while(T.length<1400&&n<20000){n++;const x=(Math.random()-.5)*5200,z=(Math.random()-.5)*5200-200;if(x>-1620&&x<1560&&z>-70&&z<810)continue;if(x>1120&&x<1480&&z>-290&&z<-60)continue;if(x>650&&x<750&&z>-160&&z<-60)continue;if(Math.abs(x)<420&&z<-20&&z>-70)continue;if(x>-720&&x<420&&z>-330&&z<-40)continue;const s=.7+Math.random()*.9;T.push([x,5*s,z,Math.random()*6,s]);}
-  const tm=inst(new THREE.ConeGeometry(3.2,10,7),M(0x2f4026,.95,0),T,true);
-  const tr=inst(new THREE.CylinderGeometry(.35,.45,2.4,6),M(0x4a3a28,.9,0),T.map(t=>[t[0],1.1,t[2],0,t[4]]));}
-{const ring=(R,hMul,col,seed)=>{const seg=400,pos=[],idx=[];for(let i=0;i<=seg;i++){const a=i/seg*PI*2;let h=160+150*Math.sin(a*3+seed)+110*Math.sin(a*7+seed*2)+55*Math.sin(a*13+seed*3)+30*Math.sin(a*31+seed);h=Math.max(40,h)*hMul;const r=R+260*Math.sin(a*5+seed);pos.push(Math.cos(a)*r,-30,Math.sin(a)*r,Math.cos(a)*(r+500),h,Math.sin(a)*(r+500));if(i<seg){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
-   const m=new THREE.Mesh(g,M(col,1,0,{side:THREE.DoubleSide}));scene.add(m);};
-  ring(3000,1.0,0x34452c,1.3);ring(4300,1.8,0x3c4c58,4.1);}
+  // 2026-12-09 나무: 원뿔 하나 → 소나무(층층이 겹친 가지) 60% · 활엽수(울퉁불퉁한 둥근 수관) 40%, 그루마다 색 · 크기 조금씩 다름
+  const jit=(g,a,sd)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=Math.sin(x*3.1+sd)*Math.cos(z*2.7+sd*2)*Math.sin(y*1.9+sd*3);p.setXYZ(i,x*(1+a*n),y+a*n*1.5,z*(1+a*n));}g.computeVertexNormals();return g;};
+  const conG=(()=>{const L=[[3.3,4.6,-2.6],[2.7,4.2,-.2],[2.0,3.6,2.1],[1.2,2.6,3.9]].map(([r,h,y])=>{const c=new THREE.ConeGeometry(r,h,8,1,false);c.translate(0,y,0);return c;});return jit(mergeGeos(L),.09,1.7);})();
+  const broG=(()=>{const L=[[3.1,0,1.2,0],[2.3,1.6,.4,.9],[2.2,-1.5,.7,-.8],[2.0,.2,2.9,.3]].map(([r,x,y,z])=>{const s=new THREE.IcosahedronGeometry(r,x===0&&z===0?1:0);s.scale(1,.82,1);s.translate(x,y,z);return s;});return jit(mergeGeos(L),.12,3.3);})();
+  const TC=T.map(()=>Math.random()<.6),tcol=new THREE.Color(),mk=(geo,list,cols)=>{const m=inst(geo,M(0xffffff,.95,0),list,true);list.forEach((_,i)=>{tcol.setHSL(cols[0]+Math.random()*cols[1],cols[2]+Math.random()*.12,cols[3]+Math.random()*cols[4]);m.setColorAt(i,tcol);});m.instanceColor.needsUpdate=true;return m;};
+  mk(conG,T.filter((_,i)=>TC[i]),[.27,.07,.38,.07,.05]);mk(broG,T.filter((_,i)=>!TC[i]).map(t=>[t[0],t[1]-.6*t[4],t[2],t[3],t[4]*1.05]),[.19,.1,.4,.09,.07]);
+  const tr=inst(new THREE.CylinderGeometry(.3,.48,3.2,7),M(0x4a3a28,.9,0),T.map(t=>[t[0],1.5,t[2],0,t[4]]));}
+// 2026-12-09 산: 단면이 직선 하나 → 층 7개 · 능선 · 골짜기 굴곡, 아래는 숲 · 위로 갈수록 밝은 풀 · 바위 색 (먼 산줄기는 푸르스름)
+{const ring=(R,hMul,cA,cB,cR,seed)=>{const seg=480,rows=7,pos=[],col=[],idx=[],A=new THREE.Color(cA),B=new THREE.Color(cB),Rk=new THREE.Color(cR),c=new THREE.Color();
+   for(let i=0;i<=seg;i++){const a=i/seg*PI*2;let h=160+150*Math.sin(a*3+seed)+110*Math.sin(a*7+seed*2)+55*Math.sin(a*13+seed*3)+30*Math.sin(a*31+seed);h=Math.max(40,h)*hMul;const r=R+260*Math.sin(a*5+seed);
+     for(let j=0;j<=rows;j++){const t=j/rows,ridge=Math.sin(a*61+seed*5+t*2)*Math.sin(a*23+t*3)*(1-t)*t*4,rr=r+500*t+ridge*40,y=-30+(h+30)*(Math.pow(t,.85)+ridge*.05*(1-t));
+       pos.push(Math.cos(a)*rr,y,Math.sin(a)*rr);const rock=Math.max(0,Math.sin(a*97+seed)*Math.sin(a*41+t*5))*t*t;c.copy(A).lerp(B,t*.8+.1*Math.sin(a*53+seed)).lerp(Rk,Math.min(.7,rock*1.4));col.push(c.r,c.g,c.b);}
+     if(i<seg)for(let j=0;j<rows;j++){const k=i*(rows+1)+j,n=k+rows+1;idx.push(k,k+1,n,k+1,n+1,n);}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+   const m=new THREE.Mesh(g,M(0xffffff,1,0,{side:THREE.DoubleSide,vertexColors:true}));scene.add(m);};
+  ring(3000,1.0,0x26361f,0x4f6338,0x6e6a5a,1.3);ring(4300,1.8,0x34464f,0x4f6170,0x6a7480,4.1);}
 
 /* ---------- 하늘 · 해 · 낮/밤 ---------- */
-const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bot:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(-.45,.55,.7).normalize()},sunCol:{value:new THREE.Color(1,.92,.8)},sunAmt:{value:1}};
+// 2026-12-09: 하늘 다시 만듦 — 지평선 대기 산란(뿌연 띠) · 해 원반과 빛무리 · 밤에는 은하수 띠 · 지평선 도시 불빛 · 별(밝기 · 색 · 반짝임 제각각, 하늘과 같이 천천히 돎) · 달
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bot:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(-.45,.55,.7).normalize()},sunCol:{value:new THREE.Color(1,.92,.8)},sunAmt:{value:1},
+  night:{value:0},sRot:{value:new THREE.Matrix3()},grey:{value:0},uTime:{value:0}};
+const SKY_NOISE='float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}float fbm(vec3 p){return n3(p)*.5+n3(p*2.03)*.25+n3(p*4.01)*.15+n3(p*8.1)*.1;}';
 const skyMat=new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
   vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform vec3 top,hor,bot,sunCol,sunDir;uniform float sunAmt;varying vec3 vD;void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=y>0.?mix(hor,top,pow(clamp(y,0.,1.),.5)):mix(hor,bot,clamp(-y*8.,0.,1.));float s=max(dot(d,sunDir),0.);c+=sunCol*(pow(s,900.)*8.+pow(s,10.)*.25)*sunAmt;gl_FragColor=vec4(c,1.);}'});
+  fragmentShader:'uniform vec3 top,hor,bot,sunCol,sunDir;uniform float sunAmt,night,grey,uTime;uniform mat3 sRot;varying vec3 vD;'+SKY_NOISE+`
+  void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=y>0.?mix(hor,top,pow(clamp(y,0.,1.),.45)):mix(hor,bot,clamp(-y*8.,0.,1.));
+    float s=max(dot(d,sunDir),0.),ya=max(y,0.);
+    c=mix(c,pow(c,vec3(1.7))*1.25,clamp(sunAmt,0.,1.)*smoothstep(.0,.35,ya));c=mix(c,hor*1.06,pow(1.-ya,10.)*.45);
+    c+=sunCol*(smoothstep(.99985,.99993,s)*14.+pow(s,1200.)*3.+pow(s,48.)*.22+pow(s,6.)*.07*(1.-ya))*sunAmt;
+    if(night>.01){vec3 g=sRot*d;float b=dot(g,normalize(vec3(.25,.62,.74)));float band=exp(-b*b*22.);
+      float n=fbm(g*5.5),lane=exp(-(b+.035)*(b+.035)*380.)*smoothstep(.35,.75,fbm(g*9.+3.));
+      float mw=band*(.35+.9*n*n)-lane*.5*band;mw*=smoothstep(-.02,.3,y)*(1.-grey);
+      c+=vec3(.055,.06,.075)*max(mw,0.)*night*1.4+vec3(.03,.025,.04)*pow(band,3.)*smoothstep(.5,.8,n)*night*(1.-grey);
+      c+=vec3(.06,.04,.022)*exp(-max(y,0.)*14.)*night*(1.-.5*grey);}
+    if(y>0.){vec2 uv=d.xz/(y+.06);vec3 q=vec3(uv*.9+vec2(uTime*.004,uTime*.0015),uTime*.002);float cv=fbm(q)*.65+fbm(q*2.7+5.)*.35;float cov=.6-grey*.25;float cl=smoothstep(cov,cov+.22,cv)*smoothstep(.0,.22,y);
+      float lit=clamp(.55+.45*dot(normalize(vec3(sunDir.x,.0,sunDir.z)+.0001),normalize(vec3(d.x,0.,d.z)+.0001))*.5+(cv-cov)*1.6,0.,1.3);vec3 cc=mix(hor*.75,vec3(1.,.98,.95)*mix(.62,1.08,lit),clamp(sunAmt,0.,1.))+sunCol*pow(s,8.)*.35*sunAmt;cc=mix(cc,vec3(.05,.055,.07)+hor*.4,night);c=mix(c,cc,cl*.9);}
+    c+=(fract(sin(dot(d.xy+d.z,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+    gl_FragColor=vec4(c,1.);}`});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(7500,32,16),skyMat);sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
-const stars=(()=>{const N=1600,p=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.random()*PI*2,y=Math.random()*.95+.05,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*7000,y*7000,Math.sin(a)*r*7000],i*3);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:.8,depthWrite:false}));})();
+const starU={uA:{value:0},uT:{value:0},uPR:{value:1}};
+const stars=(()=>{const N=LOWDEV?3200:5200,p=new Float32Array(N*3),sz=new Float32Array(N),cl=new Float32Array(N*3),ph=new Float32Array(N),v=new THREE.Vector3(),gp=new THREE.Vector3(.25,.62,.74).normalize(),t1=new THREE.Vector3(1,0,0).cross(gp).normalize(),t2=gp.clone().cross(t1);
+  const COL=[[.72,.82,1],[.86,.9,1],[1,1,1],[1,.96,.86],[1,.86,.68],[1,.74,.56]],W=[.1,.2,.3,.2,.13,.07];
+  for(let i=0;i<N;i++){if(Math.random()<.38){const a=Math.random()*PI*2,lat=(Math.random()+Math.random()+Math.random()-1.5)*.16;v.copy(t1).multiplyScalar(Math.cos(a)).addScaledVector(t2,Math.sin(a)).multiplyScalar(Math.cos(lat)).addScaledVector(gp,Math.sin(lat));}
+    else{const u=Math.random()*2-1,a=Math.random()*PI*2,r=Math.sqrt(1-u*u);v.set(Math.cos(a)*r,u,Math.sin(a)*r);}
+    v.normalize().multiplyScalar(7000);p.set([v.x,v.y,v.z],i*3);const b=Math.pow(Math.random(),5);sz[i]=1.1+b*3.6;
+    let k=0,q=Math.random();while(q>W[k]&&k<5){q-=W[k];k++;}const br=.3+.7*Math.pow(b,.5)+Math.random()*.15;cl.set(COL[k].map(x=>x*br),i*3);ph[i]=Math.random();}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aS',new THREE.BufferAttribute(sz,1));g.setAttribute('aC',new THREE.BufferAttribute(cl,3));g.setAttribute('aP',new THREE.BufferAttribute(ph,1));
+  const m=new THREE.ShaderMaterial({uniforms:starU,transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,
+    vertexShader:`#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute float aS,aP;attribute vec3 aC;uniform float uA,uT,uPR;varying vec3 vC;
+void main(){vec3 wd=normalize(mat3(modelMatrix)*position);float ex=smoothstep(-.01,.3,wd.y);float tw=1.+.35*sin(uT*(2.+aP*5.)+aP*40.)*(1.-wd.y*.6);
+  vC=aC*uA*ex*tw*mix(.55,1.,ex);gl_PointSize=aS*uPR*(.8+.2*ex);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,
+    fragmentShader:`#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vC;void main(){
+#include <logdepthbuf_fragment>
+float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.0,r);a=a*a*.8+smoothstep(.35,0.,r)*.6;gl_FragColor=vec4(vC*a,1.);}`});
+  return new THREE.Points(g,m);})();
 stars.frustumCulled=false;scene.add(stars);
+// 달: 바다(어두운 무늬) · 크레이터가 있는 원반 + 은은한 빛무리
+(()=>{const tex=canvasTex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);const R=w*.46;g.save();g.beginPath();g.arc(w/2,h/2,R,0,PI*2);g.clip();
+    let gr=g.createRadialGradient(w*.45,h*.42,R*.1,w/2,h/2,R);gr.addColorStop(0,'#f4f1e8');gr.addColorStop(.8,'#d9d5ca');gr.addColorStop(1,'#a9a69c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    [[.38,.36,.16],[.55,.3,.12],[.6,.5,.14],[.42,.58,.1],[.33,.5,.08],[.66,.66,.07]].forEach(([x,y,r])=>{g.fillStyle='rgba(120,118,110,.42)';g.beginPath();g.ellipse(x*w,y*h,r*w,r*w*.8,x*3,0,PI*2);g.fill();});
+    for(let i=0;i<90;i++){const x=Math.random()*w,y=Math.random()*h,r=1+Math.pow(Math.random(),3)*9;g.fillStyle=`rgba(90,88,82,${.15+Math.random()*.2})`;g.beginPath();g.arc(x,y,r,0,PI*2);g.fill();g.fillStyle='rgba(255,255,250,.18)';g.beginPath();g.arc(x-r*.25,y-r*.25,r*.6,0,PI*2);g.fill();}
+    g.restore();});
+  const mm=new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:false,depthWrite:false});mm.color.setScalar(1.6);
+  const moon=new THREE.Mesh(new THREE.PlaneGeometry(210,210),mm);moon.position.set(-2600,4300,-4800).setLength(6600);moon.lookAt(0,0,0);moon.renderOrder=-9;moon.frustumCulled=false;stars.add(moon);
+  const halo=new THREE.Mesh(new THREE.PlaneGeometry(1300,1300),new THREE.MeshBasicMaterial({map:canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(200,210,230,.5)');gr.addColorStop(.12,'rgba(170,185,215,.16)');gr.addColorStop(.5,'rgba(120,140,180,.04)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}),transparent:true,blending:THREE.AdditiveBlending,fog:false,depthWrite:false}));
+  halo.position.copy(moon.position).multiplyScalar(1.01);halo.lookAt(0,0,0);halo.renderOrder=-9;halo.frustumCulled=false;stars.add(halo);stars.userData.moon=[mm,halo.material];})();
+// 별하늘 회전(북극성 축, 위도 약 37도) · 밤 정도에 따라 별 · 은하수 밝기
+const SKY_POLE=new THREE.Vector3(0,.6,-.8).normalize(),_sq=new THREE.Quaternion(),_sm4=new THREE.Matrix4();
+function skyTick(now){const nf=Math.pow(Math.max(0,Math.min(1,(.3-dayF)/.3)),1.5),gry=(typeof WXP!=='undefined'&&WXP)?Math.min(1,WXP.grey||0):0;
+  _sq.setFromAxisAngle(SKY_POLE,TOD/24*PI*2);stars.quaternion.copy(_sq);skyU.sRot.value.setFromMatrix4(_sm4.makeRotationFromQuaternion(_sq).transpose());
+  skyU.night.value=nf;skyU.grey.value=gry;skyU.uTime.value=(now*.001)%20000;starU.uA.value=nf*(1-gry*.95);starU.uT.value=(now*.001)%10000;starU.uPR.value=renderer.getPixelRatio();
+  const mo=stars.userData.moon;if(mo){mo[0].opacity=Math.min(1,nf*1.3)*(1-gry*.85);mo[1].opacity=mo[0].opacity;}}
 const sun=new THREE.DirectionalLight(0xfff0dc,2.4);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:400});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
 let DAY=true;try{DAY=localStorage.getItem('f15day')!=='0';}catch(e){}
@@ -57,7 +119,7 @@ function makeSkyEnv(){try{const s=new THREE.Scene();
   if(DAY){const sm=new THREE.MeshBasicMaterial({color:0xfff0d8});sm.color.multiplyScalar(30);const sp=new THREE.Mesh(new THREE.SphereGeometry(2.5,12,8),sm);sp.position.copy(skyU.sunDir.value).multiplyScalar(40);s.add(sp);}
   const pm=new THREE.PMREMGenerator(renderer),old=envOutside;envOutside=pm.fromScene(s,.04,.1,200).texture;pm.dispose();if(old)old.dispose();}catch(e){console.warn(e);envOutside=envTex;}}
 function setTime(day){DAY=day;try{localStorage.setItem('f15day',day?'1':'0');}catch(e){}
-  if(day){skyU.top.value.set(0x2f62a8);skyU.hor.value.set(0xc8d6e2);skyU.bot.value.set(0x7a8270);skyU.sunAmt.value=1;scene.fog.color.set(0xb4c3d2);scene.fog.near=900;scene.fog.far=8000;}
+  if(day){skyU.top.value.set(0x1c4c9a);skyU.hor.value.set(0xc8d6e2);skyU.bot.value.set(0x7a8270);skyU.sunAmt.value=1;scene.fog.color.set(0xb4c3d2);scene.fog.near=900;scene.fog.far=8000;}
   else{skyU.top.value.set(0x02040b);skyU.hor.value.set(0x121a2b);skyU.bot.value.set(0x07090d);skyU.sunAmt.value=0;scene.fog.color.set(0x0d121b);scene.fog.near=250;scene.fog.far=4200;}
   sun.visible=day;stars.visible=!day;apL.visible=flL.visible=!day;NIGHT.forEach(o=>o.visible=!day);
   mastHeadM.emissiveIntensity=day?.15:3;litMats.forEach(m=>m.emissiveIntensity=day?0:1.1);
@@ -70,7 +132,7 @@ let TOD=7,dayF=1;const TOD_RATE=12/900;
 // 시간 고정: null=자동(흐름) · day · dawn · night — 버튼으로 자동 → 낮 → 새벽 → 밤 → 자동 순서로 바뀜
 const TODLK={day:12.5,dawn:5.92,night:23},TODNM={day:'낮',dawn:'새벽',night:'밤'};let TODLOCK=null;try{const q=localStorage.getItem('f15tod');if(TODLK[q])TODLOCK=q;}catch(e){}
 function todLbl(){['tod','tod2'].forEach(i=>{const b=$(i);if(b)b.textContent=TODLOCK?`시간: ${TODNM[TODLOCK]} 고정 (바꾸기)`:`시간: 자동 · 지금 ${DAY?'낮':'밤'} (바꾸기)`;});}
-const SKY_D={top:new THREE.Color(0x2f62a8),hor:new THREE.Color(0xc8d6e2),bot:new THREE.Color(0x7a8270),fog:new THREE.Color(0xb4c3d2)},SKY_N={top:new THREE.Color(0x02040b),hor:new THREE.Color(0x121a2b),bot:new THREE.Color(0x07090d),fog:new THREE.Color(0x0d121b)},
+const SKY_D={top:new THREE.Color(0x1c4c9a),hor:new THREE.Color(0xc8d6e2),bot:new THREE.Color(0x7a8270),fog:new THREE.Color(0xb4c3d2)},SKY_N={top:new THREE.Color(0x02040b),hor:new THREE.Color(0x121a2b),bot:new THREE.Color(0x07090d),fog:new THREE.Color(0x0d121b)},
   SKY_S={top:new THREE.Color(0x34508a),hor:new THREE.Color(0xf09a52),sun:new THREE.Color(0xffa860)},SUN_W=new THREE.Color(0xfff0dc);
 function todTick(dt){TOD=TODLOCK?TODLK[TODLOCK]:(TOD+dt*TOD_RATE)%24;const el=Math.sin(PI*(TOD-6)/13),f=Math.max(0,Math.min(1,(el+.05)/.2)),tw=Math.max(0,1-Math.abs(el+.02)/.16);dayF=f;
   const u=skyU;u.top.value.copy(SKY_N.top).lerp(SKY_D.top,f).lerp(SKY_S.top,tw*.45);u.hor.value.copy(SKY_N.hor).lerp(SKY_D.hor,f).lerp(SKY_S.hor,tw*.75);u.bot.value.copy(SKY_N.bot).lerp(SKY_D.bot,f);

@@ -135,7 +135,7 @@ function distCull(){const cp=camera.position;
   if(!DC){if(!dcT0){dcT0=performance.now();return;}if(performance.now()-dcT0<6000)return;
     const ex=new Set([sky,stars]);UNITS.forEach(U=>U.J&&ex.add(U.J.g));PPL.forEach(P=>ex.add(P.g));VEH.forEach(v=>{ex.add(v.g);(v.trailers||[]).forEach(t=>ex.add(t.g));});
     DC=[];const s=new THREE.Sphere();for(const top of scene.children){if(ex.has(top)||!top.visible)continue;top.updateMatrixWorld(true);const ms=[];
-      top.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.frustumCulled||!m.visible||!m.geometry)return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();s.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);if(s.radius<25)ms.push({m,x:s.center.x,y:s.center.y,z:s.center.z,r:Math.max(.05,s.radius),h:0});});
+      top.traverse(m=>{if(!m.isMesh||m.userData._m||m.isInstancedMesh||!m.frustumCulled||!m.visible||!m.geometry)return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();s.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);if(s.radius<25)ms.push({m,x:s.center.x,y:s.center.y,z:s.center.z,r:Math.max(.05,s.radius),h:0});});
       if(ms.length)DC.push({top,p:top.position.clone(),ms});}}
   for(let i=DC.length-1;i>=0;i--){const e=DC[i];if(e.top.parent!==scene||e.top.position.distanceToSquared(e.p)>.25){e.ms.forEach(q=>{if(q.h){q.m.visible=true;q.h=0;}});DC.splice(i,1);continue;}
     for(const q of e.ms){const d=Math.hypot(q.x-cp.x,q.y-cp.y,q.z-cp.z),hide=!mapOpen&&d>220&&d>q.r*600;if(hide&&!q.h){if(!q.m.visible)continue;q.m.visible=false;q.h=1;}else if(!hide&&q.h){q.m.visible=true;q.h=0;}}}}
