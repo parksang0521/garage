@@ -191,14 +191,14 @@ function onModel(gltf){
   root.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; const m=o.material;
     if(m){ m.envMapIntensity=.8; if(/Livery/.test(m.name)){m.color.setScalar(1.45);m.envMapIntensity=1.3;}   // F-15K 도장 텍스처가 너무 어두워 그늘진 면이 시커멓게 보였음 → 실제 건쉽 그레이 톤으로 밝힘
       if(m.map) m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
-      if(m.transparent){ m.depthWrite=false; o.castShadow=false; } m.needsUpdate=true; } } });
+      if(m.transparent){ m.depthWrite=false; o.castShadow=false; glassUp(m,false); } m.needsUpdate=true; } } });
   const top=root.getObjectByName('F-15E')||root;
   [...top.children].forEach(n=>{ if(n.name==='lod'){ lodTpl=n; n.visible=false; } else if(n.name!=='airframe'){ STORE[n.name]=n; n.visible=false; } });
   jetOK=true;maybeReady();
 }
 /* ---------- 기체 도장 디테일: 패널 라인 · 얼룩(그을음 · 오일 · 빛바램) · 부위별 거칠기 · 국적 마크 ----------
    F-15K(07호 기체 원본)를 뺀 모든 기체에 셰이더로 덧입힘. 장착 셰이더(equip)가 재질을 복제해도 userData.pt로 이어 붙음 */
-const PAINT_HEAD=`varying vec3 vPO;varying vec3 vNO;uniform float uPS,uPL,uPG;float pGr=.5,pLn=0.;
+const PAINT_HEAD=`varying vec3 vPO;varying vec3 vNO;uniform float uPS,uPL,uPG;float pGr=.5,pLn=0.,pT=.5;
 float ph3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float pn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ph3(i),ph3(i+vec3(1,0,0)),f.x),mix(ph3(i+vec3(0,1,0)),ph3(i+vec3(1,1,0)),f.x),f.y),mix(mix(ph3(i+vec3(0,0,1)),ph3(i+vec3(1,0,1)),f.x),mix(ph3(i+vec3(0,1,1)),ph3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
@@ -209,22 +209,28 @@ function paintSh(sh,cfg){sh.uniforms.uPS={value:cfg[0]};sh.uniforms.uPL={value:c
    vec3 cl=vec3(1.25,1.05,1.7),q=abs(fract(P/cl)-.5),dd=(.5-q)*cl,fw=fwidth(P)+.0001,nn=abs(normalize(vNO));
    vec3 ln=(1.-smoothstep(vec3(.012),.012+fw*1.5,dd))*(1.-smoothstep(.55,.85,nn));float fade=1.-smoothstep(.04,.16,max(fw.x,max(fw.y,fw.z)));
    pLn=max(ln.x,max(ln.y,ln.z))*fade;
+   vec3 rb=(1.-smoothstep(vec3(.004),.004+fw*1.2,abs(dd-.045)))*(1.-smoothstep(.55,.85,nn));float rv=max(rb.x,max(rb.y,rb.z))*smoothstep(.32,.12,length(fract(P*13.)-.5))*fade;
+   vec3 ce=floor(P/cl);pT=fract(sin(dot(ce,vec3(12.9898,78.233,37.719)))*43758.5453);
    float streak=pn3(vec3(P.x*2.2,P.y*2.2,P.z*.18))*smoothstep(.3,-.6,vNO.y);
-   diffuseColor.rgb*=(1.-uPL*.32*pLn)*mix(1.-uPG*.2,1.+uPG*.05,pGr)*(1.-uPG*.12*streak);}`)
-    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*mix(.78,1.2,pGr)+pLn*.12,.04,1.);');}
+   diffuseColor.rgb*=(1.-uPL*.32*pLn)*mix(1.-uPG*.2,1.+uPG*.05,pGr)*(1.-uPG*.12*streak);
+   diffuseColor.rgb*=(1.-uPL*.16*rv)*(1.+(pT-.5)*.09*uPG)*mix(.94,1.03,smoothstep(-.5,.6,vNO.y));}`)
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*mix(.78,1.2,pGr)*mix(.88,1.14,pT)+pLn*.12,.04,1.);');}
 function paintMat(m,cfg){if(!m||!m.isMeshStandardMaterial||m.userData.pt||m.transparent)return;const c=m.color;if(c.r+c.g+c.b<.1&&m.roughness<.15)return;   // 유리 · 캐노피 제외
   m.userData.pt=cfg;m.extensions=Object.assign(m.extensions||{},{derivatives:true});m.onBeforeCompile=sh=>paintSh(sh,cfg);m.customProgramCacheKey=()=>'paint';m.needsUpdate=true;}
 const PAINT_CFG={f22:[1,1,.8],f35:[1,1,.9],f16:[1,1,1],b52:[.62,1,1.2],b1b:[.7,1,1],b2:[.55,.9,.8],c17:[.6,1,1],c130:[.65,1,1.2],kc330:[.6,1,.9],uh60:[1,1,1.2],ah64:[1,1,1],ch47:[.9,1,1.2]};
 // 기종별 실제 도색: F-22 두 톤 회색(FS36170/36176) · C-17 회색(FS36173) 등 — 원본 모델이 너무 밝거나 반사가 강했던 곳 보정
 function retint(n,root){root.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.userData.rt)return;m.userData.rt=1;const nm=m.name||'';
   if(n==='f22'){if(/^ac3dmat1(2|3)?(\.|$)/.test(nm)){m.color.set(/13/.test(nm)?0x6f777e:0x7f878e);m.metalness=.28;m.roughness=.46;}
-    else if(/Gear/.test(nm)){m.color.set(0xd2d4d2);m.roughness=.45;m.metalness=.25;}else if(/Nozzle/.test(nm)){m.color.set(0x5d5952);m.roughness=.5;m.metalness=.65;}else if(/Inner_Side/.test(nm)){m.color.set(0x8e949a);m.roughness=.6;m.metalness=.15;}}
+    else if(/Gear/.test(nm)){m.color.set(0xd2d4d2);m.roughness=.45;m.metalness=.25;}else if(/Nozzle/.test(nm)){m.color.set(0x4a463f);m.roughness=.42;m.metalness=.75;}else if(/Inner_Side/.test(nm)){m.color.set(0x8e949a);m.roughness=.6;m.metalness=.15;}
+    if(/Gear|Nozzle|Inner_Side/.test(nm)){m.transparent=false;m.opacity=1;m.depthWrite=true;}}   // 2026-12-09: 원본 모델에서 반투명(55%)으로 들어와 착륙장치 · 노즐이 비쳐 보였음
   else if(n==='c17'&&m.map){m.color.set(0xa7adb3);m.roughness=.62;m.metalness=.18;}
   else if(n==='f16'&&m.map){m.color.setRGB(.7,.73,.76);m.roughness=.55;m.metalness=.22;}   // F-16: 실제 두 톤 회색(FS36270 · 36375) — 원본 텍스처가 하얗게 떠 보였음
   else if(n==='f35'){if(/ac3dmat6/.test(nm)){m.emissive.set(0x22ff44);}else if(/ac3dmat3/.test(nm)){m.emissive.set(0xff2a1a);}else if(m.map){m.roughness=.62;m.metalness=.22;}}
   else if((n==='b2'||n==='b1b')&&m.map){m.roughness=.6;m.metalness=.2;}
   else if(n==='b52'&&m.map){m.roughness=.66;m.metalness=.22;}
-  if(m.map)m.envMapIntensity=.7;});});}
+  if(m.map)m.envMapIntensity=.7;if(m.transparent)glassUp(m,n==="f22"||n==="f35");});});}
+// 캐노피 유리: 하늘이 비치는 강한 반사 + 살짝 짙은 색. F-22 · F-35는 실제처럼 금빛(레이더 반사 줄이는 금속 코팅) 틴트
+function glassUp(m,gold){const c=m.color;if(!(c.r+c.g+c.b<.35&&m.roughness<.12))return;m.color.set(gold?0x150f04:0x0b1216);m.roughness=.03;m.metalness=gold?.45:.25;m.envMapIntensity=gold?2.2:2.2;m.opacity=Math.max(m.opacity,gold?.82:.5);m.needsUpdate=true;}
 // 국적 마크: 태극 원형(대한민국 공군) · 성조 휘장(미 공군, 저시인성 회색)
 const INS={};
 function insTex(k){if(INS[k])return INS[k];const low=/low/.test(k),us=/^us/.test(k);
