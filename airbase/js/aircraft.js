@@ -123,8 +123,8 @@ function initUnits(lod,F){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]],f22ab=[[.55
   const add=(no,ty,side,grp,home,label)=>{const J=mk(ty);J.home=home;J.type=ty;if(ty!=='f18')setLoadout(J.g,ty,ty==='f15e'||ty==='f16'?'TR':'NONE');if(ty==='f35')insPut(J.g.children[0],'f35',grp==='AE'?'uslow':'roklow');regFlightJet(J,ty);const U={no,type:ty,side,grp,J,F:null,label};J.U=U;J.cs=no;UNITS.push(U);parkPose(J,home);};
   for(const S of HAS)add(S.no+'호','f15e','H',S.loop==='W'?'H1':'H2',{sh:S,dep:hasDep(S),arr:{ex:400,tail:hasTail(S)},tow:{c:[S.x,S.z],hd:S.hd}},`${S.no}호 엄체호`);
   for(const S of WHAS)add(S.no+'호','f15e','H','H3',{sh:S,dep:whDep(S),arr:{ex:400,tail:whTail(S)},tow:{c:[S.x,S.z],hd:0}},`${S.no}호 엄체호 (서쪽)`);
-  const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&ty!=='f18'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:grp==="AW"?apDep(x,108):grp==="AC"?dgDep(x,92):apDep(x,100),arr:{ex:1388,tail:grp==="AW"?apTail(x,20):grp==="AC"?dgTail(x,92,90,58):aeTail(x)}},`${nm} ${i+1}번`);});
-  ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 F-35 차양');ap(APRON_C,'AC','F-22 랩터 차양');
+  const ap=(L,grp,nm)=>L.forEach(([x,ty],i)=>{if(ty!=='f15e'&&ty!=='f18'&&!F(ty))return;add(`${{AW:'서',AE:'동',AC:'랩'}[grp]}${i+1}`,ty,'A',grp,{x,dep:grp==="AW"?apDep(x,108):grp==="AC"?apDep(x,92):apDep(x,100),arr:{ex:1388,tail:grp==="AW"?apTail(x,20):grp==="AC"?hgTail(x,92,90,58):aeTail(x)}},`${nm} ${i+1}번`);});
+  ap(APRON_W,'AW','서쪽 주기장');ap(APRON_E,'AE','동쪽 F-35 차양');ap(APRON_C,'AC','F-22 랩터 격납고');
   if(F('f16'))TWINS.forEach(T=>T.bays.forEach(b=>add(b.no,'f16','A','HS',{bh:b.H,dep:b.dep,arr:{side:'S',lcS:true,tail:b.tail},tow:{c:[b.wx,b.wz],hd:T.th}},`쌍둥이 격납고 ${b.no} (단지 ${+b.no.slice(1)>14?2:1})`)));
   if(F('f35'))FDOME.forEach(S=>add('F'+S.no.padStart(2,'0'),'f35','H','HF',{sh:S,dep:S.dep,arr:{side:'S',lcS:true,tail:S.tail},tow:{c:[S.x,S.z],hd:S.hd}},`F-35 엄체호 ${S.no}호 (단지 ${+S.no>8?2:1})`));MKJ=mk;}
 let MKJ=null;

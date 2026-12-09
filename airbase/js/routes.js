@@ -77,6 +77,8 @@ function hasTurn(S){const L=FZ+FT;return [[0,L+26,4],[0,L+20,1.2]].map(([x,z,v])
 // 대각선 차양(기수 남서쪽): 앞으로 바로 나가 평행 유도로로 · 귀환은 동쪽 기둥(col)에서 뒤쪽 통로(lane)로 올라가 서쪽으로 가다 45° 꺾어 뒤에서 들어옴
 const dgDep=(x,cz)=>(o={})=>depNorth([[x,cz,2],[x-14,cz+14,4],[x-26,cz+30,5],[x-40,TWZ,8],[-1373,TWZ,15]],o);
 function dgTail(x,cz,col,lane){const xi=x+cz-lane,P=[[1388,TWZ+12,8],[1388,TWZ,7],[col+14,TWZ,13],[col,TWZ-14,6],[col,lane+14,5],[col-14,lane,5]];if(xi+14<col-16)P.push([xi+14,lane,4]);P.push([xi,lane,3.5],[x+14,cz-14,3],[x,cz,1.2]);return polyV(P,8).slice(1);}
+// 반원형 격납고(기수 남쪽, 앞뒤 뚫림): 앞으로 바로 출격 · 귀환은 동쪽 기둥(col)에서 뒤쪽 통로(lane)로 올라가 서쪽으로 가다 뒤에서 곧장 들어옴
+function hgTail(x,pz,col,lane){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[col+14,TWZ,13],[col,TWZ-14,6],[col,lane+14,5],[col-14,lane,5],[x+16,lane,4],[x,lane+16,3],[x,pz-12,2.5],[x,pz,1.2]],8).slice(1);}
 const apDep=(x,pz=108)=>(o={})=>depNorth([[x,pz,2],[x,128,6],[x,TWZ,8],[-1373,TWZ,15]],o);
 function aeTail(x){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[662,TWZ,13],[650,TWZ-14,6],[650,98,5],[640,82,4],[x+15,82,5],[x+5,85,3.5],[x,93,3],[x,100,1.2]],7).slice(1);}
 function apTail(x,h=30,pz=108){return polyV([[1388,TWZ+12,8],[1388,TWZ,7],[x+h+12,TWZ,13],[x+h,TWZ-14,6],[x+h,pz-16,5],[x+h-10,pz-26,4],[x+4,pz-24,3.5],[x,pz-14+(pz<108?4:4),3],[x,pz,1.2]],8).slice(1);}
