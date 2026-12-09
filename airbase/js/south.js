@@ -107,8 +107,6 @@ function saLink(x0,z0,x1,z1,w=2.4){const m=M(0x868b82,.75,.3,{map:saMetT}),r=M(0
   const rmM=M(0xffffff,.85,.05,{map:rt}),rfM=M(0x6d6a64,.9,0),G=new THREE.Group();G.position.set(cx,0,cz);G.rotation.y=ry;scene.add(G);
   box(L,Hd,Dd,[M(0xd7d0c0,.85,.05),M(0xd7d0c0,.85,.05),rfM,rfM,rmM,rmM],0,Hd/2,0,G);box(L+.8,.5,Dd+.8,rfM,0,Hd+.25,0,G);box(L*.7,.3,3.2,M(0x3a4046,.5,.5),0,3.2,-Dd/2-1.6,G);
   for(let k=0;k<6;k++)box(.25,3.1,.25,steelM,-L*.33+k*L*.132,1.55,-Dd/2-3,G);
-  const st=canvasTex(1024,128,(g,w,h)=>{g.fillStyle='#14233a';g.fillRect(0,0,w,h);g.fillStyle='#e9c75a';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('남쪽 알러트 대기실 · 스톰 / 번개',w/2,86);});
-  const sgn=new THREE.Mesh(new THREE.PlaneGeometry(22,2.6),new THREE.MeshBasicMaterial({map:st}));sgn.position.set(0,Hd+1.6,-Dd/2-.2);sgn.rotation.y=PI;G.add(sgn);box(22.4,3,.25,rfM,0,Hd+1.6,-Dd/2,G);
   shadows(G);for(let k=0;k<=12;k++){const t=k/12,px=A[0]+(B[0]-A[0])*t,pz=A[1]+(B[1]-A[1])*t;extBoxes.push([px-4,px+4,pz-4,pz+4]);}
   box(12,Hd,8,M(0xd7d0c0,.85,.05),-1488,Hd/2,648.2);box(12.6,.5,8.6,rfM,-1488,Hd+.25,648.2);extBoxes.push([-1494,-1482,644.2,652.2]);
   box(8,Hd,12,M(0xd7d0c0,.85,.05),-1387,Hd/2,708);box(8.6,.5,12.6,rfM,-1387,Hd+.25,708);extBoxes.push([-1391,-1383,702,714]);}
