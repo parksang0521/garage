@@ -3,12 +3,13 @@ function poseAt(m,s,dt,vAct){const P=m.path,L=P[P.length-1][4];if(!m.loop)s=Math
   const p=pathAt(P,s,m.o),v=vAct??p[3],k=p[2]>5?40:8;
   const a=pathAt(P,m.loop?s+k:Math.min(L-1e-3,s+k),{}),b=pathAt(P,m.loop?s-k:Math.max(0,s-k),{});
   const dx=a[0]-b[0],dz=a[1]-b[1],hd=Math.hypot(dx,dz),hdg=hd>.5?Math.atan2(dx,dz):(m.hdg??0);
-  const pitch=-Math.atan2(a[2]-b[2],Math.max(hd,1))-(p[2]>.5&&p[2]<60&&v>60?.12:0);
-  let dh=hdg-(m.hdg??hdg);dh=Math.atan2(Math.sin(dh),Math.cos(dh));const tb=p[2]>20&&dt>0?Math.max(-1.35,Math.min(1.35,-dh/dt*v/9.8)):0;m.bank=(m.bank||0)*.92+tb*.08;m.hdg=hdg;
+  const sl=Math.atan2(a[2]-b[2],Math.max(hd,1));let pitch=-sl-(p[2]>(m.fgt?.01:.5)&&p[2]<60&&v>60?(sl>0?Math.min(.12,Math.max(0,.26-sl)):.12):0);   // 2026-12-09: 상승 경로가 이미 가파르면 기수를 더 들지 않음 → 이륙 뒤 자세가 휙 바뀌지 않음
+  if(m.fgt&&dt>0){if(p[2]<=.01&&(m.alt??0)>1e-4&&v>45)m.nw=0;if(m.nw!=null){if(p[2]>.01)m.nw=null;else{m.nw+=dt;const f=m.nw<5.5?1:Math.max(0,1-(m.nw-5.5)/2.2);pitch=-.15*f;if(!f)m.nw=null;}}}   // 2026-12-09: 전투기 착륙 — 뒷바퀴만 닿은 채 기수를 들고 달리다(에어로브레이킹) 활주로 중간쯤에서 앞바퀴를 내림
+  let dh=hdg-(m.hdg??hdg);dh=Math.atan2(Math.sin(dh),Math.cos(dh));const tb=p[2]>20&&dt>0?Math.max(-1.35,Math.min(1.35,Math.atan(-dh/dt*v/9.8))):0;m.bank=(m.bank||0)*.92+tb*.08;m.hdg=hdg;
   const pt=(dt>0&&m.pt!=null&&Math.abs(pitch-m.pt)<.6)?m.pt+(pitch-m.pt)*Math.min(1,dt*1.8):pitch;m.pt=pt;   // 자세를 천천히 바꿈: 접지 뒤 기수가 툭 떨어지지 않음
   let gx=0,gy=0,gr=0,gw=0;if(WXNOW==='wind'&&dt>0&&p[2]>1.2&&p[2]<450&&(m.alt??p[2])>=p[2]-.02){const T=performance.now()/1000+(m.ph||(m.ph=Math.random()*100)),k=Math.min(1,(p[2]-1.2)/30)*Math.min(1,(450-p[2])/150);   // 2026-12-08: 바람 부는 날 착륙 접근 중 돌풍에 흔들림 (접지 직전엔 잦아듦)
     gr=k*(.11*Math.sin(T*1.7)+.06*Math.sin(T*4.1+1.3));gw=k*.04*Math.sin(T*1.1+.7);gx=k*(1.8*Math.sin(T*.8+2.1)+.5*Math.sin(T*2.9));gy=k*(.6*Math.sin(T*2.3)+.3*Math.sin(T*5.3+.4));}
-  m.g.position.set(p[0]+gx*Math.cos(hdg),p[2]+gy,p[1]-gx*Math.sin(hdg));m.g.rotation.order='YXZ';m.g.rotation.set(pt,hdg+gw,m.bank+gr);
+  m.g.position.set(p[0]+gx*Math.cos(hdg),p[2]+gy,p[1]-gx*Math.sin(hdg));m.g.rotation.order='YXZ';m.g.rotation.set(pt,hdg+gw,m.bank+gr);if(m.nw!=null&&pt<0)m.g.position.y+=Math.sin(-pt)*(m.gz||2.5);
   const acc=dt>0?(v-(m.v??v))/dt:0,clb=dt>0?(p[2]-(m.alt??p[2]))/dt:0;m.v=v;m.alt=p[2];
   m.abT=((v>6&&acc>2.5&&p[2]<5)||(clb>8&&v>60&&p[2]<1400))?1.2:Math.max(0,(m.abT||0)-dt);
   m.ab.forEach(c=>{c.visible=m.abT>0;c.scale.setScalar(.8+Math.random()*.4);});
@@ -38,7 +39,10 @@ function runwayRun(w,z,heavy,lo,vlo,fromN){const s=fromN?-1:1;
   if(heavy){w.push([-1388,z+s*16,0,5],[-1374,z+s*4,0,5],[-1352,z,0,5],[-1336,z,0,6]);const iLU=w.length-1;
     w.push([lo,z,0,vlo],[lo+650,z,70,vlo+16],[lo+2400,z-150,420,vlo+45]);const iAir=w.length-1;w.push([lo+8000,RWZ-700,1500,150],[lo+16000,RWZ-1500,3200,185]);return {iLU,iAir};}
   w.push([-1388,z+s*14,0,7],[-1376,z,0,8],[-1355,z,0,10],[-1340,z,0,13]);const iLU=w.length-1;
-  w.push([-960,z,0,80],[-700,z,38,100],[150,z,360,150]);const iAir=w.length-1;w.push([2000,RWZ-150,1100,200],[5200,RWZ-650,2600,240],[9400,RWZ-1300,4000,260]);return {iLU,iAir};}
+  return {iLU,...fClimb(w,z)};}
+// 2026-12-09 전투기 이륙: 이륙 지점부터 같은 상승각(G)으로 활주로 위를 곧게 올라가다 활주로 끝(x 1400)에서 왼쪽(북쪽)으로 부드럽게 선회 → 북쪽으로 곧게 뻗은 뒤 자유 비행으로 넘김(iKin)
+function fClimb(w,z,xl=-960,vl=80){const G=.27,XE=1400,R=1300,a0=(XE-xl)*G,aL=a0+PI/2*R*G;w.push([xl,z,0,vl],[XE,z,a0,150]);const iAir=w.length-1;
+  w.push(...arc(XE,z-R,R,PI/2,0,a0,150,48,aL,170),[XE+R,z-R-2500,aL+2500*G,195]);const iKin=w.length-1;w.push([XE+R,z-R-9000,aL+9000*G,240]);return {iAir,iKin};}
 const firstIdx=(w,f)=>{for(let i=0;i<w.length;i++)if(f(w[i]))return i;return Math.max(0,w.length-1);};
 // 북쪽(전투기 · 수송기): raw는 [-1373,TWZ]로 끝나는 택싱 경로(x,z,속도)
 function idxNear(w,x,z){let b=0,bd=1e9;w.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;b=i;}});return b;}
@@ -55,7 +59,7 @@ function depNorth(raw,o={}){const B=raw.slice(0,-1).map(p=>p.slice(0,3)),fs=!!o.
     if(rw==='R'){iX=iTo;w.push([-1388,RWZ,0,6],[-1388,RWZ+RWW/2+14,0,7],[-1388,RWZ2-RWW/2-14,0,6]);iTo=w.length-1;}}
   const iM=firstIdx(w,p=>p[0]<-1100&&p[1]>TWZ+4);
   const toL=fs&&o.rwT==='L'&&iX>=0,z=toL?RWZ:rw==='R'?RWZ2:RWZ,R=runwayRun(w,z,!!o.heavy,o.lo,o.vlo,!south);
-  return {w,iM,iLC,iX,iTo,iH:iTo,iLU:R.iLU,iAir:R.iAir,iDoor:o.iDoor??-1,rwz:z,rwx:toL?RWZ2:(rw==='R'&&!fs?RWZ:null),lcz,slot,cross2,big:!!o.big};}
+  return {w,iM,iLC,iX,iTo,iH:iTo,iLU:R.iLU,iAir:R.iAir,iKin:R.iKin,iDoor:o.iDoor??-1,rwz:z,rwx:toL?RWZ2:(rw==='R'&&!fs?RWZ:null),lcz,slot,cross2,big:!!o.big};}
 
 // 남쪽(폭격기): raw는 [-1373,NTWZ]로 끝남. 13R은 바로 정렬, 13L은 13R을 건너서
 function depSouth(raw,o={}){if(o.lc)return depNorth(raw,{...o,fromS:true,heavy:true,big:true,rwT:o.rw||'R'});   // 폭격기: 남쪽 라스트 찬스 구역에서 점검 뒤 이륙
@@ -64,7 +68,7 @@ function depSouth(raw,o={}){if(o.lc)return depNorth(raw,{...o,fromS:true,heavy:t
   const iM=firstIdx(w,p=>p[0]<-1360),iH=w.length-1;let iX=-1,iTo=iH;
   if(rw==='L'){iX=iH;w.push([-1388,RWZ2,0,5],[-1388,RWZ+RWW/2+16,0,4]);iTo=w.length-1;}
   const z=rw==='L'?RWZ:RWZ2,R=runwayRun(w,z,true,o.lo,o.vlo,false);
-  return {w,iM,iLC:-1,iX,iTo,iH:iTo,iLU:R.iLU,iAir:R.iAir,iDoor:o.iDoor??-1,rwz:z,rwx:rw==='L'?RWZ2:null};}
+  return {w,iM,iLC:-1,iX,iTo,iH:iTo,iLU:R.iLU,iAir:R.iAir,iKin:R.iKin,iDoor:o.iDoor??-1,rwz:z,rwx:rw==='L'?RWZ2:null};}
 // 엄체호: 진입로 → 고리 유도로(한 방향) → 유도선 서쪽 → 서쪽 끝 연결로(-1120) → 평행 유도로
 function hasRaw(S){const Rd=LOOPS[S.loop],J=S.J,c=shW(S,0,0),d=shW(S,0,FZ+FT+3),P=[[c[0],c[1],2],[d[0],d[1],4],[S.A[0],S.A[1],6],[J.q[0],J.q[1],7]];
   for(let i=J.i+1;i<Rd.length-1;i++)P.push([Rd[i][0],Rd[i][1],9]);const xe=Rd[Rd.length-1][0];P.push([xe,62,8],[xe,TWZ-14,7],[xe-14,TWZ,9],[-1373,TWZ,15]);return P;}

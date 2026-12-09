@@ -13,7 +13,7 @@ const NIGHT=[];
 {const pool=[],pole=[],head=[],glow=[];const L=(x,z,r)=>pool.push([x,.06,z,0,r]);const Pl=(x,z,h=16)=>{pole.push([x,h/2,z,0,1,h/18]);head.push([x,h,z]);glow.push(x,h-.3,z);};
   for(const S of SHELTERS){const q=shW(S,0,FZ+FT+13);L(q[0],q[1],27);const p=shW(S,-((S.lw||LEAF)+LEAF/2+2.2),FZ+FT+2.5);Pl(p[0],p[1],12);}
   for(const [x] of APRON_W){L(x,108,24);Pl(x,74);}
-  for(const [x] of[...APRON_C,...APRON_E])L(x,93,17);
+  for(const [x] of APRON_E)L(x,93,17);   // 2026-12-09: F-22 격납고 안 조명은 없앰
   for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<110)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
   for(let x=-880;x<=-260;x+=70){L(x,720,26);glow.push(x,17.7,720);}
   for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505,-390])L(x,BZ-6,30);

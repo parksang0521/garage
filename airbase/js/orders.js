@@ -34,8 +34,8 @@ function initAlertFlights(){const fab=[[.62,1.9,-9.4],[-.62,1.9,-9.4]];if(!alert
     const L=[];for(const [x,z] of[[-1470,192],[-1450,172],[-1430,152],[-1410,132],[-1390,112],[-1440,216],[-1420,228],[-1404,236]])L.push([x,.17,z]);inst(lampGeo,bl,L);}}
 const ALERTF=[],aw=(a,b)=>{const q=alertG.localToWorld(new THREE.Vector3(a,0,b));return [q.x,q.z];};
 // 비상출격 택싱: 빠른 택싱 → 활주로 끝에 들어서는 대로 정지 없이 맥스 애프터버너 (13L 서쪽 끝에서 바로 진입)
-const alertDep=i=>()=>{const lx=ALERT_X[i];return {rwz:RWZ,iTo:6,w:[[...aw(lx,0),0,2],[...aw(lx,8),0,6],[...aw(lx,24),0,9],[...aw(lx*.4,36),0,9],[...aw(0,46),0,10],[-1406,166,0,11],[-1392,194,0,10],[-1388,228,0,9],
-  [-1378,RWZ,0,9],[-1362,RWZ,0,11],[-1345,RWZ,0,13],[-930,RWZ,0,78],[-620,RWZ,30,98],[200,RWZ,240,140],[2200,RWZ-150,820,190],[5600,RWZ-650,2100,240],[9800,RWZ-1300,3600,260]],iM:4,iH:6,iLU:10,iAir:13,iDoor:3};};
+const alertDep=i=>()=>{const lx=ALERT_X[i],w=[[...aw(lx,0),0,2],[...aw(lx,8),0,6],[...aw(lx,24),0,9],[...aw(lx*.4,36),0,9],[...aw(0,46),0,10],[-1406,166,0,11],[-1392,194,0,10],[-1388,228,0,9],
+  [-1378,RWZ,0,9],[-1362,RWZ,0,11],[-1345,RWZ,0,13]];const C=fClimb(w,RWZ,-930,78);return {rwz:RWZ,iTo:6,w,iM:4,iH:6,iLU:10,iAir:C.iAir,iKin:C.iKin,iDoor:3};};
 const alertTail=i=>{const lx=ALERT_X[i];return [[-1290,TWZ,0,12],[-1384,TWZ,0,7],[...aw(0,52),0,6],[...aw(0,46),0,6],[...aw(lx*.4,36),0,5],[...aw(lx,31),0,3],[...aw(lx,25),0,1.2]];};   // 입구 앞에 기수를 안쪽으로 두고 정지 → 토잉카가 돌려서 후진 주기
 function orderScramble(F){if(!F||F.st!=='park'||CTRL.crash)return;if(F.jets.some(J=>J.svc)){toast(`${F.cs} 편대는 재급유 · 재무장 중 — 끝나야 출격 가능`);return;}
   if(F.half&&!F.allJ&&F.jets.length===4){F.allJ=F.jets;F.jets=F.jets.slice(0,2);F.order=F.jets.slice();}   // 2기만 출격: 3 · 4번기는 격납고에 그대로

@@ -194,7 +194,7 @@ const OPDEF=[
     need:[{m:'STRIKE',t:['b2'],n:1,l:'B-2 스텔스 폭격기'},{m:'ESC',t:['f22'],n:2,l:'F-22 호위 2기 이상'},{m:'TNK',t:['kc330'],n:1,l:'공중급유기 (선택)',opt:true}]}];
 /* ---- 작전 (합참의장이 직접 구성): 작전 유형 · 표적(목적지) 지정 → 편대 패키지 구성 → 작전 개시 → 결과 판정 */
 const TARGETS=[];   // 캠페인(campaign.js)이 아직 파괴되지 않은 적 기지로 채움
-const TRN_DESTS=[{x:-46000,z:-34000,name:'원주 기지'},{x:-30000,z:-52000,name:'전방 기지 (철원)'},{x:42000,z:-20000,name:'강릉 기지'}];
+const TRN_DESTS=[{x:-38000,z:40000,name:'대구 기지'},{x:-12000,z:56000,name:'후방 보급창 (부산)'},{x:40000,z:30000,name:'포항 기지'}];   // 2026-12-09: 수송 임무는 모두 기지 남쪽(후방)으로
 const OPTYPE={STRIKE:{n:'적 표적 타격',ic:'💥',roles:['STRIKE','ESC','TNK','CAP'],main:'STRIKE',tgt:true},
   CAP:{n:'전투초계 (공중 방어)',ic:'🛡',roles:['CAP','CAPR','TNK'],main:'CAP'},
   CAPR:{n:'CAP 공중급유 (초계기 연료 보급)',ic:'⛽',roles:['CAPR','ESC'],main:'CAPR'},

@@ -111,7 +111,7 @@ function depSeq(F){const ord=F.order;ord.forEach(J=>J.dseq=++DSEQ);
 function startDep(F){F.st='dep';F.t=0;F.req=null;F.clr={cross:false,toF:false,crossL:false,crossR:false};F.goCmd=false;F.lcGo=false;const ord=F.order;
   ord.forEach((J,k)=>{const sp=J.home;J.sp=sp;J.k=k;J.el=k>>1;J.cs=F.cs+(k+1);const D=sp.dep(depOpts(F,k));J.m.path=tTable(mkPath(D.w));J.m.o={};J.m.loop=false;J.s=0;J.v=0;J.done=false;J.air=false;J.kin=false;J.doorShut=false;J.act=true;J.g.visible=true;J.R=null;J.lastReq=null;
     J.rwz=D.rwz??RWZ;J.rwx=D.rwx??null;J.lcDone=false;J.lcPh=0;J.lcArr=false;J.lcZ=D.lcz||null;J.lcSlot=D.slot??-1;J.cross2=!!D.cross2;J.lcBig=!!D.big;J.goCall=false;J.uid=J.uid||(++UIDN);ladder(J,false);
-    const P=J.m.path;J.Tm=tAtS(P,P.ws[D.iM]);J.sX=D.iX!=null&&D.iX>=0?P.ws[D.iX]:-1;J.sTo=P.ws[D.iTo??D.iH];J.sH=J.sTo;J.sLU=P.ws[D.iLU];J.sAir=P.ws[D.iAir];J.sKin=P.ws[D.iAir+1];J.sDoor=P.ws[D.iDoor??3];J.sLC=D.iLC!=null&&D.iLC>=0?P.ws[D.iLC]:-1;
+    const P=J.m.path;J.Tm=tAtS(P,P.ws[D.iM]);J.sX=D.iX!=null&&D.iX>=0?P.ws[D.iX]:-1;J.sTo=P.ws[D.iTo??D.iH];J.sH=J.sTo;J.sLU=P.ws[D.iLU];J.sAir=P.ws[D.iAir];J.sKin=P.ws[D.iKin??D.iAir+1];J.sDoor=P.ws[D.iDoor??3];J.sLC=D.iLC!=null&&D.iLC>=0?P.ws[D.iLC]:-1;
     J.gates=[...(J.sLC>=0?[{s:J.sLC,id:"lc",ok:()=>J.lcDone&&F.lcGo&&lcPrevOut(ord,k)}]:[]),
       ...(J.sX>=0?[{s:J.sX,id:'cross',ok:()=>F.clr.cross&&crossFree(J.rwx,F,-1388)&&!arrShort(J.rwx)&&!depRollZ(J.rwx,F)&&(!J.cross2||(crossFree(RWZ2,F,-1388)&&!arrShort(RWZ2)&&!depRollZ(RWZ2,F)))}]:[]),
       {s:J.sTo,id:'to',ok:()=>F.clr.toF&&!flightRolling(F,J)&&!depRollZ(J.rwz,F)&&(F.alert||(rwyFree(J.rwz,F)&&!arrShort(J.rwz)))},
@@ -145,10 +145,14 @@ function startRet(F){F.st='ret';F.t=0;F.req=null;F.clr.crossL=false;F.clr.crossR
     J.m.o={};J.done=false;J.opened=false;J.landClr=false;J.landed=false;J.baseCall=false;J.brk=false;J.act=true;J.g.visible=true;J.uid=J.uid||(++UIDN);J.gates=crossGates(J,R);poseAt(J.m,0,0,J.v);});}
 // ---- 자동 관제
 // 편대 안에서 앞뒤가 바뀌어도(라스트 찬스 칸이 먼저 비는 등) 제일 앞선 기체 기준으로 허가
+const rwyFreeA=(z,F)=>!ACT.some(Q=>Q.F!==F&&onRwy(Q,z)&&Q.x<-650);   // 비상출격용: 이륙 활주 구간(서쪽 끝 ~ x -650)만 비어 있으면 됨
+function scrGA(z,F){for(const G of FLIGHTS){if(G===F)continue;for(const J of G.order){if(J.landed||J.kin||!J.R||!J.m||(J.rwz||RWZ2)!==z||J.s<J.m.path.ws[J.R.iBase]-1500||(J.gaT&&SIMT-J.gaT<30))continue;
+  J.gaT=SIMT;radio('관제탑',`${J.cs}, 비상출격 우선. 복행하라. 이륙 끝나면 다시 착륙 허가.`);goAround(J);}}}
 function autoDep(F){const c=F.clr,ord=F.order;
   const X=ord.find(J=>!J.air&&!J.kin&&J.sX>=0&&J.s>=J.sX-30&&J.s<J.sX+5);
   if(!c.cross&&X&&crossFree(X.rwx,F,-1388)&&!arrShort(X.rwx)&&!depRollZ(X.rwx,F))clrCross(F,true);
   const T=ord.find(J=>!J.air&&!J.kin&&J.s>=J.sTo-(F.alert?260:45)&&(F.alert||(J.lcDone&&F.lcGo)||J.sLC<0));
+  if(!c.toF&&T&&F.alert){scrGA(T.rwz,F);if(rwyFreeA(T.rwz,F))clrTakeoff(F,true);return;}   // 2026-12-09: 비상출격이 최우선 — 내려오는 기체는 복행시키고, 활주로 먼 끝(이륙 지점 너머)에 있는 기체는 기다리지 않음
   if(!c.toF&&T&&rwyFree(T.rwz,F)&&!depRollZ(T.rwz,F)&&!arrShort(T.rwz)&&(F.alert||T.rwz!==RWZ||!scrPending(F)))clrTakeoff(F,true);}
 // 같은 편대에서 지금 활주로에 들어가 이륙 활주 중인 기체가 있으면 다음 기체는 정지선에서 기다림 (한 대씩)
 // 편대 안 이륙 간격: 앞 기체가 활주를 시작(애프터버너 점화)하면 바로 다음 기체가 활주로에 들어섬 (폭격기는 기존대로 길게)
@@ -179,8 +183,9 @@ function gndDeconf(){const G=[];
 function buildAct(){ACT=[];for(const F of FLIGHTS)for(const J of F.jets){if(!J.act||!J.g.visible)continue;const p=J.g.position;ACT.push({J,F,x:p.x,z:p.z,alt:p.y,v:J.v||0,cs:J.cs});}}
 
 /* ---------- 공중: 자유 비행(속도 · 선회율 · 상승률 한계) ---------- */
-function kinInit(J){const g=J.g,m=J.m;J.K={x:g.position.x,y:g.position.y,z:g.position.z,hd:m.hdg??PI/2,v:J.v||180,vy:(J.v||180)*.3,rate:0,bank:m.bank||0};J.kin=true;J.air=true;
-  const ty=J.type||J.F.ac;J.bmax=BOMBER_T.has(ty)?.55:1.15;J.vMax=BOMBER_T.has(ty)?235:(ty==='f15e'?300:320);J.accMax=BOMBER_T.has(ty)?2:5.5;J.vyMax=BOMBER_T.has(ty)?18:85;}
+const FGT_NW=new Map([['f22',2.6],['f35',2.6],['f16',2],['f15e',2.1]]);   // 2026-12-09: 착륙 때 앞바퀴를 늦게 내리는 기종 · 기체 중심에서 뒷바퀴까지 거리(m, 기수 들 때 회전축)
+function kinInit(J){const g=J.g,m=J.m;J.K={x:g.position.x,y:g.position.y,z:g.position.z,hd:m.hdg??PI/2,v:J.v||180,vy:(J.v||180)*Math.tan(Math.max(0,Math.min(.5,-(m.pt||0)))),rate:0,bank:m.bank||0};J.kin=true;J.air=true;   // 2026-12-09: 경로 비행 때 상승각 그대로 이어받음 (예전엔 넘겨받는 순간 기수가 휙 들림)
+  const ty=J.type||J.F.ac;m.fgt=FGT_NW.has(ty);m.gz=FGT_NW.get(ty);J.bmax=BOMBER_T.has(ty)?.55:1.15;J.vMax=BOMBER_T.has(ty)?235:(ty==='f15e'?300:320);J.accMax=BOMBER_T.has(ty)?2:5.5;J.vyMax=BOMBER_T.has(ty)?18:85;}
 const mkW=(p,lf=-1,adv=700,i=0)=>({p,lf,adv,i,lap:0});
 function track(cx,cz,hl,r,alt,v,n=7){const W=[];for(let i=0;i<=n;i++){const a=PI/2-PI*i/n;W.push([cx+hl+r*Math.cos(a),cz+r*Math.sin(a),alt,v]);}
   for(let i=0;i<=n;i++){const a=-PI/2-PI*i/n;W.push([cx-hl+r*Math.cos(a),cz+r*Math.sin(a),alt,v]);}return W;}
@@ -203,8 +208,9 @@ function navT(J){const K=J.K;
 function airStep(J,dt){const K=J.K;let [tx,tz,ty,tv]=navT(J);const bmax=J.nav==='circ'?1.35:J.bmax;
   const des=Math.atan2(tx-K.x,tz-K.z);let dh=des-K.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
   const mr=9.8*Math.tan(bmax)/Math.max(K.v,60),rt=Math.max(-mr,Math.min(mr,dh*.9));K.rate+=(rt-K.rate)*Math.min(1,dt*1.6);K.hd+=K.rate*dt;
-  for(const Q of J.F.jets){if(Q===J||!Q.kin)continue;const d=Math.hypot(Q.K.x-K.x,Q.K.y-K.y,Q.K.z-K.z);if(d<70)ty+=(K.y>=Q.K.y?1:-1)*80;}
-  const vyT=Math.max(-50,Math.min(J.vyMax,(ty-K.y)*.12));K.vy+=(vyT-K.vy)*Math.min(1,dt*.8);K.y=Math.max(150,K.y+K.vy*dt);
+  for(const G of FLIGHTS)for(const Q of G.jets){if(Q===J||!Q.kin||!Q.K||Q.hid)continue;const dx=K.x-Q.K.x,dy=K.y-Q.K.y,dz=K.z-Q.K.z,d=Math.hypot(dx,dy,dz);if(d<(G===J.F?70:160))ty+=(dy>=0?1:-1)*(G===J.F?80:150);   // 2026-12-09: 다른 편대(호위기끼리 등)와도 고도를 벌림
+    if(d<45&&d>.01){const h=Math.hypot(dx,dz)||1,pu=Math.min(1,(45-d)*dt*.6);K.x+=dx/h*pu;K.z+=dz/h*pu;K.y+=(dy>=0?1:-1)*pu;}}   // 아주 가까우면 직접 밀어내 겹치지 않게
+  const vyT=Math.max(-50,Math.min(J.bmax<.8?J.vyMax:Math.min(J.vyMax,Math.max(20,K.v*.28)),(ty-K.y)*.12));K.vy+=(vyT-K.vy)*Math.min(1,dt*.8);K.y=Math.max(150,K.y+K.vy*dt);
   tv=Math.min(tv,J.vMax);K.v+=Math.max(-8*dt,Math.min(J.accMax*dt,tv-K.v));
   K.x+=Math.sin(K.hd)*K.v*dt;K.z+=Math.cos(K.hd)*K.v*dt;
   const tb=Math.max(-bmax,Math.min(bmax,Math.atan(-K.rate*K.v/9.8)));K.bank+=(tb-K.bank)*Math.min(1,dt*2.5);
@@ -229,7 +235,7 @@ function msnNav(F,J){const k=J.k,L=F.order[0];
     if(k===0){J.nav='pat';J.W=mkW([...pre,...R],pre.length,F.mis==='RECON'?1500:800);}else{J.nav='form';J.lead=k===3?F.order[2]:L;J.slot=k===3?SLOT[1]:SLOT[k];}return;}
   if(F.mis==='TNK'){J.nav='pat';J.W=mkW([[-4000,-4000,6000,200],...AART],1,800);return;}
   if(F.mis==='CAPR'){J.nav='pat';J.W=mkW([[-1500,-6000,6500,200],...CAPRT],1,800);return;}
-  if(F.mis==='TRN'){J.nav='pat';J.W=mkW([[-1500,-6000,4500,170],[(F.dest||TRN_DEST).x*.5,(F.dest||TRN_DEST).z*.6,6500,180],[(F.dest||TRN_DEST).x,(F.dest||TRN_DEST).z,6500,180]],-1,2500);F.trn=F.trn||0;return;}
+  if(F.mis==='TRN'){J.nav='pat';J.W=mkW([[9000,6000,4500,170],[(F.dest||TRN_DEST).x*.5,(F.dest||TRN_DEST).z*.6,6500,180],[(F.dest||TRN_DEST).x,(F.dest||TRN_DEST).z,6500,180]],-1,2500);F.trn=F.trn||0;return;}
   const form=(lead,slot)=>{J.nav='form';J.lead=lead;J.slot=slot;};
   if(F.mis==='CAP'||F.mis==='INT'||F.mis==='STK'){const ev=F.mis==='INT'&&F.evt,eo=Math.max(0,F.evK||0),T=F.mis==='CAP'?CAPT:ev?track(ev.x+eo*3500,ev.z+eo*1200,2500,2500,Math.max(1500,ev.alt)+eo*900,230):F.mis==='INT'?INTT:STKT,pre=ev?[[ev.x*.45+eo*2500,ev.z*.45,Math.max(1500,ev.alt)+eo*900,300]]:F.mis==='INT'?[[-1500,-5500,7500,290]]:F.mis==='STK'?[[-3000,-1500,5500,250]]:[[4200,-4200,5200,245]];
     if(k===0){J.nav='pat';J.W=mkW([...pre,...T],pre.length);}else if(k===2&&F.mis==='CAP'){J.nav='pat';J.W=mkW([...pre,...T.slice(8),...T],pre.length+8);}else form(k===3&&F.mis==='CAP'?F.order[2]:L,k===3&&F.mis==='CAP'?SLOT[1]:SLOT[k]);}
@@ -244,7 +250,7 @@ function escNav(F,J){const k=J.k,L=F.order[0],B=escTarget(F);F.escB=B||null;
   const T=B.order[0];if(k===0){J.nav='form';J.lead=T;J.slot=[1300,450,450];}else if(k===2){J.nav='form';J.lead=T;J.slot=[-1300,450,450];}else{J.nav='form';J.lead=k===1?L:F.order[2];J.slot=SLOT[1];}}
 // 수송: 목적지 기지까지 비행 → 착륙 · 하역(목적지에 내려가 있는 동안 레이더에서 사라짐) → 자동 귀환
 const tkName=()=>{const T=FLIGHTS.find(G=>G.mis==="TNK"&&G.st==="msn");return T?`${T.cs}1 (KC-330)`:"시그너스 (KC-330)";};
-const TRN_DEST={x:-46000,z:-34000,name:'원주 기지'};
+const TRN_DEST={x:-38000,z:40000,name:'대구 기지'};
 function setMs(F,s){F.ms=s;}
 // CAP 공중급유: 급유 궤도에 도착한 KC-330이 연료가 줄어든 초계 편대(CAP · 요격 · 타격 대기 · 호위 · 해상 초계)를 한 편대씩 불러
 // 급유기 왼쪽 뒤에 줄 세운 뒤 한 대씩 붐 접촉 위치(급유기 바로 뒤 아래)로 → 24초 급유 → 오른쪽으로 빠짐 → 전 기 끝나면 연료 만탱크로 원래 임무 복귀

@@ -205,7 +205,6 @@ function f22Hangars(xs,cz,D){const N=xs.length,Pw=N>1?(xs[N-1]-xs[0])/(N-1):19,R
   xs.forEach(cx=>{const o=new THREE.Mesh(gO,outM);o.position.set(cx,0,cz);o.castShadow=o.receiveShadow=true;scene.add(o);
     const i=new THREE.Mesh(gI,inM);i.position.set(cx,0,cz);i.receiveShadow=true;scene.add(i);
     for(const z of[z0,z1]){const a=new THREE.Mesh(rO,outM);a.position.set(cx,0,z);scene.add(a);const b=new THREE.Mesh(rI,inM);b.position.set(cx,0,z);scene.add(b);}
-    for(const z of[cz-D/4,cz,cz+D/4])box(1.4,.08,.45,lampM,cx,R-T1-T2-.2,z);
     line(cx,z0-14,cx,TWZ-12,.3,yLineM,-.006);line(cx-4,cz+2.5,cx+4,cz+2.5,.45,wLineM,-.006);for(const sx of[-1,1])line(cx+sx*(R-1.6),z0+1,cx+sx*(R-1.6),z1-1,.2,wLineM,-.006);});
   for(let k=0;k<=N;k++){const x=xs[0]-R+k*Pw;extBoxes.push([x-.7,x+.7,z0,z1]);box(1.1,.22,D,M(0x6e6a62,.9,0),x,.11,cz);}}   // 아치 발(이웃 격납고와 맞닿는 곳) — 벽 충돌 · 바닥 띠
 // 2026-12-08: F-35 차양 — 활주로를 정면으로 보는 일렬 주기 (원래 방향). 한 덩어리로 이어진 '날개 단면' 캔틸레버 지붕: 뒤쪽 Y자 나무 기둥만 받치고 앞은 기둥 없이 트여 있음(앞으로 바로 출격). 귀환은 뒤쪽 z82 통로에서 칸 사이로 들어옴

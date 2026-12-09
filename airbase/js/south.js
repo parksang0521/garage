@@ -114,7 +114,7 @@ function saLink(x0,z0,x1,z1,w=2.4){const m=M(0x868b82,.75,.3,{map:saMetT}),r=M(0
 const saW=(x,z,hd,dx,dz)=>{const a=hd-PI,c=Math.cos(a),s=Math.sin(a);return [x+dx*c+dz*s,z-dx*s+dz*c];};
 const saDep=(hx,hz,f22)=>(o={})=>{const P=f22?[[hx,hz,2],[hx+16,hz,5],[-1448,hz,6],...(hz>606?[[-1442,hz-9,7]]:[]),[-1432,598,8]]:[[hx,hz,2],[hx,hz-18,5],[hx,602,8]];
   const w=polyV([...P,[-1388,596,9],[-1388,NTWZ,11],[-1388,RWZ2+RWW/2+20,9]],10);w[w.length-1][3]=5;const iH=w.length-1,R=runwayRun(w,RWZ2,false,o.lo,o.vlo,false);
-  return {w,iM:2,iLC:-1,iX:-1,iTo:iH,iH,iLU:R.iLU,iAir:R.iAir,iDoor:1,rwz:RWZ2,rwx:null};};
+  return {w,iM:2,iLC:-1,iX:-1,iTo:iH,iH,iLU:R.iLU,iAir:R.iAir,iKin:R.iKin,iDoor:1,rwz:RWZ2,rwx:null};};
 // 귀환: 남쪽 유도로 → 알러트 유도선 → 격납고 입구 앞에서 기수를 안쪽으로 두고 정지 (토잉카가 돌려서 후진 주기)
 const saTail=(hx,hz,f22)=>polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[-1235,NTWZ,12],[-1250,594,8],[-1262,606,7],...(f22?[[-1428,606,6],[-1440,hz,4],[-1450,hz,1.2]]:[[hx+16,606,6],[hx+4,616,4],[hx,632,4],[hx,666,3],[hx,674,1.2]])],8);
 // 조종사 실내 경로: 대기실 → 현관 → 격납고 옆문(이웃 격납고는 옆문 통로로 통과) → 사다리
@@ -193,7 +193,7 @@ function twinHangar(cx,cz,th,lane,pi,ex=20){const ry=th+PI,G=new THREE.Group();G
     R.push([lx,NTWZ+16,8]);
     for(let i=1;i<R.length;i++)line(R[i-1][0],R[i-1][1],R[i][0],R[i][1],.3,yLineM,-.008);
     const dep=(op={})=>op.lc?depNorth([...R,[lx-16,NTWZ,10],[-1373,NTWZ,12]],{...op,fromS:true,rwT:op.rw||'R',iDoor:1}):dep0(op),dep0=(op={})=>{const w=polyV([...R,[lx-16,NTWZ,10],[-1373,NTWZ,12],[-1388,NTWZ-14,6],[-1388,RWZ2+RWW/2+20,5]],9);w[w.length-1][3]=5;const iH=w.length-1,RR=runwayRun(w,RWZ2,false,op.lo,op.vlo,false);
-      return {w,iM:firstIdx(w,p=>p[0]<-1360),iLC:-1,iX:-1,iTo:iH,iH,iLU:RR.iLU,iAir:RR.iAir,iDoor:1,rwz:RWZ2,rwx:null};};
+      return {w,iM:firstIdx(w,p=>p[0]<-1360),iLC:-1,iX:-1,iTo:iH,iH,iLU:RR.iLU,iAir:RR.iAir,iKin:RR.iKin,iDoor:1,rwz:RWZ2,rwx:null};};
     const stop=at(TW_D/2+8),tail=polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[lx+16,NTWZ,9],...R.slice(2).reverse().map(p=>[p[0],p[1],5]),[stop[0],stop[1],1.2]],8);
     T.bays.push({H,wx,wz,dep,tail,no});}
   box(1.2,.5,TW_D,cm,0,TW_HW+.1,0,G);box(1.0,TW_HW+.2,TW_D,cm,0,(TW_HW+.2)/2,0,G);   // 두 동 사이 벽: 앞에서 틈으로 안이 보이지 않게
@@ -209,7 +209,7 @@ const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)
   const lane=ln,L=FZ+FT,P1=shW(S,0,L+3),P2=shW(S,0,L+18),R=[[x,z,2],[P1[0],P1[1],4],[P2[0],P2[1],6]],qz=P2[1]-Math.min(12,Math.abs(lane-P2[0]));
   if(qz>NTWZ+22)R.push([lane,qz,7]);R.push([lane,NTWZ+16,8]);for(let k=1;k<R.length;k++)line(R[k-1][0],R[k-1][1],R[k][0],R[k][1],.3,yLineM,-.008);
   S.dep=(op={})=>op.lc?depNorth([...R,[lane-16,NTWZ,10],[-1373,NTWZ,12]],{...op,fromS:true,rwT:op.rw||'R',iDoor:1}):S.dep0(op);S.dep0=(op={})=>{const w=polyV([...R,[lane-16,NTWZ,10],[-1373,NTWZ,12],[-1388,NTWZ-14,6],[-1388,RWZ2+RWW/2+20,5]],9);w[w.length-1][3]=5;const iH=w.length-1,RR=runwayRun(w,RWZ2,false,op.lo,op.vlo,false);
-    return {w,iM:firstIdx(w,p=>p[0]<-1360),iLC:-1,iX:-1,iTo:iH,iH,iLU:RR.iLU,iAir:RR.iAir,iDoor:1,rwz:RWZ2,rwx:null};};
+    return {w,iM:firstIdx(w,p=>p[0]<-1360),iLC:-1,iX:-1,iTo:iH,iH,iLU:RR.iLU,iAir:RR.iAir,iKin:RR.iKin,iDoor:1,rwz:RWZ2,rwx:null};};
   const st=shW(S,0,L+12);S.tail=polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[lane+16,NTWZ,9],...R.slice(2).reverse().map(p=>[p[0],p[1],5]),[st[0],st[1],1.2]],8);return S;});
 // 엄체호 유도요원: 문이 열리면 수신호
 SHELTERS.filter(S=>['02','05','13','16'].includes(S.no)).forEach(S=>{const q=shW(S,-14,FZ+FT+16);const P=mkPerson(q[0],q[1],S.hd+PI,{uni:pM.cover,vest:pM.vest,ear:true,wands:true});P.marshalIf=()=>S.d>.3;});

@@ -2,8 +2,8 @@
 function checkConflicts(){const W=[];
   for(let i=0;i<ACT.length;i++)for(let j=i+1;j<ACT.length;j++){const a=ACT[i],b=ACT[j],same=a.F&&a.F===b.F;if(a.J.tow||b.J.tow)continue;
     const dx=a.x-b.x,dz=a.z-b.z,dy=a.alt-b.alt,dh=Math.hypot(dx,dz),d=Math.hypot(dh,dy);
-    if(a.alt<3&&b.alt<3){if(d<(same?9:13))return crash(a,b);if(!same&&d<45&&(a.v>10||b.v>10)){W.push(`지상 근접: ${a.cs} ↔ ${b.cs} ${d|0}m`);a.w=b.w=1;}}
-    else{if(d<(same?5:30))return crash(a,b);if(!same&&a.alt>30&&b.alt>30&&dh<800&&Math.abs(dy)<150){W.push(`공중 근접: ${a.cs} ↔ ${b.cs} ${dh|0}m`);a.w=b.w=1;}}}
+    if(a.alt<3&&b.alt<3){if(!same&&d<45&&(a.v>10||b.v>10)){W.push(`지상 근접: ${a.cs} ↔ ${b.cs} ${d|0}m`);a.w=b.w=1;}}
+    else{if(!same&&a.alt>30&&b.alt>30&&dh<800&&Math.abs(dy)<150){W.push(`공중 근접: ${a.cs} ↔ ${b.cs} ${dh|0}m`);a.w=b.w=1;}}}
   for(const a of ACT){const J=a.J;if(!J.R||J.landed||J.kin||!J.m||J.s<J.m.path.ws[J.R.iF]-60)continue;
     const z=J.rwz||RWZ2;for(const b of ACT){if(b===a||!onRwy(b,z)||(b.F===a.F&&b.J.landed))continue;W.push(`활주로 ${RWN(z)} 침범! ${b.cs} — ${a.cs} 최종접근`);a.w=b.w=1;}}
   for(const a of ACT){if(!a.F||!a.F.alert||a.alt>3||a.v<20)continue;for(const b of ACT){if(b===a||b.F===a.F||!onRwy(b,RWZ))continue;W.push(`활주로 13L: 스크램블 ${a.cs} 이륙 중 — ${b.cs} 활주로 위`);a.w=b.w=1;}}
