@@ -9,10 +9,43 @@ const tankM=M(0xffffff,.78,.2,{map:tankCamoT}),armyM=M(0xffffff,.85,0,{map:armyC
 const G=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g);return g;};
 const shade=g=>g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});
 function vWheel(g,x,z,r=.5,w=.35){wheelPair(g,x,r,z,r,w,vM.hub.color.getHex());}
-function vCab(g,z,w,h,mat,len=2,y=.75){box(w,h,len,mat,0,y+h/2,z,g);const ws=new THREE.Mesh(new THREE.PlaneGeometry(w-.25,h*.42),vM.glass);ws.position.set(0,y+h*.68,z+len/2+.01);g.add(ws);
-  for(const sd of[-1,1]){const sw=new THREE.Mesh(new THREE.PlaneGeometry(len*.45,h*.38),vM.glass);sw.position.set(sd*(w/2+.01),y+h*.68,z+len*.15);sw.rotation.y=sd*PI/2;g.add(sw);
-    box(.2,.12,.05,vM.light,sd*(w/2-.32),y+.28,z+len/2+.02,g);box(.05,.3,.18,vM.oliveD,sd*(w/2+.22),y+h*.72,z+len*.38,g);}
-  box(w+.08,.22,.22,vM.oliveD,0,y+.06,z+len/2+.1,g);}
+/* ---------- 차량 디테일 (2026-12-09) ---------- */
+const vX={chrome:M(0xc4c8cb,.22,.9),rub:M(0x050505,.9,0),seam:M(0x040504,.9,0),dkS:M(0x0b0c0d,.7,.2),fen:M(0x14170f,.85,.05),
+  tail:new THREE.MeshStandardMaterial({color:0x3a0000,emissive:0xff1a10,emissiveIntensity:.55,roughness:.3}),ind:new THREE.MeshStandardMaterial({color:0x4a2a00,emissive:0xff9a1a,emissiveIntensity:.45,roughness:.3}),
+  lens:new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0x6a5a30,roughness:.15,metalness:.2}),refl:M(0xd02818,.3,.2),
+  grill:M(0xffffff,.6,.5,{map:canvasTex(128,64,(q,w,h)=>{q.fillStyle='#1a1c1a';q.fillRect(0,0,w,h);q.fillStyle='#3d413b';for(let x=2;x<w;x+=8)q.fillRect(x,2,4,h-4);q.fillStyle='rgba(0,0,0,.5)';for(let y=0;y<h;y+=10)q.fillRect(0,y,w,2);})}),
+  plate:new THREE.MeshStandardMaterial({roughness:.5,map:canvasTex(256,64,(q,w,h)=>{q.fillStyle='#f2f2ee';q.fillRect(0,0,w,h);q.strokeStyle='#222';q.lineWidth=4;q.strokeRect(3,3,w-6,h-6);q.fillStyle='#111';q.font='bold 34px sans-serif';q.textAlign='center';q.fillText('군 12-3456',w/2,45);})})};
+// 캡오버형 전술 트럭 캡: 몸체 + 모서리 깎은 지붕 · 둘로 나뉜 앞유리(틀 · 와이퍼) · 그릴 · 둥근 전조등(크롬 테) · 방향지시등 · 범퍼와 견인 고리 · 번호판
+//   옆: 문 틈 · 손잡이 · 발판 2단 · 팔 달린 거울 · 연료탱크 · 지붕 안테나 · 표시등 · 배기관(방열판)
+function vCab(g,z,w,h,mat,len=2,y=.75){const f=z+len/2,hw=w/2;box(w,h*.9,len,mat,0,y+h*.45,z,g);box(w-.14,h*.1,len-.14,mat,0,y+h*.95,z,g);
+  for(const sd of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(hw-.2,h*.4),vM.glass);p.position.set(sd*(hw/2),y+h*.66,f+.012);p.rotation.x=-.06;g.add(p);
+    box(.05,.42,.02,vX.dkS,sd*.18,y+h*.5,f+.03,g).rotation.z=sd*.5;}
+  box(w-.12,.06,.04,vX.seam,0,y+h*.87,f+.01,g);box(w-.12,.06,.04,vX.seam,0,y+h*.45,f+.01,g);box(.08,h*.42,.04,vX.seam,0,y+h*.66,f+.01,g);
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(w*.5,h*.26),vX.grill);gr.position.set(0,y+h*.22,f+.012);g.add(gr);
+  for(const sd of[-1,1]){const hl=cyl(.12,.12,.06,vX.chrome,14);hl.rotation.x=PI/2;hl.position.set(sd*(hw-.38),y+h*.24,f+.03);g.add(hl);const ln=cyl(.095,.095,.07,vX.lens,14);ln.rotation.x=PI/2;ln.position.set(sd*(hw-.38),y+h*.24,f+.04);g.add(ln);
+    box(.16,.09,.04,vX.ind,sd*(hw-.12),y+h*.24,f+.025,g);
+    box(.02,h*.42,len*.62,vX.seam,sd*(hw+.005),y+h*.5,z+len*.08,g);box(.012,h*.4,len*.59,mat,sd*(hw+.016),y+h*.5,z+len*.08,g);box(.03,.05,.16,vX.chrome,sd*(hw+.03),y+h*.48,z-len*.12,g);
+    const sw=new THREE.Mesh(new THREE.PlaneGeometry(len*.45,h*.36),vM.glass);sw.position.set(sd*(hw+.025),y+h*.7,z+len*.16);sw.rotation.y=sd*PI/2;g.add(sw);
+    for(const k of[0,1])box(.32,.04,.34,vX.dkS,sd*(hw-.05),y-.2+k*.32,z+len*.12,g);
+    box(.5,.03,.03,vX.dkS,sd*(hw+.25),y+h*.8,f-.12,g);box(.06,.42,.2,vX.dkS,sd*(hw+.5),y+h*.72,f-.12,g);box(.04,.38,.16,vM.glass,sd*(hw+.5),y+h*.72,f-.2,g);
+    const ft=cyl(.26,.26,.9,vM.oliveD,14);ft.rotation.x=PI/2;ft.position.set(sd*(hw-.2),y-.15,z-len*.75);g.add(ft);box(.04,.56,.06,vX.dkS,sd*(hw-.2),y-.15,z-len*.75+.3,g);
+    box(.1,.06,.06,vX.ind,sd*(hw-.25),y+h+.02,f-.08,g);}
+  box(.1,.06,.06,vX.ind,0,y+h+.02,f-.08,g);
+  box(w+.12,.3,.26,vX.rub,0,y-.02,f+.12,g);for(const sd of[-1,1]){const hk=cyl(.05,.05,.18,vM.red,8);hk.rotation.x=PI/2;hk.position.set(sd*(hw-.5),y-.02,f+.32);g.add(hk);}
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),vX.plate);pl.position.set(0,y-.02,f+.26);g.add(pl);
+  const an=cyl(.012,.02,2.2,vX.dkS,5);an.position.set(-(hw-.2),y+h+1.1,z-len*.3);g.add(an);
+  const ex=cyl(.08,.08,1.6,vX.chrome,10);ex.position.set(hw-.12,y+h*.7,z-len/2-.12);g.add(ex);box(.2,.9,.04,vX.dkS,hw-.12,y+h*.65,z-len/2-.02,g);}
+// 뒤쪽: 범퍼 · 미등 · 방향지시등 · 반사판 · 흙받이
+function vRear(g,zb,w,y=.75){box(w-.2,.18,.18,vX.dkS,0,y,zb-.08,g);for(const sd of[-1,1]){box(.22,.1,.05,vX.tail,sd*(w/2-.3),y+.02,zb-.19,g);box(.12,.1,.05,vX.ind,sd*(w/2-.55),y+.02,zb-.19,g);box(.1,.1,.03,vX.refl,sd*(w/2-.15),y+.2,zb-.17,g);
+  box(.5,.5,.03,vX.rub,sd*(w/2-.35),y-.35,zb+.15,g);}}
+// 바퀴 위 펜더(흙받이 덮개)
+function vFender(g,x,z,r,w=.45,mat=vX.fen){const sd=Math.sign(x)||1;box(w+.06,.05,r*1.5,mat,x,r*2+.07,z,g);for(const s of[-1,1]){const b=box(w+.06,.05,r*.6,mat,x,r*1.82,z+s*r*.98,g);b.rotation.x=s*.75;}}
+// 차량 부품을 재질별로 합쳐 그리기 횟수를 줄임 (바퀴 · 글자판 포함, 움직이는 부품이 없는 차량만)
+function packVeh(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),B=new Map(),rel=new THREE.Matrix4();
+  g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;(B.get(m.material)||B.set(m.material,[]).get(m.material)).push(m);});
+  for(const [mat,L] of B){if(L.length<2){L[0].castShadow=L[0].receiveShadow=true;continue;}const gs=L.map(m=>{rel.multiplyMatrices(inv,m.matrixWorld);const q=m.geometry.clone();q.applyMatrix4(rel);return q;});
+    const me=new THREE.Mesh(mergeGeos(gs),mat);me.geometry.computeBoundingSphere();gs.forEach(q=>q.dispose());me.castShadow=me.receiveShadow=true;L.forEach(m=>m.parent.remove(m));g.add(me);}
+  return g;}
 const textPlane=(txt,w,h,bg,fg,font)=>{const t=canvasTex(512,Math.round(512*h/w),(q,W,H)=>{q.fillStyle=bg;q.fillRect(0,0,W,H);q.fillStyle=fg;q.font=font||`bold ${H*.55|0}px sans-serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(txt,W/2,H/2+2);});return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));};
 // 항공유 급유차 (6×6 탱크로리)
 function fuelTruck(){const g=G(0,0);box(1.0,.35,8,vM.oliveD,0,.85,-.6,g);vCab(g,2.4,2.4,1.7,vM.olive,1.9);
@@ -21,28 +54,52 @@ function fuelTruck(){const g=G(0,0);box(1.0,.35,8,vM.oliveD,0,.85,-.6,g);vCab(g,
   for(const sd of[-1,1]){const tp=textPlane('항공유 JP-8 · 화기엄금',4,.45,'#d9a81c','#111');tp.position.set(sd*1.17,2.1,-1.75);tp.rotation.y=sd*PI/2;g.add(tp);}
   box(2.2,1.1,.9,vM.oliveD,0,1.45,-4.9,g);const reel=cyl(.45,.45,1.6,vM.steel,16);reel.rotation.z=PI/2;reel.position.set(0,1.55,-4.9);g.add(reel);
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),vM.amber);bc.position.set(0,2.75,2.4);g.add(bc);
-  vWheel(g,-1.05,2.6,.55);vWheel(g,1.05,2.6,.55);for(const z of[-2.6,-3.8]){vWheel(g,-1.05,z,.55);vWheel(g,1.05,z,.55);}shade(g);return g;}
+  vWheel(g,-1.05,2.6,.55);vWheel(g,1.05,2.6,.55);for(const z of[-2.6,-3.8]){vWheel(g,-1.05,z,.55);vWheel(g,1.05,z,.55);}
+  for(const sd of[-1,1]){vFender(g,sd*1.05,2.6,.55);vFender(g,sd*1.05,-3.2,.55);const lad=[0,1,2,3].map(k=>box(.36,.03,.05,vX.chrome,sd*.55,1.0+k*.42,-4.45,g));box(.03,1.7,.05,vX.chrome,sd*.37,1.75,-4.45,g);box(.03,1.7,.05,vX.chrome,sd*.73,1.75,-4.45,g);
+    for(const z of[-3.9,-1.75,.4])box(.06,.06,.06,vX.dkS,sd*1.08,1.05,z,g);box(.04,.14,5,vX.dkS,sd*1.12,1.05,-1.75,g);}
+  for(const z of[-3,-.5]){const mh=cyl(.32,.32,.12,vX.chrome,14);mh.position.set(0,3.0,z);g.add(mh);}for(const sd of[-1,1])box(.04,.04,4.6,vX.chrome,sd*.6,3.35,-1.75,g);for(const z of[-3.9,-1.75,.4])for(const sd of[-1,1])box(.04,.4,.04,vX.chrome,sd*.6,3.15,z,g);
+  const hz=textPlane('1863',.42,.3,'#f07a1a','#111');hz.position.set(0,1.75,-5.36);hz.rotation.y=PI;g.add(hz);vRear(g,-5.35,2.4,.95);return packVeh(g);}
 // 무장 적재차량(MJ-1 '재머') + 폭탄 트레일러
 function loaderVeh(){const g=G(0,0);box(1.5,.7,3.2,vM.yel,0,.75,0,g);box(1.3,.5,1.1,vM.oliveD,0,1.25,-.9,g);box(.5,.08,.5,vM.oliveD,0,1.55,-.9,g);
   const arm=box(.3,.3,2.4,vM.yel,0,1.0,2.4,g);arm.rotation.x=.1;box(1.1,.12,.7,vM.steel,0,.95,3.5,g);for(const sd of[-1,1])box(.08,.25,.7,vM.steel,sd*.5,1.05,3.5,g);
-  vWheel(g,-.7,1.0,.35,.3);vWheel(g,.7,1.0,.35,.3);vWheel(g,-.7,-1.1,.35,.3);vWheel(g,.7,-1.1,.35,.3);box(.08,.08,1,vM.steel,0,.5,-2.1,g);shade(g);return g;}
+  vWheel(g,-.7,1.0,.35,.3);vWheel(g,.7,1.0,.35,.3);vWheel(g,-.7,-1.1,.35,.3);vWheel(g,.7,-1.1,.35,.3);box(.08,.08,1,vM.steel,0,.5,-2.1,g);
+  for(const sd of[-1,1]){const hc=cyl(.06,.06,1.6,vX.chrome,8);hc.rotation.x=PI/2+.18;hc.position.set(sd*.22,.85,2.0);g.add(hc);box(.04,1.1,.04,vX.dkS,sd*.6,1.95,-.4,g);box(.04,1.1,.04,vX.dkS,sd*.6,1.95,-1.4,g);
+    for(let i=0;i<5;i++)box(.02,.2,.3,i%2?vM.yel:vX.seam,sd*.76,.75,1.2-i*.6,g);box(.1,.08,.04,vX.tail,sd*.6,.75,-1.62,g);}
+  box(1.24,.05,1.06,vX.dkS,0,2.5,-.9,g);box(.5,.5,.08,vX.seam,0,1.85,-1.4,g);const sw=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,16),vX.seam);sw.position.set(0,1.75,-.55);sw.rotation.x=-.9;g.add(sw);return packVeh(g);}
 function bombTrailer(){const g=G(0,0);box(1.3,.12,3.0,vM.oliveD,0,.55,0,g);box(.08,.08,.9,vM.steel,0,.5,2.0,g);for(const z of[-1,1])for(const sd of[-1,1])vWheel(g,sd*.62,z,.25,.2);
   for(const sd of[-.33,.33]){const b=cyl(.2,.2,2.3,vM.bomb,14);b.rotation.x=PI/2;b.position.set(sd,.9,0);g.add(b);const n=new THREE.Mesh(new THREE.ConeGeometry(.2,.5,14),vM.bomb);n.rotation.x=PI/2;n.position.set(sd,.9,1.4);g.add(n);
-    for(let k=0;k<4;k++){const f=box(.02,.32,.3,vM.bomb,sd,.9,-1.2,g);f.rotation.z=k*PI/4;}box(.42,.04,.06,vM.yel,sd,.9,.9,g);}shade(g);return g;}
+    for(let k=0;k<4;k++){const f=box(.02,.32,.3,vM.bomb,sd,.9,-1.2,g);f.rotation.z=k*PI/4;}box(.42,.04,.06,vM.yel,sd,.9,.9,g);}for(const sd of[-1,1])box(.1,.08,.04,vX.tail,sd*.55,.55,-1.52,g);return packVeh(g);}
 // 조종사 수송 승합차
 function crewVan(){const g=G(0,0);box(2.0,1.75,5.0,vM.white,0,1.35,0,g);box(1.96,.6,1.2,vM.white,0,.75,2.9,g);
   const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.75),vM.glass);ws.position.set(0,1.85,2.51);ws.rotation.x=-.35;g.add(ws);
   for(const sd of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.6),vM.glass);w.position.set(sd*1.01,1.75,-.1);w.rotation.y=sd*PI/2;g.add(w);
     box(.02,.16,4.9,vM.blue,sd*1.01,1.15,0,g);const t=textPlane('대한민국 공군',1.8,.32,'#dfe2e2','#1f4f8f');t.position.set(sd*1.015,1.42,.6);t.rotation.y=sd*PI/2;g.add(t);box(.2,.12,.05,vM.light,sd*.7,.85,3.51,g);}
-  for(const z of[1.7,-1.6]){vWheel(g,-.9,z,.38,.25);vWheel(g,.9,z,.38,.25);}shade(g);return g;}
+  for(const z of[1.7,-1.6]){vWheel(g,-.9,z,.38,.25);vWheel(g,.9,z,.38,.25);}
+  box(2.06,.24,.22,vX.rub,0,.5,3.55,g);box(2.06,.24,.2,vX.rub,0,.6,-2.55,g);for(const sd of[-1,1])box(.34,.16,.04,vX.lens,sd*.68,.95,3.515,g);const gr=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.28),vX.grill);gr.position.set(0,.9,3.511);g.add(gr);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),vX.plate);pl.position.set(0,.5,3.67);g.add(pl);const pl2=pl.clone();pl2.position.set(0,.95,-2.52);pl2.rotation.y=PI;g.add(pl2);
+  box(.04,.4,.02,vX.dkS,.3,1.6,2.66,g).rotation.z=.6;box(.04,.4,.02,vX.dkS,-.4,1.6,2.66,g).rotation.z=.6;
+  for(const sd of[-1,1]){box(.26,.5,.05,vX.tail,sd*.82,1.25,-2.52,g);box(.12,.1,.05,vX.ind,sd*.8,.85,3.51,g);
+    box(.05,.42,.2,vX.dkS,sd*1.2,1.65,2.25,g);box(.2,.03,.03,vX.dkS,sd*1.1,1.65,2.35,g);
+    for(const z of[2.35,.55,-1.6])box(.02,1.5,.03,vX.seam,sd*1.005,1.3,z,g);box(.02,.03,2.1,vX.chrome,sd*1.01,2.05,-.55,g);box(.03,.05,.16,vX.chrome,sd*1.02,1.3,1.9,g);
+    box(.04,.05,4.6,vX.dkS,sd*.7,2.25,0,g);}
+  box(1.45,.03,.05,vX.dkS,0,2.27,1.8,g);box(1.45,.03,.05,vX.dkS,0,2.27,-1.8,g);return packVeh(g);}
 // 유도 차량 (FOLLOW ME)
 function followMe(){const g=G(0,0);box(1.9,.8,4.8,vM.yel,0,.95,0,g);box(1.85,.8,1.8,vM.yel,0,1.75,.6,g);const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),vM.glass);ws.position.set(0,1.8,1.51);g.add(ws);
   const sg=textPlane('FOLLOW ME',1.7,.45,'#111','#f2c230');sg.position.set(0,2.6,.3);g.add(sg);const sg2=sg.clone();sg2.rotation.y=PI;g.add(sg2);box(1.4,.12,.25,vM.amber,0,2.25,.6,g);
-  for(const z of[1.5,-1.5]){vWheel(g,-.85,z,.38,.25);vWheel(g,.85,z,.38,.25);}shade(g);return g;}
+  for(const z of[1.5,-1.5]){vWheel(g,-.85,z,.38,.25);vWheel(g,.85,z,.38,.25);}
+  box(2.0,.22,.2,vX.rub,0,.6,2.45,g);box(2.0,.22,.2,vX.rub,0,.6,-2.45,g);const gr=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),vX.grill);gr.position.set(0,1.0,2.41);g.add(gr);
+  for(const sd of[-1,1]){box(.3,.14,.04,vX.lens,sd*.65,1.05,2.415,g);box(.12,.08,.04,vX.ind,sd*.85,.82,2.415,g);box(.22,.2,.04,vX.tail,sd*.78,1.1,-2.415,g);
+    box(.05,.32,.18,vX.dkS,sd*1.03,1.95,1.35,g);for(const z of[1.45,-.25])box(.02,.75,.03,vX.seam,sd*.955,1.75,z,g);box(.03,.04,.14,vX.chrome,sd*.965,1.65,-.05,g);
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.5),vM.glass);s.position.set(sd*.93,1.85,.6);s.rotation.y=sd*PI/2;g.add(s);}
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),vX.plate);pl.position.set(0,.6,2.56);g.add(pl);
+  for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.PlaneGeometry(.3,.18),i%2?vM.yel:vX.seam);c.position.set(-.45+i*.3,.95,-2.405);c.rotation.y=PI;g.add(c);}return packVeh(g);}
 // 육군 카고 트럭 (덮개 씌운 적재함)
 function armyTruck(){const g=G(0,0);box(1.0,.4,7,vM.oliveD,0,.9,-.5,g);vCab(g,2.5,2.4,1.6,armyM,1.9,.85);
   box(2.4,.5,4.6,armyM,0,1.45,-1.6,g);const cv=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,4.6,16,1,false,0,PI),vM.canvas);cv.rotation.set(PI/2,0,PI/2);cv.scale.set(1,1,.85);cv.position.set(0,1.7,-1.6);g.add(cv);
-  box(2.4,1.0,4.6,vM.canvas,0,2.1,-1.6,g);vWheel(g,-1.05,2.5,.55);vWheel(g,1.05,2.5,.55);for(const z of[-1.9,-3.1]){vWheel(g,-1.05,z,.55);vWheel(g,1.05,z,.55);}shade(g);return g;}
+  box(2.4,1.0,4.6,vM.canvas,0,2.1,-1.6,g);vWheel(g,-1.05,2.5,.55);vWheel(g,1.05,2.5,.55);for(const z of[-1.9,-3.1]){vWheel(g,-1.05,z,.55);vWheel(g,1.05,z,.55);}
+  for(const sd of[-1,1]){vFender(g,sd*1.05,2.5,.55);vFender(g,sd*1.05,-2.5,.55);for(let i=0;i<6;i++)box(.03,1.15,.04,vX.seam,sd*1.215,2.25,-3.7+i*.84,g);box(.03,.06,4.6,vX.seam,sd*1.215,1.62,-1.6,g);
+    for(let i=0;i<4;i++)box(.025,.5,.1,vX.dkS,sd*1.215,1.45,-3.5+i*1.25,g);}
+  const rb=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.6),vM.canvas);rb.position.set(0,2.2,-3.91);rb.rotation.y=PI;g.add(rb);vRear(g,-4.0,2.4,.95);return packVeh(g);}
 // K2 전차: 궤도 · 6쌍 보기륜 · 사이드 스커트 · 경사 장갑 · 각진 포탑 · 120mm 55구경장 주포
 function k2Tank(x,z,ry,turret=0){const g=G(x,z,ry),D=M(0x1f221a,.85,.1);
   for(const sd of[-1,1]){box(.66,.9,7.4,D,sd*1.6,.47,0,g);for(let i=0;i<6;i++){const w=cyl(.36,.36,.5,M(0x2c2f24,.7,.2),14);w.rotation.z=PI/2;w.position.set(sd*1.6,.4,-2.8+i*1.12);g.add(w);}
@@ -66,17 +123,27 @@ function fireTruck(){const g=G(0,0),R=M(0xc0221a,.45,.25),W=vM.white;
   for(const sd of[-1,1])for(let i=0;i<3;i++)box(.04,1.2,1.7,M(0x8a8f94,.4,.6),sd*1.27,1.9,-3.6+i*2.0,g);
   const tur=cyl(.2,.2,.5,vM.steel,10);tur.position.set(0,3.05,1.0);g.add(tur);const nz=cyl(.09,.13,1.7,vM.steel,10);nz.rotation.x=PI/2-.35;nz.position.set(0,3.35,1.7);g.add(nz);
   for(const sd of[-1,1]){box(.5,.14,.2,M(0x330000,.3,0,{emissive:0xff2a1a,emissiveIntensity:1.4}),sd*.75,2.67,2.9,g);const t=textPlane('119 소방대',2.6,.5,'#c0221a','#fff');t.position.set(sd*1.27,2.45,-1.4);t.rotation.y=sd*PI/2;g.add(t);}
-  for(const z of[2.3,-2.0,-3.6]){vWheel(g,-1.15,z,.58,.4);vWheel(g,1.15,z,.58,.4);}shade(g);return g;}
+  for(const z of[2.3,-2.0,-3.6]){vWheel(g,-1.15,z,.58,.4);vWheel(g,1.15,z,.58,.4);}
+  for(const sd of[-1,1]){box(.06,.06,6.2,vX.chrome,sd*.55,3.05,-1.4,g);for(let i=0;i<14;i++)box(1.1,.04,.05,vX.chrome,0,3.05,-4.3+i*.45,g).scale.x=1;box(.05,.25,6.4,vX.chrome,sd*1.27,1.3,-1.3,g);
+    for(let i=0;i<3;i++)box(.05,.05,.3,vX.chrome,sd*1.3,1.75,-3.6+i*2,g);vFender(g,sd*1.15,2.3,.58,.5,vX.chrome);vFender(g,sd*1.15,-2.8,.58,.5,vX.chrome);
+    const st=cyl(.22,.22,.5,vX.chrome,12);st.position.set(sd*.8,3.0,-4.2);g.add(st);}
+  vRear(g,-4.5,2.5,1.0);return packVeh(g);}
 function dumpTruck(){const g=G(0,0),Y=M(0xd9a81c,.5,.2);box(1.0,.4,6.4,vM.oliveD,0,.9,-.6,g);vCab(g,2.3,2.4,1.6,vM.olive,1.8,.85);
   box(2.4,1.2,3.8,Y,0,1.85,-1.7,g);box(2.2,.5,3.4,M(0x7a6a52,1,0),0,2.4,-1.8,g);
   for(const sd of[-1,1]){const t=textPlane('공병대대',2.4,.42,'#d9a81c','#111');t.position.set(sd*1.21,1.85,-1.7);t.rotation.y=sd*PI/2;g.add(t);}
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),vM.amber);bc.position.set(0,2.6,2.3);g.add(bc);
-  vWheel(g,-1.05,2.4,.55);vWheel(g,1.05,2.4,.55);for(const z of[-2.0,-3.2]){vWheel(g,-1.05,z,.55);vWheel(g,1.05,z,.55);}shade(g);return g;}
+  vWheel(g,-1.05,2.4,.55);vWheel(g,1.05,2.4,.55);for(const z of[-2.0,-3.2]){vWheel(g,-1.05,z,.55);vWheel(g,1.05,z,.55);}
+  for(const sd of[-1,1]){vFender(g,sd*1.05,2.4,.55);vFender(g,sd*1.05,-2.6,.55);for(let i=0;i<5;i++)box(.08,1.1,.1,Y,sd*1.23,1.85,-3.5+i*.9,g);box(.08,.12,3.9,Y,sd*1.23,2.45,-1.7,g);}
+  box(2.5,.12,.8,Y,0,2.55,.5,g);const hc=cyl(.12,.12,1.2,vX.chrome,10);hc.position.set(0,1.7,.2);hc.rotation.x=.3;g.add(hc);box(2.4,.1,.1,vX.dkS,0,1.3,-3.62,g);vRear(g,-3.85,2.4,.95);return packVeh(g);}
 function wheelLoader(){const g=G(0,0),Y=M(0xd9a81c,.5,.2);box(2.0,1.0,4.2,Y,0,1.25,-.4,g);box(1.5,1.4,1.5,Y,0,2.45,-.7,g);
   const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.9),vM.glass);ws.position.set(0,2.6,.06);g.add(ws);
   for(const sd of[-1,1]){const a=box(.18,.18,2.4,Y,sd*.8,1.3,2.0,g);a.rotation.x=.25;}box(2.5,.9,.9,vM.steel,0,.65,3.3,g);
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),vM.amber);bc.position.set(0,3.25,-.7);g.add(bc);
-  for(const z of[1.2,-1.5]){vWheel(g,-1.1,z,.75,.5);vWheel(g,1.1,z,.75,.5);}shade(g);return g;}
+  for(const z of[1.2,-1.5]){vWheel(g,-1.1,z,.75,.5);vWheel(g,1.1,z,.75,.5);}
+  for(const sd of[-1,1]){vFender(g,sd*1.1,1.2,.75,.55,Y);vFender(g,sd*1.1,-1.5,.75,.55,Y);for(const z of[.06,-1.42])box(.08,1.4,.08,vX.seam,sd*.74,2.45,z,g);
+    const hc=cyl(.08,.08,1.5,vX.chrome,8);hc.rotation.x=PI/2-.1;hc.position.set(sd*.45,1.55,1.8);g.add(hc);box(.1,.08,.04,vX.tail,sd*.8,1.4,-2.52,g);
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.8),vM.glass);s.position.set(sd*.755,2.6,-.7);s.rotation.y=sd*PI/2;g.add(s);}
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.7),vX.grill);gr.position.set(0,1.3,-2.51);gr.rotation.y=PI;g.add(gr);box(1.6,.06,1.6,vX.seam,0,3.17,-.7,g);for(const k of[0,1,2,3])box(2.5,.04,.03,vX.seam,0,.4+k*.08,3.76,g);return packVeh(g);}
 shiftBlk(683,55,()=>{building(526,20,34,9,18,12,2);building(586,20,30,9,18,10,2);
   for(let i=0;i<3;i++){const dx=515+i*11;box(8.6,6,.15,M(0xb52a20,.5,.2),dx,3,29.1);for(let k=0;k<10;k++)box(8.6,.05,.17,M(0x7a1a14,.6,0),dx,.4+k*.6,29.12);}
   const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',22,1.5,'#b52a20','#fff');s1.position.set(526,7.6,29.06);scene.add(s1);
