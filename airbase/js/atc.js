@@ -105,7 +105,12 @@ const lcSlotBusy=J=>{if(J.sLC<0||!J.lcZ)return false;const lo=J.lcBig?J.lcSlot-1
 function depSeq(F){const ord=F.order;ord.forEach(J=>J.dseq=++DSEQ);
   const prev=F.alert?[]:FLIGHTS.filter(G=>G!==F&&!G.alert&&G.st==='dep').flatMap(G=>G.order.filter(q=>!seqGone(q)&&q.m&&q.m.path));
   // 앞서 가야 할 모든 기체(다른 편대 + 같은 편대 앞 번호)의 경로에 처음 닿는 곳 바로 앞에서, 그 기체들이 모두 지나갈 때까지 대기
-  ord.forEach((J,k)=>{const M=[];for(const Q of[...prev,...ord.slice(0,k)]){const m=seqMerge(J,Q);if(m)M.push([Q,m.sQ,m.sJ]);}
+  // 2026-12-10: 먼저 출발했어도 합류 지점까지 한참 먼 다른 편대 기체는 기다리지 않음 — 이 편대(선두 기준, 뒤 번호 몫 포함)가 그 기체보다 확실히 먼저 닿으면 이 편대가 먼저 지나가고 그 기체가 합류 지점 앞에서 기다림
+  const L0=ord[0],tP=(P,s)=>P&&P[0]&&P[0].t!=null?tAtS(P,s):s/6,first=new Set();
+  if(L0&&L0.m&&L0.m.path)for(const Q of prev){if(!Q.gates)continue;const m=seqMerge(L0,Q);if(!m)continue;const tL=tP(L0.m.path,m.sJ)+(ord.length-1)*10,tQ=tP(Q.m.path,m.sQ)-tP(Q.m.path,Q.s);
+    if(tL+20>=tQ)continue;const G=[];for(const J of ord){const r=seqMerge(Q,J);if(!r||r.sJ<Q.s+4){G.length=0;break;}G.push([J,r]);}if(!G.length)continue;
+    first.add(Q);Q.dseq=DSEQ+.5;const s=Math.min(...G.map(g=>g[1].sJ));Q.gates.push({s,id:'seq',ok:()=>G.every(([J,r])=>seqGone(J)||J.s>r.sQ+35)&&!lcSlotBusy(Q)});Q.gates.sort((a,b)=>a.s-b.s);}
+  ord.forEach((J,k)=>{const M=[];for(const Q of[...prev.filter(q=>!first.has(q)),...ord.slice(0,k)]){const m=seqMerge(J,Q);if(m)M.push([Q,m.sQ,m.sJ]);}
     if(!M.length&&!J.lcZ)return;const sJ=M.length?Math.min(...M.map(q=>q[2])):0;
     J.gates.push({s:sJ,id:'seq',ok:()=>M.every(([Q,sQ])=>seqGone(Q)||Q.s>sQ+35)&&!lcSlotBusy(J)});J.gates.sort((a,b)=>a.s-b.s);});}
 function startDep(F){F.st='dep';F.t=0;F.req=null;F.clr={cross:false,toF:false,crossL:false,crossR:false};F.goCmd=false;F.lcGo=false;const ord=F.order;
