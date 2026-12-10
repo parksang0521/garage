@@ -186,13 +186,45 @@ const LP={a:0,b:0,c:0};
 function buildWeapon(t){ const g=TPL[t].clone(true); return shadows(g); }
 function centerOf(o){ return new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); }
 
+/* 2026-12-10 F-15K 실물 사진 반영: ① 흡입구 앞부분(가변 램프)을 시동 건 상태처럼 아래로 약 10° 꺾음 — 흡입구 바깥 · 안쪽 면 꼭짓점을 아래 뒤쪽 경첩축 중심으로 돌림
+   ② F110 엔진 노즐(외부 꽃잎 판 · 이음선 · 그을린 안쪽 · 터빈 뒤쪽)을 새로 씌움 ③ 엔진 덮개(티타늄 판)를 어둡게 ④ 도장은 사진처럼 짙은 회색 */
+function f15kMod(top){const a=.17,yH=1.55,zH=1.35,ca=Math.cos(a),sa=Math.sin(a),skip=/^(airframe_(20|22|23|9\d)|lod_(16|17|2[45]))$/,done=new Set();
+  top.traverse(o=>{if(!o.isMesh||!/^(airframe|lod)_\d+$/.test(o.name)||skip.test(o.name))return;const G=o.geometry;if(done.has(G))return;done.add(G);
+    const P=G.attributes.position,N=G.attributes.normal;let ch=0;
+    for(let i=0;i<P.count;i++){const ax=Math.abs(P.getX(i)),y=P.getY(i),z=P.getZ(i);if(ax<.74||ax>2.3||y>3.12||y<1.2||z<=zH)continue;
+      const u=Math.min(1,(z-zH)/.6),w=u*u*(3-2*u),c=Math.cos(a*w),s=Math.sin(a*w),dy=y-yH,dz=z-zH;P.setY(i,yH+dy*c-dz*s);P.setZ(i,zH+dy*s+dz*c);
+      if(N){const ny=N.getY(i),nz=N.getZ(i);N.setY(i,ny*c-nz*s);N.setZ(i,ny*s+nz*c);}ch++;}
+    if(/^(airframe_17|lod_12)$/.test(o.name))for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(z>-7.0)continue;const cx=Math.sign(x)*.71,dx=x-cx,dy=y-2.115,d=Math.hypot(dx,dy);if(d>.98)continue;const u=Math.min(1,(-7.0-z)/.15),k=1-.36*u;P.setX(i,cx+dx*k);P.setY(i,2.115+dy*k);ch++;}   // 옛 엔진 덮개 끝을 새 노즐 안으로 오므림
+    if(ch){P.needsUpdate=true;if(N)N.needsUpdate=true;G.computeBoundingBox();G.computeBoundingSphere();}});
+  top.traverse(o=>{if(o.isMesh&&/^(airframe_15|lod_10)$/.test(o.name)&&o.material){o.material=o.material.clone();o.material.color.setScalar(.45);}});   // 꼬리날개 · 수평꼬리날개가 몸체보다 하얗게 떠 보이던 것
+  {let lv=null;top.traverse(o=>{if(!lv&&o.name==="airframe_3"&&o.material&&o.material.map)lv=o.material.map;});const im=lv&&lv.image;if(im&&im.width){const W=im.width,H=im.height,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.drawImage(im,0,0,W,H);   // 꼬리날개의 미 공군 부대 표기(SJ · AF89 487 · 노랑/검정 띠)를 지우고 몸체와 같은 회색으로
+    const d=g.getImageData(Math.round(.78*W),Math.round(.27*H),16,16).data;let r=0,gg=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2];}const n=d.length/4;g.fillStyle=`rgb(${r/n|0},${gg/n|0},${b/n|0})`;
+    {const x0=Math.round(.7*W),y0=Math.round(.15*H),w=W-x0,h=Math.round(.35*H),D=g.getImageData(x0,y0,w,h),p=D.data;let sr=0,sg=0,sb=0,sn=0;for(let i=0;i<p.length;i+=16){const L=p[i]+p[i+1]+p[i+2];if(L>170&&L<480&&Math.abs(p[i]-p[i+2])<25){sr+=p[i];sg+=p[i+1];sb+=p[i+2];sn++;}}const R0=sr/sn,G0=sg/sn,B0=sb/sn,L0=R0+G0+B0;for(let y=0;y<h;y++){let lr=R0,lg=G0,lb=B0;for(let x=0;x<w;x++){const i=(y*w+x)*4,L=p[i]+p[i+1]+p[i+2];if(L>600)continue;if(p[i]-p[i+2]>45||L<L0*.8||L>L0*1.25){p[i]=lr;p[i+1]=lg;p[i+2]=lb;}else{lr=p[i];lg=p[i+1];lb=p[i+2];}}}g.putImageData(D,x0,y0);}   // 노란 띠 · 검은 띠 · 진한 글자 픽셀만 골라 회색으로
+    lv.image=cv;lv.needsUpdate=true;
+    let nm=null;top.traverse(o=>{if(!nm&&o.name==="airframe_3"&&o.material&&o.material.normalMap)nm=o.material.normalMap;});const ni=nm&&nm.image;if(ni&&ni.width===W){const c2=document.createElement("canvas");c2.width=W;c2.height=H;const g2=c2.getContext("2d");g2.drawImage(ni,0,0);const x0=Math.round(.7*W),y0=Math.round(.15*H),w=W-x0,h=Math.round(.35*H),D=g2.getImageData(x0,y0,w,h),q=D.data,C=g.getImageData(x0,y0,w,h).data;for(let i=0;i<q.length;i+=4){if(C[i]+C[i+1]+C[i+2]>600)continue;q[i]=128;q[i+1]=128;q[i+2]=255;}g2.putImageData(D,x0,y0);nm.image=c2;nm.needsUpdate=true;}}}   // 노멀 맵에 새겨진 꼬리 글자(BT 80-007)도 꼬리날개 부분만 평평하게
+  const AF=top.getObjectByName('airframe');if(!AF)return;
+  const shM=new THREE.MeshStandardMaterial({color:0x0d0e10,roughness:.6,metalness:.25,envMapIntensity:.35}),sm=new THREE.MeshStandardMaterial({color:0x0a0b0c,roughness:.6,metalness:.3}),
+    inM=new THREE.MeshStandardMaterial({color:0x0b0907,roughness:.95,metalness:0,envMapIntensity:.15,side:THREE.BackSide}),bkM=new THREE.MeshStandardMaterial({color:0x0a0a0b,roughness:.9}),tbM=new THREE.MeshStandardMaterial({color:0x16140f,roughness:.7,metalness:.2,envMapIntensity:.3}),
+    lipM=new THREE.MeshStandardMaterial({color:0x2a2018,roughness:.5,metalness:.3,envMapIntensity:.4});
+  const pr=[[.672,-7.02],[.675,-7.3],[.655,-7.62],[.628,-7.95],[.605,-8.3]],shG=new THREE.LatheGeometry(pr.map(([r,z])=>new THREE.Vector2(r,z)),36);shG.rotateX(PI/2);
+  const inG=new THREE.CylinderGeometry(.585,.56,1.0,32,1,true);inG.rotateX(PI/2);const lip=new THREE.TorusGeometry(.595,.014,6,36);
+  for(const sd of[-1,1]){const N=new THREE.Group();N.name='f110_'+(sd<0?'r':'l');N.position.set(sd*.71,2.115,0);AF.add(N);
+    N.add(new THREE.Mesh(shG,shM));
+    for(let k=0;k<16;k++){const h=new THREE.Group();h.rotation.z=k*PI/8;N.add(h);const sb=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,1.0),sm);sb.position.set(0,.645,-7.8);sb.rotation.x=-.06;h.add(sb);}
+    for(const z of[-7.12,-7.45]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,.04,36,1,true),sm);r.rotation.x=PI/2;r.position.z=z;N.add(r);}
+    const iw=new THREE.Mesh(inG,inM);iw.position.z=-7.8;N.add(iw);const lp=new THREE.Mesh(lip,lipM);lp.position.z=-8.3;N.add(lp);
+    const bk=new THREE.Mesh(new THREE.CircleGeometry(.58,32),bkM);bk.rotation.y=PI;bk.position.z=-7.32;N.add(bk);
+    const tc=new THREE.Mesh(new THREE.ConeGeometry(.2,.45,20),tbM);tc.rotation.x=-PI/2;tc.position.z=-7.5;N.add(tc);
+    for(let k=0;k<10;k++){const v=new THREE.Mesh(new THREE.BoxGeometry(.03,.34,.12),tbM);const t=k*PI/5;v.position.set(Math.sin(t)*.36,Math.cos(t)*.36,-7.36);v.rotation.z=-t;N.add(v);}
+    N.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});}
+}
 function onModel(gltf){
   const root=gltf.scene; jetRoot=root; scene.add(root); root.updateMatrixWorld(true);
   root.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; const m=o.material;
-    if(m){ m.envMapIntensity=.8; if(/Livery/.test(m.name)){m.color.setScalar(1.45);m.envMapIntensity=1.3;}   // F-15K 도장 텍스처가 너무 어두워 그늘진 면이 시커멓게 보였음 → 실제 건쉽 그레이 톤으로 밝힘
+    if(m){ m.envMapIntensity=.8; if(/LiveryMetal/.test(m.name)){m.color.setScalar(.5);m.envMapIntensity=.8;}else if(/Livery/.test(m.name)){m.color.setScalar(1.0);m.envMapIntensity=1.15;}   // 2026-12-10: 사진 속 F-15K처럼 짙은 회색, 엔진 덮개(티타늄)는 더 어둡게   // F-15K 도장 텍스처가 너무 어두워 그늘진 면이 시커멓게 보였음 → 실제 건쉽 그레이 톤으로 밝힘
       if(m.map) m.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
       if(m.transparent){ m.depthWrite=false; o.castShadow=false; glassUp(m,false); } m.needsUpdate=true; } } });
-  const top=root.getObjectByName('F-15E')||root;
+  const top=root.getObjectByName('F-15E')||root;try{f15kMod(top);}catch(e){console.warn(e);}
   [...top.children].forEach(n=>{ if(n.name==='lod'){ lodTpl=n; n.visible=false; } else if(n.name!=='airframe'){ STORE[n.name]=n; n.visible=false; } });
   jetOK=true;maybeReady();
 }
