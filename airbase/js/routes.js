@@ -3,7 +3,7 @@ function poseAt(m,s,dt,vAct){const P=m.path,L=P[P.length-1][4];if(!m.loop)s=Math
   const p=pathAt(P,s,m.o),v=vAct??p[3],k=p[2]>5?40:8;
   const a=pathAt(P,m.loop?s+k:Math.min(L-1e-3,s+k),{}),b=pathAt(P,m.loop?s-k:Math.max(0,s-k),{});
   const dx=a[0]-b[0],dz=a[1]-b[1],hd=Math.hypot(dx,dz),hdg=hd>.5?Math.atan2(dx,dz):(m.hdg??0);
-  const sl=Math.atan2(a[2]-b[2],Math.max(hd,1));let pitch=-sl-(p[2]>(m.fgt?.01:.5)&&p[2]<60&&v>60?(sl>0?Math.min(.12,Math.max(0,.26-sl)):.12):0);   // 2026-12-09: 상승 경로가 이미 가파르면 기수를 더 들지 않음 → 이륙 뒤 자세가 휙 바뀌지 않음
+  const sl=Math.atan2(a[2]-b[2],Math.max(hd,1));let pitch=-sl-(p[2]>(m.fgt?.01:.5)&&p[2]<60&&v>60?(sl>0?Math.min(.12,Math.max(0,.3-sl)):.12):0);   // 2026-12-09: 상승 경로가 이미 가파르면 기수를 더 들지 않음 → 이륙 뒤 자세가 휙 바뀌지 않음
   if(m.fgt&&dt>0){if(p[2]<=.01&&(m.alt??0)>1e-4&&v>45)m.nw=0;if(m.nw!=null){if(p[2]>.01)m.nw=null;else{m.nw+=dt;const f=m.nw<5.5?1:Math.max(0,1-(m.nw-5.5)/2.2);pitch=-.15*f;if(!f)m.nw=null;}}}   // 2026-12-09: 전투기 착륙 — 뒷바퀴만 닿은 채 기수를 들고 달리다(에어로브레이킹) 활주로 중간쯤에서 앞바퀴를 내림
   let dh=hdg-(m.hdg??hdg);dh=Math.atan2(Math.sin(dh),Math.cos(dh));const tb=p[2]>20&&dt>0?Math.max(-1.35,Math.min(1.35,Math.atan(-dh/dt*v/9.8))):0;m.bank=(m.bank||0)*.92+tb*.08;m.hdg=hdg;
   const pt=(dt>0&&m.pt!=null&&Math.abs(pitch-m.pt)<.6)?m.pt+(pitch-m.pt)*Math.min(1,dt*1.8):pitch;m.pt=pt;   // 자세를 천천히 바꿈: 접지 뒤 기수가 툭 떨어지지 않음
@@ -36,12 +36,12 @@ const RWN=z=>z===RWZ?'13L':'13R';
 // 라스트 찬스(EOR) 점검 구역: 13L 서쪽 끝 옆 — 평행 유도로와 활주로 사이. 들어오는 줄(LCZ1) → 비스듬한 점검 칸(LCZ) → 나가는 줄(LCZ2) → 정지선
 // 활주로 정렬 · 이륙 활주 · 상승. fromN: 북쪽에서 진입(전투기·수송기), 아니면 남쪽(폭격기)
 function runwayRun(w,z,heavy,lo,vlo,fromN){const s=fromN?-1:1;
-  if(heavy){w.push([-1388,z+s*16,0,5],[-1374,z+s*4,0,5],[-1352,z,0,5],[-1336,z,0,6]);const iLU=w.length-1;
+  if(heavy){w.push([-1388,z+s*16,0,5],[-1374,z+s*4,0,5],[-1352,z,0,5],[-1336,z,0,6]);const iLU=w.length-1;for(const [dx,v] of[[30,16],[160,32],[480,52]])if(-1336+dx<lo-60)w.push([-1336+dx,z,0,v]);   // 2026-12-10: 대형기도 정렬하자마자 힘차게 가속(예전엔 거리 비례로 아주 천천히 출발)
     w.push([lo,z,0,vlo],[lo+650,z,70,vlo+16],[lo+2400,z-150,420,vlo+45]);const iAir=w.length-1;w.push([lo+8000,RWZ-700,1500,150],[lo+16000,RWZ-1500,3200,185]);return {iLU,iAir};}
   w.push([-1388,z+s*14,0,7],[-1376,z,0,8],[-1355,z,0,10],[-1340,z,0,13]);const iLU=w.length-1;
   return {iLU,...fClimb(w,z)};}
 // 2026-12-09 전투기 이륙: 이륙 지점부터 같은 상승각(G)으로 활주로 위를 곧게 올라가다 활주로 끝(x 1400)에서 왼쪽(북쪽)으로 부드럽게 선회 → 북쪽으로 곧게 뻗은 뒤 자유 비행으로 넘김(iKin)
-function fClimb(w,z,xl=-960,vl=80){const G=.27,XE=1400,R=1300,a0=(XE-xl)*G,aL=a0+PI/2*R*G;w.push([xl,z,0,vl],[XE,z,a0,150]);const iAir=w.length-1;
+function fClimb(w,z,xl=-960,vl=80){const G=.2,XE=1400,R=1300,a0=(XE-xl)*G,aL=a0+PI/2*R*G;w.push([xl,z,0,vl],[XE,z,a0,150]);const iAir=w.length-1;
   w.push(...arc(XE,z-R,R,PI/2,0,a0,150,48,aL,170),[XE+R,z-R-2500,aL+2500*G,195]);const iKin=w.length-1;w.push([XE+R,z-R-9000,aL+9000*G,240]);return {iAir,iKin};}
 const firstIdx=(w,f)=>{for(let i=0;i<w.length;i++)if(f(w[i]))return i;return Math.max(0,w.length-1);};
 // 북쪽(전투기 · 수송기): raw는 [-1373,TWZ]로 끝나는 택싱 경로(x,z,속도)

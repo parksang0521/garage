@@ -25,7 +25,7 @@ function resolveCrash(){const C=CTRL.crash;if(!C)return;scene.remove(C.fx);
     (F.tmpP||[]).forEach(rmPerson);F.tmpP=[];if(F.alert){F.st='park';F.t=20;F.closed=1;F.reposed=1;F.req=null;if(F.onPark)F.onPark(F);}else dissolve(F);}
   CTRL.crash=null;CTRL.warn=[];$('crashBox').hidden=true;radio('관제탑','사고 수습 완료. 활주로 점검 끝, 운항 재개.');}
 const bomRet=x=>(k,p0,zl)=>straightIn(p0,zl||RWZ2,'S',1388,bomTail(x));
-const BOMBER_DEF=[['B52','b52',-820,'B-52H',-150,78],[null,'b52',-920,'B-52H',-150,78],[null,'b52',-1010,'B-52H',-150,78],[null,'b52',-1100,'B-52H',-150,78],["B1B","b1b",-730,"B-1B",-380,86],[null,"b1b",-655,"B-1B",-380,86],[null,"b1b",-580,"B-1B",-380,86],[null,"b1b",-505,"B-1B",-380,86],['B2','b2',B2X[0],'B-2A',-320,80],...B2X.slice(1).map(x=>[null,'b2',x,'B-2A',-320,80])];
+const BOMBER_DEF=[['B52','b52',-820,'B-52H',-150,78],[null,'b52',-920,'B-52H',-150,78],[null,'b52',-1010,'B-52H',-150,78],[null,'b52',-1100,'B-52H',-150,78],[null,'b52',-725,'B-52H',-150,78],[null,'b52',-637,'B-52H',-150,78],["B1B","b1b",-555,"B-1B",-380,86],[null,"b1b",-480,"B-1B",-380,86],[null,"b1b",-405,"B-1B",-380,86],[null,"b1b",-330,"B-1B",-380,86],['B2','b2',B2X[0],'B-2A',-320,80],...B2X.slice(1).map(x=>[null,'b2',x,'B-2A',-320,80])];
 const BGS={};
 function initBombers(){const n={};
   for(const [k,node,x,nm,lo,vlo] of BOMBER_DEF){const g=BGS[x];if(!g)continue;equip(g,node);const J={g,m:{g,o:{},ab:addAB(g,[]),v:0,path:null},type:node};n[node]=(n[node]||0)+1;
@@ -135,7 +135,7 @@ function distCull(){const cp=camera.position;
   if(!DC){if(!dcT0){dcT0=performance.now();return;}if(performance.now()-dcT0<6000)return;
     const ex=new Set([sky,stars]);UNITS.forEach(U=>U.J&&ex.add(U.J.g));PPL.forEach(P=>ex.add(P.g));VEH.forEach(v=>{ex.add(v.g);(v.trailers||[]).forEach(t=>ex.add(t.g));});
     DC=[];const s=new THREE.Sphere();for(const top of scene.children){if(ex.has(top)||!top.visible)continue;top.updateMatrixWorld(true);const ms=[];
-      top.traverse(m=>{if(!m.isMesh||m.userData._m||m.isInstancedMesh||!m.frustumCulled||!m.visible||!m.geometry)return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();s.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);if(s.radius<25)ms.push({m,x:s.center.x,y:s.center.y,z:s.center.z,r:Math.max(.05,s.radius),h:0});});
+      top.traverse(m=>{if(!m.isMesh||m.userData._m||m.isInstancedMesh||!m.frustumCulled||!m.visible||!m.geometry)return;{const mt=Array.isArray(m.material)?m.material[0]:m.material;if(mt&&(mt.blending===THREE.AdditiveBlending||(mt.emissive&&mt.emissive.getHex()&&mt.emissiveIntensity>0)||(mt.isMeshBasicMaterial&&mt.color&&mt.color.getHSL({}).l>.45)))return;}/* 2026-12-10: 불빛(빛나는 재질)은 멀어도 숨기지 않음 */if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();s.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld);if(s.radius<25)ms.push({m,x:s.center.x,y:s.center.y,z:s.center.z,r:Math.max(.05,s.radius),h:0});});
       if(ms.length)DC.push({top,p:top.position.clone(),ms});}}
   for(let i=DC.length-1;i>=0;i--){const e=DC[i];if(e.top.parent!==scene||e.top.position.distanceToSquared(e.p)>.25){e.ms.forEach(q=>{if(q.h){q.m.visible=true;q.h=0;}});DC.splice(i,1);continue;}
     for(const q of e.ms){const d=Math.hypot(q.x-cp.x,q.y-cp.y,q.z-cp.z),hide=!mapOpen&&d>220&&d>q.r*600;if(hide&&!q.h){if(!q.m.visible)continue;q.m.visible=false;q.h=1;}else if(!hide&&q.h){q.m.visible=true;q.h=0;}}}}

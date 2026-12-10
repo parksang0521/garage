@@ -178,7 +178,7 @@ shiftBlk(683,55,()=>{building(526,20,34,9,18,12,2);building(586,20,30,9,18,10,2)
   for(let i=0;i<4;i++)box(3,.12,1.6,vM.steel,600,.06+i*.13,62);
   line(505,32,505,70,.3,yLineM,-.01);line(610,32,610,70,.3,yLineM,-.01);});
 const TEAM=(n,L)=>({n,job:null,out:false,veh:L.map(([g,x,z])=>{g.position.set(x,0,z);return {g,home:[x,z],moving:false};})});
-const FTEAM=TEAM('소방대',[[fireTruck(),1201,97],[fireTruck(),1215,97]]),ETEAM=TEAM('공병대대',[[dumpTruck(),1261,97],[wheelLoader(),1275,97]]);
+const FTEAM=TEAM('소방대',[[fireTruck(),1201,97],[fireTruck(),1215,97],[fireTruck(),1229,97],[fireTruck(),1201,114],[fireTruck(),1215,114]]),ETEAM=TEAM('공병대대',[[dumpTruck(),1261,97],[wheelLoader(),1275,97]]);
 // 소방대 · 공병대대 앞 잔디 → 콘크리트 주기장 (소방차 · 공병 장비 대기선)
 pave(1268,101,180,36,concMat(180,36),-.0156);
 // 공병대대 앞 중장비: 덤프트럭 · 굴착기(포크레인) · 기중기(크레인 차)
@@ -467,7 +467,7 @@ for(const x of[475,600])add('chockS',x,113.6,0,false);
 // 폭격기: 오른쪽 날개 아래 · B-2 격납고 벽 쪽
 // 폭격기 사이(날개 끝 바깥) 정비 구역 — 출발·도착 경로 밖
 for(const xm of[-872,-766,-675,-585,-478]){let z=BZ-13;for(let i=0;i<4;i++){const n=pick(['age','msl','n2','hyd','acu','drums','fire','tug','ammo','stand']),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>BZ+9)break;add(n,xm+(i%2?3.2:-3.2),zc,0);z=zc+t.fz+1.2+rnd()*1.5;}}
-for(const [x,sp] of[[-1100,28.5],[-1010,28.5],[-920,28.5],[-820,28.5],[-730,21.3],[-655,21.3],[-580,21.3],[-505,21.3]])for(const sd of[-1,1])add('cone',x+sd*(sp+1.2),BZ+2,0,false);
+for(const [x,sp] of[[-1100,28.5],[-1010,28.5],[-920,28.5],[-820,28.5],[-725,28.5],[-637,28.5],[-555,21.3],[-480,21.3],[-405,21.3],[-330,21.3]])for(const sd of[-1,1])add('cone',x+sd*(sp+1.2),BZ+2,0,false);
 for(const H of B2H)for(const sd of[-1,1]){let z=H.z-13;while(z<H.z+11){const n=pick(['tool','drums','n2','fire','ammo','stand','hyd','acu','crate','age','msl']),t=PROPT[n];const zc=z+t.fz;if(zc+t.fz>H.z+12)break;add(n,H.x+sd*(H.W/2-1.8-t.fx),zc,0);z=zc+t.fz+1+rnd()*2;}}
 // C-17: 꼬리 양옆 화물 대기 · K-로더 대신 팔레트/상자
 for(const x of[752,824])for(const sd of[-1,1]){add("crate",x+sd*19,64,0);add(pick(['ammo','drums']),x+sd*21.5,64,0);add('tug',x+sd*23.5,94,0);}

@@ -16,7 +16,7 @@ const NIGHT=[];
   for(const [x] of APRON_E)L(x,93,17);   // 2026-12-09: F-22 격납고 안 조명은 없앰
   for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<110)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
   for(let x=-880;x<=-260;x+=70){L(x,720,26);glow.push(x,17.7,720);}
-  for(const x of[-1100,-1010,-920,-820,-730,-655,-580,-505,-390])L(x,BZ-6,30);
+  for(const x of[-1100,-1010,-920,-820,-725,-637,-555,-480,-405,-330])L(x,BZ-6,30);
   for(const x of[705,807,890,993,1090]){L(x,95,30);Pl(x,58);}
   L(ACX,ACZ,55);for(const sd of[-1,1]){Pl(ACX+sd*40,ACZ-40,14);}
   L(-1130,104,40);L(-158,30,30);L(-80,40,30);
@@ -177,6 +177,9 @@ const lgcT=canvasTex(64,64,(q,w,h)=>{const gr=q.createRadialGradient(w/2,h/2,0,w
 const LMAT={};const lmat=c=>LMAT[c]||(LMAT[c]=new THREE.SpriteMaterial({map:lgtT,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));
 // 낮에는 더하기(Additive) 빛번짐만으로는 밝은 배경에 묻혀 빨강 · 초록 불이 안 보임 → 불투명한 색 알맹이를 겹쳐 낮에도 보이게
 const LCORE={};const lcore=c=>LCORE[c]||(LCORE[c]=new THREE.SpriteMaterial({map:lgcT,color:c,transparent:true,depthWrite:false,fog:false}));
+// 2026-12-10: 착륙등 빛줄기 — 등에서 앞쪽(약간 아래)으로 120m 뻗는 원뿔, 멀어질수록 흐려짐
+const beamT=canvasTex(8,128,(q,w,h)=>{const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.25,"rgba(255,255,255,.45)");gr.addColorStop(1,"rgba(255,255,255,0)");q.fillStyle=gr;q.fillRect(0,0,w,h);});
+const BEAMG=new THREE.ConeGeometry(7,120,20,1,true);BEAMG.translate(0,-60,0);
 // 2026-12-10: 등화 위치를 손으로 적은 좌표 대신 실제 기체 표면(가장 가까운 꼭짓점 · 날개 끝은 가장 바깥 꼭짓점)에 붙임 — 기종별 한 번만 계산
 function ltSnap(g,LP,GB){LP.snap=1;g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),V=[],Nn=[],mm=new THREE.Matrix4(),nm=new THREE.Matrix3(),v=new THREE.Vector3(),n=new THREE.Vector3(),root=g.children[0]&&g.children[0].children.length?g.children[0]:g;   // 무장 · 연료탱크(떼었다 붙이는 것)는 빼고 기체 본체에만 붙임
   root.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const mt=Array.isArray(m.material)?m.material[0]:m.material;if(!mt||mt===abM||(mt.transparent&&mt.opacity<.9)||mt.blending===THREE.AdditiveBlending)return;for(let p=m;p&&p!==g;p=p.parent)if(!p.visible)return;
@@ -193,7 +196,7 @@ function equip(g,type){const GB=GEARB[type],LP=LTP[type];if(!GB||!LP)return;if(!
       sh.vertexShader='uniform mat4 uGM;varying vec3 vGL;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvGL=(uGM*vec4(transformed,1.0)).xyz;');
       sh.fragmentShader='uniform vec4 uGBox[6];uniform float uGTop[6];varying vec3 vGL;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfor(int i=0;i<6;i++){vec4 b=uGBox[i];if(vGL.y<uGTop[i]&&vGL.x>b.x&&vGL.x<b.y&&vGL.z>b.z&&vGL.z<b.w)discard;}');};
       c.customProgramCacheKey=()=>mt.userData.pt?'gearp':'gear';return c;});m.material=Array.isArray(m.material)?nm:nm[0];});
-  const sp=(c,p,k,base)=>{const s=new THREE.Sprite(lmat(c));s.position.set(...p);s.userData.keep=true;s.visible=false;g.add(s);if(k!=="land"){const cs=new THREE.Sprite(lcore(c));cs.scale.setScalar(.16);s.add(cs);}e.L.push({s,k,base});};
+  const sp=(c,p,k,base)=>{const s=new THREE.Sprite(lmat(c));s.position.set(...p);s.userData.keep=true;s.visible=false;g.add(s);const cs=new THREE.Sprite(lcore(c));cs.scale.setScalar(k==="land"?.22:.16);s.add(cs);let beam=null;if(k==="land"){beam=new THREE.Mesh(BEAMG,new THREE.MeshBasicMaterial({map:beamT,color:0xfff4dc,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));beam.position.set(...p);beam.rotation.x=-PI/2+.04;beam.visible=false;beam.userData.keep=true;beam.raycast=()=>{};g.add(beam);}e.L.push({s,k,base,beam});};
   sp(0xff3a2a,LP.tip,'nav',.5);sp(0x3aff6a,[-LP.tip[0],LP.tip[1],LP.tip[2]],'nav',.5);sp(0xffffff,LP.tail,'nav',.4);
   sp(0xffffff,[LP.tip[0]-.15,LP.tip[1],LP.tip[2]-.1],'strobe',.9);sp(0xffffff,[-LP.tip[0]+.15,LP.tip[1],LP.tip[2]-.1],'strobe',.9);
   LP.bcn.forEach((q,i)=>sp(0xff2a1a,q,'bcn'+i,.8));sp(0xfff4dc,LP.land,'land',1.8);if(GEAR_COV.has(type))gearCov(g,e);}
@@ -210,8 +213,8 @@ function eqTick(J,dt){const g=J.g,e=g.userData.eq;if(!e)return;if(g.userData.whl
   let down=e.down;if(alt<1)down=true;else if(alt>2.5)down=!!(J.R&&!J.landed&&J.s>=J.m.path.ws[J.R.iBase]);e.down=down;
   e.gu=Math.max(0,Math.min(1,e.gu+(down?-1:1)*dt/(down?5:3)));if(g.userData.gearM){const gv=e.gu<.35;for(const q of g.userData.gearM)q.visible=gv;}const GB=GEARB[e.type];for(let i=0;i<GB.top.length;i++)e.tops[i]=GB.top[i]*e.gu-(e.gu<.01?5:0);if(e.cov)for(const c of e.cov)c.visible=e.gu>.96;
   const d=Math.hypot(p.x-camera.position.x,p.y-camera.position.y,p.z-camera.position.z),ft=e.t%1.4,fb=e.t%1.2,rw=on&&(alt>1||(J.v||0)>15);
-  for(const L of e.L){let v=false,k=1;if(on){if(L.k==='nav')v=true;else if(L.k==='bcn0')v=fb<.22;else if(L.k==='bcn1')v=fb>.6&&fb<.82;else if(L.k==='strobe')v=rw&&(ft<.06||(ft>.18&&ft<.24));else if(L.k==='land'){v=down&&(alt>1||(J.v||0)>2);k=alt>1||(J.v||0)>12?1:.55;}}
-    L.s.visible=v;if(v)L.s.scale.setScalar(Math.max(L.base*k*1.1,d*.0032*L.base*k*(L.k==='land'?2:1))*(L.k==='strobe'?1.6:1));}   // 거리가 멀어도 점처럼 보이게 (화면 크기 거의 일정)
+  for(const L of e.L){let v=false,k=1;if(on){if(L.k==='nav')v=true;else if(L.k==='bcn0')v=fb<.22;else if(L.k==='bcn1')v=fb>.6&&fb<.82;else if(L.k==='strobe')v=rw&&(ft<.06||(ft>.18&&ft<.24));else if(L.k==='land'){v=(down||(J.R&&!J.landed&&alt<3000)||(!J.R&&alt<450))&&(alt>1||(J.v||0)>2);k=alt>1||(J.v||0)>12?1:.55;}}
+    L.s.visible=v;if(v)L.s.scale.setScalar(Math.max(L.base*k*1.1,d*.0075*L.base*k*(L.k==='land'?2.6:1))*(L.k==='strobe'?1.6:1));if(L.beam){L.beam.visible=v;if(v)L.beam.material.opacity=(DAY?.05:.2)*k;}}   // 거리가 멀어도 점처럼 보이게 (화면 크기 거의 일정)
   if(on&&down&&(alt>1||(J.v||0)>12)&&d<landBD){landBD=d;landBest=g;}}
 function landSpotTick(){if(landBest&&landBD<2500){const g=landBest,P=LTP[g.userData.eq.type].land;landSpot.position.copy(g.localToWorld(_pv.set(P[0],P[1],P[2]+.5)));landSpot.target.position.copy(g.localToWorld(_pv.set(0,-22,80)));landSpot.intensity=2.2;}else landSpot.intensity=0;landBest=null;landBD=1e9;}
 function mkJet(src,extra,stores,ab,type){const g=new THREE.Group();const a=src.clone(true);a.visible=true;g.add(a);if(extra){const d=extra.clone(true);d.visible=true;g.add(d);}

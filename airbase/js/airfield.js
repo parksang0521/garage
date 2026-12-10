@@ -31,7 +31,7 @@ for(const s of[-1,1])for(const dz of[-7,7])line(s*(RWL/2-400)-30,RWZ+dz,s*(RWL/2
 // 칸마다 정비사 둘(라스트 찬스 크루): 날개 끝 바깥에서 대기하다 기체가 서면 다가간다
 line(-1400,TWZ,1400,TWZ,.3,yLineM,-.008);
 for(const x of HCON)line(x,52,x,138,.3,yLineM,-.007);
-for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[752,824,896,968,1040])line(x,62,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(69,72,505,72,.3,yLineM,-.01);line(505,72,525,82,.3,yLineM,-.01);line(525,82,650,82,.3,yLineM,-.01);
+for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[752,824,896,968,1040,1112])line(x,62,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(69,72,505,72,.3,yLineM,-.01);line(505,72,525,82,.3,yLineM,-.01);line(525,82,650,82,.3,yLineM,-.01);
 for(const x of[-1388,-400,400,1388])line(x,162,x,RWZ-RWW/2,.3,yLineM,-.009);
 line(0,FZ+FT,0,LANEZ,.3,yLineM,-.01);
 {const hs=canvasTex(256,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#d2a21c';g.fillRect(0,4,w,5);g.fillRect(0,14,w,5);for(let x=0;x<w;x+=24){g.fillRect(x,28,14,5);g.fillRect(x,38,14,5);}});

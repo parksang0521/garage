@@ -2,7 +2,7 @@
 const onRwy=(Q,z)=>Q.alt<4&&Math.abs(Q.z-z)<RWW/2+10&&Q.x>-1460&&Q.x<1460;
 function rwyFree(z,F){if(z==null)return true;for(const Q of ACT){if(F&&Q.F===F)continue;if(onRwy(Q,z))return false;}return true;}
 function crossFree(z,F,xc){if(z==null)return true;for(const Q of ACT){if(F&&Q.F===F)continue;if(!onRwy(Q,z))continue;if(Q.v<1&&!Q.J.R&&Math.abs(Q.x-xc)>45)continue;return false;}return true;}
-function rwyClearLand(J){const z=J.rwz||RWZ2;for(const Q of ACT){if(Q.J===J||!onRwy(Q,z))continue;if(Q.F===J.F&&Q.J.landed&&Q.J.rwz===z&&Q.x>-1000)continue;return false;}return true;}
+function rwyClearLand(J){const z=J.rwz||RWZ2;for(const Q of ACT){if(Q.J===J||!onRwy(Q,z))continue;if(Q.F===J.F&&Q.J.landed&&Q.J.rwz===z&&Q.x>-1000)continue;if(Q.J.landed&&Q.J.rwz===z&&Q.x>-600)continue;if(!Q.J.landed&&!Q.J.R&&(Q.J.v||0)>55&&Q.x>-400)continue;return false;}return true;}   // 2026-12-10: 앞서 내린 기체가 활주로 앞쪽(접지점에서 550m 이상)에 있거나 이륙 기체가 이미 빠르게 멀어지면 착륙 허가 — 활주로 끝에 기체가 있다고 복행하지 않음
 // 그 활주로에 내려오는 기체(베이스 이후) 또는 착륙 후 아직 활주로 위
 function arrShort(z){if(z==null)return false;for(const Q of ACT){const J=Q.J;if(!J.R||!J.m||J.kin||(J.rwz||RWZ2)!==z)continue;if(!J.landed&&J.s>=J.m.path.ws[J.R.iBase])return true;if(J.landed&&onRwy(Q,z))return true;}return false;}
 const depRollZ=(z,F)=>FLIGHTS.some(G=>G!==F&&G.st==='dep'&&G.order.some(J=>J.rwz===z&&!J.air&&!J.kin&&J.s>J.sTo+3&&J.v<55&&J.waitG!=='go'));
@@ -210,7 +210,7 @@ function airStep(J,dt){const K=J.K;let [tx,tz,ty,tv]=navT(J);const bmax=J.nav===
   const mr=9.8*Math.tan(bmax)/Math.max(K.v,60),rt=Math.max(-mr,Math.min(mr,dh*.9));K.rate+=(rt-K.rate)*Math.min(1,dt*1.6);K.hd+=K.rate*dt;
   for(const G of FLIGHTS)for(const Q of G.jets){if(Q===J||!Q.kin||!Q.K||Q.hid)continue;const dx=K.x-Q.K.x,dy=K.y-Q.K.y,dz=K.z-Q.K.z,d=Math.hypot(dx,dy,dz);if(d<(G===J.F?70:160))ty+=(dy>=0?1:-1)*(G===J.F?80:150);   // 2026-12-09: 다른 편대(호위기끼리 등)와도 고도를 벌림
     if(d<45&&d>.01){const h=Math.hypot(dx,dz)||1,pu=Math.min(1,(45-d)*dt*.6);K.x+=dx/h*pu;K.z+=dz/h*pu;K.y+=(dy>=0?1:-1)*pu;}}   // 아주 가까우면 직접 밀어내 겹치지 않게
-  const vyT=Math.max(-50,Math.min(J.bmax<.8?J.vyMax:Math.min(J.vyMax,Math.max(20,K.v*.28)),(ty-K.y)*.12));K.vy+=(vyT-K.vy)*Math.min(1,dt*.8);K.y=Math.max(150,K.y+K.vy*dt);
+  const vyT=Math.max(-50,Math.min(J.bmax<.8?J.vyMax:Math.min(J.vyMax,Math.max(20,K.v*.21)),(ty-K.y)*.12));K.vy+=(vyT-K.vy)*Math.min(1,dt*.8);K.y=Math.max(150,K.y+K.vy*dt);
   tv=Math.min(tv,J.vMax);K.v+=Math.max(-8*dt,Math.min(J.accMax*dt,tv-K.v));
   K.x+=Math.sin(K.hd)*K.v*dt;K.z+=Math.cos(K.hd)*K.v*dt;
   const tb=Math.max(-bmax,Math.min(bmax,Math.atan(-K.rate*K.v/9.8)));K.bank+=(tb-K.bank)*Math.min(1,dt*2.5);

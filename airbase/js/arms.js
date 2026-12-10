@@ -188,7 +188,7 @@ function prepConvoy(F){F.armN=0;if(F.trans||F.ac==='kc330'||F.alert)return;F.arm
 function prepConvoyHome(F){(F.armV||[]).forEach(V=>armVehHome(V.g,V.tr,V.rt,14));F.armV=[];}
 
 /* ---- 수송기 보급: 📦 보급창 목적지에 다녀오면 화물(탄약)을 탄약고로 옮김 ---- */
-const SUP_PKG={bomb:{MK82:96,MK84:24,GBU12:48,GBU24:12,GBU31:32},msl:{AIM120:32,AIM9:24,AGM65:24,AGM88:12,TAURUS:6,PAC3:24}};
+const SUP_PKG={bomb:{MK82:96,MK84:24,GBU12:48,GBU24:12,GBU31:32,GBU57:2},msl:{AIM120:32,AIM9:24,AGM65:24,AGM88:12,TAURUS:6,PAC3:24}};
 TRN_DESTS.push({x:26000,z:34000,name:'📦 김해 탄약창 — 폭탄 보급 수령',sup:'bomb'},{x:-44000,z:22000,name:'📦 오산 보급창 — 미사일 · 패트리어트 보급 수령',sup:'msl'});
 const pkgTxt=p=>Object.keys(p).map(t=>`${WSHORT[t]} ${p[t]}`).join(' · ');
 function supLoaded(F){if(!F.dest||!F.dest.sup)return;F.sup=F.dest.sup;radio('수송 통제',`${F.cs} 편대 탄약 보급품 적재 완료 — ${pkgTxt(SUP_PKG[F.sup])} (기당). 기지 탄약고로 수송.`);}

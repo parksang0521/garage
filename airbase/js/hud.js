@@ -39,8 +39,8 @@ function svcRoute(J,front){let w=[];try{w=J.home.dep({}).w||[];}catch(e){}const 
   pts.push(front);return pts.filter((p,i)=>i===0||Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.5);}
 // 급유차: 유류 트럭 주차장 제 칸 → 통로 → C-5 계류장 사이 길 → 평행 유도로(남쪽 기체는 31 끝 연결로로 건너감) → 항공기 출발 경로를 거꾸로 → 기체 옆
 function lotRoute(J,L,front,head){let w=[];try{w=J.home.dep({}).w||[];}catch(e){}if(w.length<3)return null;
-  const out=head?head.slice():[[L.x,L.z],[L.lane,L.z],[L.lane,58],[1004,62],[1004,TWZ]];let i=w.findIndex((p,k)=>k>0&&Math.abs(p[1]-TWZ)<4);
-  if(i>0)out.push([w[i][0],TWZ]);else{i=w.findIndex((p,k)=>k>0&&Math.abs(p[1]-NTWZ)<4);if(i<=0)return null;out.push([1388,TWZ],[1388,NTWZ],[w[i][0],NTWZ]);}
+  const out=head?head.slice():[[L.x,L.z],[L.lane,L.z],[L.lane,58],[1004,62],[1004,TWZ]];const gnd=(p,k)=>{if(k<1||Math.abs(p[0])>1392)return false;for(let j=1;j<=k;j++)if(w[j][2]>.01||(w[j].length>3&&Math.abs(w[j][0])>1392))return false;return true;};let i=w.findIndex((p,k)=>gnd(p,k)&&Math.abs(p[1]-TWZ)<4);   // 2026-12-10: 이륙 뒤 공중 경로를 유도로로 잘못 잡아 차량이 활주로를 달리던 것 — 땅 위(이륙 전) 구간만
+  if(i>0)out.push([w[i][0],TWZ]);else{i=w.findIndex((p,k)=>gnd(p,k)&&Math.abs(p[1]-NTWZ)<4);if(i<=0)return null;out.push([1388,TWZ],[1388,NTWZ],[w[i][0],NTWZ]);}
   for(let k=i-1;k>=1;k--)out.push([w[k][0],w[k][1]]);out.push(front);return out.filter((p,k)=>k===0||Math.hypot(p[0]-out[k-1][0],p[1]-out[k-1][1])>.5);}
 function fvHome(S,cb){const g=S.fv,Lt=S.lot;if(!g)return;S.fv=null;S.lot=null;dvGo(g,S.route.slice().reverse(),S.fs||7,()=>{scene.remove(g);if(Lt)lotFree(Lt);if(cb)cb();});}
 function svcStart(J){if(J.svc||!J.home)return;const ty=J.type||(J.F&&J.F.ac);if(!ty||ty==='heli')return;
@@ -64,7 +64,7 @@ const DMG=[],DMG_TXT={fire:'🔥 화재 · 소방대 출동',go:'🚒 소방차 
 const patchM=M(0x6f706c,.95,0);
 function dmgAdd(x,z,sc,em){if(Math.abs(x)>1800||z<-400||z>1150)return;DMG.push({x,z,sc,em,st:'fire',t:0});ordUpd=1;
   if(!dmgAdd.c||performance.now()-dmgAdd.c>8000){dmgAdd.c=performance.now();setTimeout(()=>radio('기지 소방대','소방대 출동! 피탄 지점 화재 진압 간다.'),2500);setTimeout(()=>radio('공병대대','공병대대 피해복구반 출동 대기. 진화되는 대로 복구 착수.'),5500);}}
-function teamGo(T,D,v,onArr){T.job=D;T.out=true;let n=0;T.veh.forEach((V,i)=>{const p=V.g.position,tg=[D.x+(i?-11:11),D.z+9],pts=V.away?[[p.x,p.z],tg]:[[p.x,p.z],[p.x,68],[tg[0],68],tg];V.away=true;
+function teamGo(T,D,v,onArr){T.job=D;T.out=true;let n=0;T.veh.forEach((V,i)=>{const p=V.g.position,na=T.veh.length,aa=.4+i*PI*2/na,tg=na>2?[D.x+Math.sin(aa)*14,D.z+Math.cos(aa)*14]:[D.x+(i?-11:11),D.z+9],pts=V.away?[[p.x,p.z],tg]:[[p.x,p.z],[p.x,68],[tg[0],68],tg];V.away=true;
     dvGo(V.g,pts.filter((q,k)=>k===0||Math.hypot(q[0]-pts[k-1][0],q[1]-pts[k-1][1])>.5),v,()=>{if(++n===T.veh.length)onArr();});});}
 function teamHome(T){T.job=null;T.out=false;T.veh.forEach(V=>{const p=V.g.position,pts=[[p.x,p.z],[V.home[0],68],V.home];V.away=false;dvGo(V.g,pts.filter((q,k)=>k===0||Math.hypot(q[0]-pts[k-1][0],q[1]-pts[k-1][1])>.5),12,()=>{V.g.rotation.y=0;});});}
 function dmgTick(dt){for(const D of DMG)D.t+=dt;

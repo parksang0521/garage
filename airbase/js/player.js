@@ -53,7 +53,7 @@ function updateJetAudio(){if(!ac||!VOICES.length)return;const L=camera.position,
   const cand=[];for(const a of ACT){const h=a.J.hist;if(!h||h.length<2)continue;let S=h[h.length-1];for(let k=0;k<2;k++){const d=Math.hypot(S[1]-L.x,S[2]-L.y,S[3]-L.z);S=histAt(h,SIMT-d/C);}
     const P=histAt(h,S[0]-.3),d=Math.max(5,Math.hypot(S[1]-L.x,S[2]-L.y,S[3]-L.z)),ux=(S[1]-L.x)/d,uy=(S[2]-L.y)/d,uz=(S[3]-L.z)/d;
     const vx=(S[1]-P[1])/.3,vy=(S[2]-P[2])/.3,vz=(S[3]-P[3])/.3,sp=Math.hypot(vx,vy,vz)||1,vr=vx*ux+vy*uy+vz*uz,front=-(vx*ux+vy*uy+vz*uz)/sp;
-    const ab=S[4]>.5,air=S[2]>3,T=ab?1:air?.55:(S[5]>35?.75:.22);cand.push({a,J:a.J,d,vr,front,ab,T,air,pan:_cr.x*ux+_cr.z*uz,score:T*(ab?2:1)/(d+40)});}
+    const ab=S[4]>.5,air=S[2]>3,T=ab?1:air?.55:(S[5]>15?.8:.22);cand.push({a,J:a.J,d,vr,front,ab,T,air,pan:_cr.x*ux+_cr.z*uz,score:T*(ab?2:1)/(d+40)});}
   cand.sort((p,q)=>q.score-p.score);const top=cand.slice(0,3);
   for(const V of VOICES){if(V.J&&!top.some(c=>c.J===V.J))V.J=null;}
   for(const c of top){if(!VOICES.some(V=>V.J===c.J)){const V=VOICES.find(V=>!V.J);if(V)V.J=c.J;}}
