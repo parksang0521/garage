@@ -170,15 +170,35 @@ function tugVeh(Y){Y=Y||M(0xb8860c,.55,.25);const g=G(0,0),dk=vX.dkS,st=M(0xffff
   return packVeh(g);}
 // 예전 상자 모양으로 세워 둔 차량(buildings.js truck)을 새 디자인 차량으로 바꿔 세움
 (window.TRKQ||[]).forEach(([x,z,ry,len,kind])=>{const g=kind==='fuel'?fuelTruck():kind==='fire'?fireTruck():tugVeh();g.position.set(x,0,z);g.rotation.y=ry;});
-shiftBlk(683,55,()=>{building(526,20,34,9,18,12,2);building(586,20,30,9,18,10,2);
-  for(let i=0;i<3;i++){const dx=515+i*11;box(8.6,6,.15,M(0xb52a20,.5,.2),dx,3,29.1);for(let k=0;k<10;k++)box(8.6,.05,.17,M(0x7a1a14,.6,0),dx,.4+k*.6,29.12);}
-  const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',22,1.5,'#b52a20','#fff');s1.position.set(526,7.6,29.06);scene.add(s1);
+// 2026-12-10: 소방대 — 한국 소방서처럼 1층은 차고 5칸(칸마다 소방차 1대, 출동하면 셔터가 올라가고 바로 나감) · 위 2개 층 사무실 · 동쪽 사무동 · 뒤쪽 훈련탑
+const FSD={o:0,t:0,doors:[],bays:[],GH:5.4};
+shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(586,20,30,9,18,10,2);
+  {const X0=492,X1=549,Z0=11,Z1=29,GH=FSD.GH,H=12,W=X1-X0,cx=(X0+X1)/2,cz=(Z0+Z1)/2,D=Z1-Z0,BW=W/5;
+    const mA=bldM(20,2,.35),mB=bldM(5,2,.3),top=M(0x8f8a80,.9,0);litMats.push(mA,mB);
+    const up=new THREE.Mesh(new THREE.BoxGeometry(W,H-GH,D),[mB,mB,top,M(0xd8d8d2,.9,0),mA,mA]);up.position.set(cx,GH+(H-GH)/2,cz);up.castShadow=up.receiveShadow=true;scene.add(up);
+    {const G=new THREE.Group();G.position.set(cx,0,cz);scene.add(G);roofKit(G,W,D,H,false);}
+    const wallM=M(0xd9d4c8,.85,0),inM=M(0xc9c9c2,.9,0),flM=M(0x8e9598,.45,.1),redM=M(0xb52a20,.5,.2),yM=M(0xe3b21f,.6,.1);
+    box(W,GH,.4,inM,cx,GH/2,Z0+.2);box(.6,GH,D,wallM,X0+.3,GH/2,cz);box(W,.05,D,flM,cx,.025,cz);box(W,.9,.7,wallM,cx,GH-.45,Z1-.35);box(W,.22,.75,redM,cx,GH-.95,Z1-.3);
+    const shutT=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#b8b9b6';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,y,w,2);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,y+2,w,1);}});
+    const shM=M(0xffffff,.55,.45,{map:shutT});
+    for(let i=0;i<5;i++){const bx=X0+BW*(i+.5);
+      if(i)box(.8,GH,.8,wallM,X0+BW*i,GH/2,Z1-.4);
+      box(.15,.02,D-4,yM,bx-2.6,.06,cz+1);box(.15,.02,D-4,yM,bx+2.6,.06,cz+1);box(BW-1.6,.02,.3,yM,bx,.06,Z0+3);   // 주차 칸 선 · 정지선
+      box(1.6,.1,.6,lampM,bx,GH-.1,cz-3);box(1.6,.1,.6,lampM,bx,GH-.1,cz+4);
+      for(let k=0;k<3;k++){const r=cyl(.55,.55,.25,redM,14);r.rotation.z=PI/2;r.position.set(bx+(k-1)*1.4,2.4,Z0+.55);scene.add(r);}   // 뒷벽 호스 릴
+      const dh=GH-1.1,dr=box(BW-1.1,dh,.16,shM,bx,dh/2,Z1-.12);dr.userData.dh=dh;FSD.doors.push(dr);
+      const n=textPlane(String(i+1),.9,.9,'#b52a20','#fff');n.position.set(bx,GH-.95,Z1+.06);scene.add(n);
+      FSD.bays.push([bx+683,cz+55]);}
+    extBoxes.push([X0,X1,Z0,Z1]);
+    box(6,22,6,wallM,X0+4,11,Z0-4);box(6.4,.5,6.4,redM,X0+4,22.2,Z0-4);for(let k=1;k<6;k++)box(1.2,1.4,.1,M(0x2a3a4a,.2,.6),X0+4,k*3.6,Z0-7.05);   // 훈련탑
+    const s0=textPlane('119',3,1.6,'#b52a20','#fff');s0.position.set(X0+4,19,Z0-1+.03);scene.add(s0);}
+  const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',24,1.6,'#b52a20','#fff');s1.position.set(520.5,8.6,29.06);scene.add(s1);
   const s2=textPlane('공병대대 · CIVIL ENGINEER',20,1.5,'#3a4a2a','#f2c230');s2.position.set(586,7.6,29.06);scene.add(s2);
   for(const [x,z,r] of[[608,48,3.5],[616,56,2.6]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.8,14),M(0x9a8a68,1,0));m.position.set(x,r*.4,z);m.receiveShadow=m.castShadow=true;scene.add(m);}
   for(let i=0;i<4;i++)box(3,.12,1.6,vM.steel,600,.06+i*.13,62);
   line(505,32,505,70,.3,yLineM,-.01);line(610,32,610,70,.3,yLineM,-.01);});
 const TEAM=(n,L)=>({n,job:null,out:false,veh:L.map(([g,x,z])=>{g.position.set(x,0,z);return {g,home:[x,z],moving:false};})});
-const FTEAM=TEAM('소방대',[[fireTruck(),1201,97],[fireTruck(),1215,97],[fireTruck(),1229,97],[fireTruck(),1201,114],[fireTruck(),1215,114]]),ETEAM=TEAM('공병대대',[[dumpTruck(),1261,97],[wheelLoader(),1275,97]]);
+const FTEAM=TEAM('소방대',FSD.bays.map(([x,z])=>[fireTruck(),x,z]));FTEAM.garage=true;const ETEAM=TEAM('공병대대',[[dumpTruck(),1261,97],[wheelLoader(),1275,97]]);
 // 소방대 · 공병대대 앞 잔디 → 콘크리트 주기장 (소방차 · 공병 장비 대기선)
 pave(1268,101,180,36,concMat(180,36),-.0156);
 // 공병대대 앞 중장비: 덤프트럭 · 굴착기(포크레인) · 기중기(크레인 차)

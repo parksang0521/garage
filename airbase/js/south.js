@@ -165,18 +165,18 @@ const twFlagT=canvasTex(256,170,(g,w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w
   g.fillStyle='#c8202f';g.beginPath();g.arc(-r/2,0,r/2,0,PI*2);g.fill();g.fillStyle='#1f3c8c';g.beginPath();g.arc(r/2,0,r/2,0,PI*2);g.fill();g.restore();
   g.fillStyle='#111';for(const [ax,ay,a] of[[-1,-1,.98],[1,1,.98],[1,-1,-.98],[-1,1,-.98]]){g.save();g.translate(cx+ax*w*.3,cy+ay*h*.3);g.rotate(a);for(let k=-1;k<=1;k++)g.fillRect(-h*.11,k*h*.055-h*.018,h*.22,h*.036);g.restore();}});
 const twDoorT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#d8c9a6';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){g.fillStyle='rgba(60,50,30,.16)';g.fillRect(i,0,3,h);}for(let j=0;j<h;j+=64){g.fillStyle='rgba(60,50,30,.18)';g.fillRect(0,j,w,3);}stain(g,w,h,10,'rgba(90,80,60,A)',.18);speck(g,w,h,1500,.06);});
-const twBrM=shellM.clone();twBrM.color.setHex(0xb07a4c);   // 2026-12-10: F-16 쌍둥이 격납고 몸체는 갈색 (F-22 격납고 비슷, 붉은 기 뺌)
+const twBrM=M(0x4a1d12,.88,.04),twInM=M(0x86837c,.92,0,{side:THREE.BackSide}),twWO=[M(0x4a1d12,.88,.04),M(0x86837c,.92,0,{side:THREE.BackSide})],twWF=[M(0x4a1d12,.88,.04,{side:THREE.BackSide}),M(0x86837c,.92,0)];   // 2026-12-10: F-16 쌍둥이 격납고 — 바깥은 F-22 격납고와 같은 색, 안쪽은 F-22처럼 밝은 콘크리트 (앞면 · 안쪽면을 따로 그림)
 function twinHangar(cx,cz,th,lane,pi,ex=20){const ry=th+PI,G=new THREE.Group();G.position.set(cx,0,cz);G.rotation.y=ry;scene.add(G);
   const o=[Math.sin(th),Math.cos(th)],W2=TW_W/2,T={cx,cz,th,o,bays:[]};
-  const cm=concM.clone();cm.side=THREE.DoubleSide;cm.color.setHex(0x9a6a42);   // 앞·뒷벽도 몸통과 같은 콘크리트
+  const cm=concM.clone();cm.side=THREE.DoubleSide;cm.color.setHex(0x86837c);   // 앞·뒷벽도 몸통과 같은 콘크리트
   const dM=M(0xffffff,.6,.2,{map:twDoorT}),fM=M(0x3a4046,.5,.55),flM=new THREE.MeshBasicMaterial({map:twFlagT}),yM=M(0xe3b21f,.6,.2);
   const ay=x=>TW_HW+TW_HA*Math.sqrt(Math.max(0,1-(x/W2)**2)),xs=W2*Math.sqrt(1-((TW_H1-TW_HW)/TW_HA)**2);
   G.updateMatrixWorld(true);const wpt=(lx,lz)=>{const v=G.localToWorld(new THREE.Vector3(lx,0,lz));return [v.x,v.z];};
   for(const s of[-1,1]){const bx=s*(W2+.4),P=[[bx-W2,0],[bx-W2,TW_HW]];for(let i=1;i<24;i++){const a=PI-PI*i/24;P.push([bx+W2*Math.cos(a),TW_HW+TW_HA*Math.sin(a)]);}P.push([bx+W2,TW_HW],[bx+W2,0]);
-    const rf=vault(P,-TW_D/2,TW_D/2,twBrM,6);G.add(rf);
-    const bw=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(P)),cm);bw.position.z=TW_D/2;G.add(bw);
+    const rf=vault(P,-TW_D/2,TW_D/2,twBrM,6);G.add(rf);{const ri=new THREE.Mesh(rf.geometry,twInM);ri.receiveShadow=true;G.add(ri);}
+    for(const wm of twWO){const bw=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(P)),wm);bw.position.z=TW_D/2;G.add(bw);}
     {const J2=W2-.5,pts=[[-J2,0],[-W2,0],[-W2,TW_HW]];for(let i=1;i<24;i++){const a=PI-PI*i/24;pts.push([W2*Math.cos(a),TW_HW+TW_HA*Math.sin(a)]);}pts.push([W2,TW_HW],[W2,0],[J2,0],[J2,TW_H1],[TW_CW,TW_H1],[TW_CW,TW_H2],[-TW_CW,TW_H2],[-TW_CW,TW_H1],[-J2,TW_H1]);   // 문짝과 벽 사이 틈까지 막음   // 문 위로 남는 앞벽 (계단 모양 문틀)
-      const gm=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(pts)),cm);gm.position.set(bx,0,-TW_D/2);G.add(gm);
+      for(const wm of twWF){const gm=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(pts)),wm);gm.position.set(bx,0,-TW_D/2);G.add(gm);}
       for(const q of[-1,1])box(W2-TW_CW,.35,.45,fM,bx+q*(W2+TW_CW)/2,TW_H1+.17,-TW_D/2,G);box(TW_CW*2,.35,.45,fM,bx,TW_H2+.17,-TW_D/2,G);}
     const fl=new THREE.Mesh(new THREE.PlaneGeometry(TW_W-.4,TW_D),concMat(TW_W,TW_D));fl.rotation.x=-PI/2;fl.position.set(bx,.012,0);G.add(fl);
     box(.2,.02,TW_D-3,yLineM,bx,.03,1,G);for(const lz of[-8,1,10])box(1.3,.12,.6,lampM,bx,ay(0)-.5,lz,G);
@@ -197,7 +197,7 @@ function twinHangar(cx,cz,th,lane,pi,ex=20){const ry=th+PI,G=new THREE.Group();G
       return {w,iM:firstIdx(w,p=>p[0]<-1360),iLC:-1,iX:-1,iTo:iH,iH,iLU:RR.iLU,iAir:RR.iAir,iKin:RR.iKin,iDoor:1,rwz:RWZ2,rwx:null};};
     const stop=at(TW_D/2+8),tail=polyV([[1388,NTWZ-12,8],[1388,NTWZ,7],[lx+16,NTWZ,9],...R.slice(2).reverse().map(p=>[p[0],p[1],5]),[stop[0],stop[1],1.2]],8);
     T.bays.push({H,wx,wz,dep,tail,no});}
-  box(1.2,.5,TW_D,cm,0,TW_HW+.1,0,G);box(1.0,TW_HW+.2,TW_D,cm,0,(TW_HW+.2)/2,0,G);   // 두 동 사이 벽: 앞에서 틈으로 안이 보이지 않게
+  box(1.2,.5,TW_D,[twWF[1],twWF[1],twBrM,twWF[1],twBrM,twBrM],0,TW_HW+.1,0,G);box(1.0,TW_HW+.2,TW_D,twWF[1],0,(TW_HW+.2)/2,0,G);   // 두 동 사이 벽: 앞에서 틈으로 안이 보이지 않게
   const Wt=TW_W+.4;for(let x=-Wt;x<=Wt+.1;x+=4){const q=wpt(x,TW_D/2);extBoxes.push([q[0]-1.6,q[0]+1.6,q[1]-1.6,q[1]+1.6]);}
   for(const sx of[-Wt,0,Wt])for(let z=-TW_D/2;z<=TW_D/2;z+=4){const q=wpt(sx,z);extBoxes.push([q[0]-1.4,q[0]+1.4,q[1]-1.4,q[1]+1.4]);}
   {const C=[wpt(-Wt,-TW_D/2),wpt(Wt,-TW_D/2),wpt(-Wt,TW_D/2),wpt(Wt,TW_D/2)];PAVES.push([Math.min(...C.map(q=>q[0])),Math.max(...C.map(q=>q[0])),Math.min(...C.map(q=>q[1])),Math.max(...C.map(q=>q[1]))]);}

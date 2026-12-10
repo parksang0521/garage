@@ -239,7 +239,7 @@ line(90,TWZ-12,90,58,.3,yLineM,-.007);line(90,58,-545,58,.3,yLineM,-.007);
 // 차량: 연료차 · 견인차 · 소방차
 function truck(x,z,ry,body,len,kind){(window.TRKQ=window.TRKQ||[]).push([x,z,ry,len,kind]);   // 2026-12-10: 모양은 ground.js에서 새 디자인 차량(급유차 · 견인차 · 소방차)으로 만듦
   const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-1.4,x+1.4,z-len/2,z+len/2]:[x-len/2,x+len/2,z-1.4,z+1.4]);}
-truck(25,48,-.4,0xd8a31c,5,'tug');truck(640,52,PI/2,0xc0281f,9,'fire');
+truck(25,48,-.4,0xd8a31c,5,'tug');
 truck(-1090,100,0,0xd8a31c,5,'tug');
 truck(788,118,PI/2,0xd8a31c,8,"tug");truck(860,118,PI/2,0xd8a31c,8,"tug");
 // 유류 저장소 (원통형 탱크와 방류벽)

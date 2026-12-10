@@ -31,7 +31,7 @@ for(const s of[-1,1])for(const dz of[-7,7])line(s*(RWL/2-400)-30,RWZ+dz,s*(RWL/2
 // 칸마다 정비사 둘(라스트 찬스 크루): 날개 끝 바깥에서 대기하다 기체가 서면 다가간다
 line(-1400,TWZ,1400,TWZ,.3,yLineM,-.008);
 for(const x of HCON)line(x,52,x,138,.3,yLineM,-.007);
-for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[752,824,896,968,1040,1112])line(x,62,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(69,72,505,72,.3,yLineM,-.01);line(505,72,525,82,.3,yLineM,-.01);line(525,82,650,82,.3,yLineM,-.01);
+for(const x of[...APRON_W.map(q=>q[0]),...APRON_E.map(q=>q[0]),475,600])line(x,96,x,138,.3,yLineM,-.01);for(const x of[680,752,824,896,968,1040])line(x,62,x,138,.3,yLineM,-.01);line(650,82,650,138,.3,yLineM,-.01);line(69,72,505,72,.3,yLineM,-.01);line(505,72,525,82,.3,yLineM,-.01);line(525,82,650,82,.3,yLineM,-.01);
 for(const x of[-1388,-400,400,1388])line(x,162,x,RWZ-RWW/2,.3,yLineM,-.009);
 line(0,FZ+FT,0,LANEZ,.3,yLineM,-.01);
 {const hs=canvasTex(256,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#d2a21c';g.fillRect(0,4,w,5);g.fillRect(0,14,w,5);for(let x=0;x<w;x+=24){g.fillRect(x,28,14,5);g.fillRect(x,38,14,5);}});
@@ -176,10 +176,10 @@ const HAS=HAS_DEF.map(([no,lp,x,z,hd,open])=>{const S=shelter(x,z,hd,no,open,fal
 // 제3 엄체호 단지(서쪽, 20~27호): 이글루형 엄체호 8동, 문은 남쪽(평행 유도로). 한 동씩 걸러 7m 뒤로 물려(지그재그) 배치 —
 // 아치형 미닫이 문짝이 옆으로 열릴 때 이웃 엄체호 문짝과 앞뒤 높이가 달라 서로 겹치지 않고 지나감 → 간격을 60m에서 45m로 줄인 공간 절약형 배치
 pave(-1130,103,390,70,concMat(390,70),-.0165);
-const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+45*i,z=i%2?39:46,S=shelter(x,z,0,no,false,true,1,'w');S.loop=null;S.A=[x,104];line(x,z+42,x,TWZ-12,.3,yLineM,-.009);return S;});
+const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+45*i,z=i%2?39:46,S=shelter(x,z,0,no,false,true,1,'old');S.loop=null;S.A=[x,104];line(x,z+42,x,TWZ-12,.3,yLineM,-.009);return S;});
 function whDep(S){return (o={})=>depNorth([[S.x,S.z,2],[S.x,S.z+FZ+FT+3,4],[S.x,104,6],[S.x,TWZ-14,7],[S.x+14,TWZ,9],[-1373,TWZ,15]],{...o,iDoor:2});}
 function whTail(S){return polyV([[400,TWZ+12,8],[386,TWZ,7],[S.x+16,TWZ,11],[S.x,TWZ-14,6],[S.x,104,5],...hasTurn(S).slice(1)],8).slice(1);}
-bldg(-1358,36,44,18,3,0,'제103전투비행대대 본부',0xd4ccbc);
+bldg(-1352,88,44,18,3,0,'제103전투비행대대 본부',0xd4ccbc);
 bldg(-68,6,70,22,3,0,'제102전투비행대대 본부 · 작전동',0xd6cfbf);
 // 새 건물: 제2 엄체호 단지 남쪽 · 서쪽 F-16 주기장 북쪽 2동 · 제1 엄체호 단지 남쪽
 bldg(146,22,62,28,3,0,'제110전투비행대대 본부',0xd6cfbf);
