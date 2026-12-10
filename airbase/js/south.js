@@ -98,8 +98,8 @@ function hangarProps(G,W,D,Hh){const Q=HPM||(HPM={y:M(0xd8b11e,.6,.2),g:M(0x4d5a
 // 짧은 덮개 통로 (두 점 사이, 축 정렬): 벽 두 줄 + 지붕
 function saLink(x0,z0,x1,z1,w=2.4){const m=M(0x868b82,.75,.3,{map:saMetT}),r=M(0x4c5258,.7,.3),cx=(x0+x1)/2,cz=(z0+z1)/2,L=Math.hypot(x1-x0,z1-z0),alongX=Math.abs(x1-x0)>Math.abs(z1-z0);
   for(const s of[-1,1]){const bx=box(alongX?L:.25,3,alongX?.25:L,m,cx+(alongX?0:s*w/2),1.5,cz+(alongX?s*w/2:0));bx.castShadow=true;}box(alongX?L+.4:w+.6,.25,alongX?w+.6:L+.4,r,cx,3.1,cz);}
-{pave(-1377.5,607.5,245,41,asphMat(245,41),-.02);pave(-1442.5,NTWZ,115,49,asphMat(115,49),-.021);pave(-1444,636,38,16,asphMat(38,16),-.0195);pave(-1336,657,96,58,asphMat(96,58),-.0195);
-  line(-1446,606,-1262,606,.3,yLineM,-.008);line(-1262,606,-1250,594,.3,yLineM,-.008);line(-1250,594,-1240,NTWZ+10,.3,yLineM,-.008);line(-1388,602,-1388,587,.3,yLineM,-.008);
+{pave(-1377.5,607.5,245,41,asphMat(245,41),-.02);pave(-1442.5,NTWZ,115,49,asphMat(115,49),-.021);pave(-1423.5,636,79,16,asphMat(79,16),-.0195);pave(-1336,657,96,58,asphMat(96,58),-.0195);
+  line(-1446,606,-1262,606,.3,yLineM,-.008);line(-1262,606,-1250,594,.3,yLineM,-.008);line(-1250,594,-1240,NTWZ+10,.3,yLineM,-.008);line(-1388,NTWZ-12,-1388,596,.3,yLineM,-.008);for(const s of[-1,1]){let p=[-1388,596];for(let k=1;k<=6;k++){const t=k/6*PI/2,q=[-1388+s*(10-10*Math.cos(t)),596+10*Math.sin(t)];line(p[0],p[1],q[0],q[1],.3,yLineM,-.008);p=q;}}   // 2026-12-10: 북쪽 연결 유도로 중심선이 남쪽 유도로를 건너 알러트 주기장 선(z 606)으로 좌우 갈래(Y)
   SA_F22.forEach(([x,z],i)=>{line(x+15,z,x+32,z,.3,yLineM,-.008);line(x+32,z,-1430,606,.3,yLineM,-.008);SA_F22[i].H=sHangar(x,z,-PI/2,26,30,12,8.2,`F-22 알러트 격납고 ${i+1}`,`ALERT S${i+1} · F-22`,i?[[-1,12],[1,12]]:[[1,12]]);});
   SA_F35.forEach(([x,z],i)=>{line(x,z-14,x,606,.3,yLineM,-.008);SA_F35[i].H=sHangar(x,z,0,22,28,11.2,7.6,`F-35 알러트 격납고 ${i+1}`,`ALERT S${i+3} · F-35`,[...(i?[[-1,11]]:[[-1,11]]),...(i<3?[[1,11]]:[])]);});
   saLink(-1490,616.2,-1490,617.8);for(let i=0;i<3;i++){const x=SA_F35[i][0]+11;saLink(x+.2,711,x+1.8,711);}

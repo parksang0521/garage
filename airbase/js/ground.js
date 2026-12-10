@@ -184,7 +184,7 @@ function tugVeh(Y){Y=Y||M(0xb8860c,.55,.25);const g=G(0,0),dk=vX.dkS,st=M(0xffff
 (window.TRKQ||[]).forEach(([x,z,ry,len,kind])=>{const g=kind==='fuel'?fuelTruck():kind==='fire'?fireTruck():tugVeh();g.position.set(x,0,z);g.rotation.y=ry;});
 // 2026-12-10: 소방대 — 한국 소방서처럼 1층은 차고 5칸(칸마다 소방차 1대, 출동하면 셔터가 올라가고 바로 나감) · 위 2개 층 사무실 · 동쪽 사무동 · 뒤쪽 훈련탑
 const FSD={o:0,t:0,doors:[],bays:[],GH:5.4};
-shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(598,20,54,9,18,18,2);
+shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(611,20,80,9,18,26,2);
   {const X0=492,X1=549,Z0=11,Z1=29,GH=FSD.GH,H=12,W=X1-X0,cx=(X0+X1)/2,cz=(Z0+Z1)/2,D=Z1-Z0,BW=W/5;
     const mA=bldM(20,2,.35),mB=bldM(5,2,.3),top=M(0x8f8a80,.9,0);litMats.push(mA,mB);
     const up=new THREE.Mesh(new THREE.BoxGeometry(W,H-GH,D),[mB,mB,top,M(0xd8d8d2,.9,0),mA,mA]);up.position.set(cx,GH+(H-GH)/2,cz);up.castShadow=up.receiveShadow=true;scene.add(up);
@@ -205,7 +205,7 @@ shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(598,20,54,9,18,18,
     box(6,22,6,wallM,X0+4,11,Z0-4);box(6.4,.5,6.4,redM,X0+4,22.2,Z0-4);for(let k=1;k<6;k++)box(1.2,1.4,.1,M(0x2a3a4a,.2,.6),X0+4,k*3.6,Z0-7.05);   // 훈련탑
     const s0=textPlane('119',3,1.6,'#b52a20','#fff');s0.position.set(X0+4,19,Z0-1+.03);scene.add(s0);}
   const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',24,1.6,'#b52a20','#fff');s1.position.set(520.5,8.6,29.06);scene.add(s1);
-  const s2=textPlane('공병대대 · CIVIL ENGINEER',20,1.5,'#3a4a2a','#f2c230');s2.position.set(598,7.6,29.06);scene.add(s2);
+  const s2=textPlane('공병대대 · CIVIL ENGINEER',20,1.5,'#3a4a2a','#f2c230');s2.position.set(611,7.6,29.06);scene.add(s2);
   for(const [x,z,r] of[[608,48,3.5],[616,56,2.6]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.8,14),M(0x9a8a68,1,0));m.position.set(x,r*.4,z);m.receiveShadow=m.castShadow=true;scene.add(m);}
   for(let i=0;i<4;i++)box(3,.12,1.6,vM.steel,600,.06+i*.13,62);
   line(505,32,505,70,.3,yLineM,-.01);line(610,32,610,70,.3,yLineM,-.01);});

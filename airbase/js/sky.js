@@ -33,7 +33,7 @@ const NIGHT=[];
 // 울타리 · 나무 · 산
 {const F=[];for(let x=-1500;x<=1500;x+=4)F.push([x,1.25,770]);inst(new THREE.BoxGeometry(.08,2.5,.08),steelM,F);
   const net=new THREE.Mesh(new THREE.PlaneGeometry(3000,2.4),M(0x8a9096,.7,.5,{transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));net.position.set(0,1.25,770);scene.add(net);}
-{const T=[];let n=0;while(T.length<1400&&n<20000){n++;const x=(Math.random()-.5)*5200,z=(Math.random()-.5)*5200-200;if(x>-1620&&x<1560&&z>-70&&z<810)continue;if(x>1120&&x<1480&&z>-290&&z<-60)continue;if(x>650&&x<750&&z>-160&&z<-60)continue;if(Math.abs(x)<420&&z<-20&&z>-70)continue;if(x>-720&&x<420&&z>-330&&z<-40)continue;const s=.7+Math.random()*.9;T.push([x,5*s,z,Math.random()*6,s]);}
+{const T=[];let n=0;while(T.length<1400&&n<20000){n++;const x=(Math.random()-.5)*5200,z=(Math.random()-.5)*5200-200;if(x>-1620&&x<1580&&z>-70&&z<880)continue;if(x>1120&&x<1480&&z>-290&&z<-60)continue;if(x>650&&x<750&&z>-160&&z<-60)continue;if(Math.abs(x)<420&&z<-20&&z>-70)continue;if(x>-720&&x<420&&z>-330&&z<-40)continue;const s=.7+Math.random()*.9;T.push([x,5*s,z,Math.random()*6,s]);}
   // 2026-12-09 나무: 원뿔 하나 → 소나무(층층이 겹친 가지) 60% · 활엽수(울퉁불퉁한 둥근 수관) 40%, 그루마다 색 · 크기 조금씩 다름
   const jit=(g,a,sd)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=Math.sin(x*3.1+sd)*Math.cos(z*2.7+sd*2)*Math.sin(y*1.9+sd*3);p.setXYZ(i,x*(1+a*n),y+a*n*1.5,z*(1+a*n));}g.computeVertexNormals();return g;};
   const conG=(()=>{const L=[[3.3,4.6,-2.6],[2.7,4.2,-.2],[2.0,3.6,2.1],[1.2,2.6,3.9]].map(([r,h,y])=>{const c=new THREE.ConeGeometry(r,h,8,1,false);c.translate(0,y,0);return c;});return jit(mergeGeos(L),.09,1.7);})();

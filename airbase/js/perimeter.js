@@ -68,7 +68,7 @@ const PERIM=[[-1600,860],[-1600,-60],[-1300,-90],[-1000,-200],[-860,-330],[-650,
 // ---- 정문 검문소 (남동쪽) ----
 {const X=GATE.x,Z=GATE.z,con=M(0xb9b5aa,.9,0),red=M(0xc23a2a,.5,.2),wht=M(0xeeeeea,.5,.1),dk=M(0x26292d,.7,.3),yel=M(0xe3b21f,.6,.2);
   pave(X,(770+1040)/2,16,270,asphMat(16,270),-.02);for(let z=780;z<1040;z+=10)line(X,z,X,z+5,.2,wLineM,-.012);line(X-7.6,775,X-7.6,1040,.2,wLineM,-.012);line(X+7.6,775,X+7.6,1040,.2,wLineM,-.012);
-  pave(X-20,Z-24,30,22,concMat(30,22),-.019);   // 정문 안쪽 검문 대기 공간
+  // 2026-12-10: 정문 안쪽 검문 대기 공간(바닥) 삭제
   // 캐노피 + 간판
   for(const sx of[-9,9])for(const sz of[-6,6]){const c=box(.6,6.4,.6,M(0x7d848a,.5,.5),X+sx,3.2,Z+sz);c.castShadow=true;extBoxes.push([X+sx-.4,X+sx+.4,Z+sz-.4,Z+sz+.4]);}
   const cn=box(22,.9,16,M(0xdedbd2,.7,.1),X,6.8,Z);cn.castShadow=true;box(22.4,.4,16.4,M(0x14233a,.5,.3),X,6.2,Z);
@@ -109,3 +109,9 @@ function postCrew(J,S){S.M=[];crewAt(J,S.M);}
 function inBase(x,z){if(Math.abs(x-GATE.x)<8&&z>GATE.z-2&&z<1035)return true;if(z>GATE.z-1.5)return false;let c=false;const P=PERIM;
   for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}
   if(!c)return false;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));if(Math.hypot(x-ax-dx*t,z-az-dz*t)<1.5)return false;}return true;}
+// 2026-12-10: 지도 손질 (사령관 표시) — 엄체호07 둘레 콘크리트 띠를 잔디로 · 남북 연결 유도로가 본부 앞 콘크리트 띠(z 38~50)에서 끊기던 곳을 아스팔트로 (07 회전(rot07) 뒤에 만들어 월드 좌표 그대로)
+{const G7=new THREE.Group();G7.position.set(1000,0,0);scene.add(G7);const off=m=>{scene.remove(m);m.position.x-=1000;G7.add(m);};   // 그룹 위치를 07에서 멀리 둬서 rot07이 끌고 가지 않게
+  const grassPatch=(x0,x1,z0,z1)=>{const w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,g=new THREE.PlaneGeometry(w,d),uv=g.attributes.uv,p=g.attributes.position;
+    for(let i=0;i<p.count;i++)uv.setXY(i,(cx+p.getX(i))/7000+.5,(-cz+p.getY(i))/7000+.5);const m=new THREE.Mesh(g,ground.material);m.rotation.x=-PI/2;m.position.set(cx,-.009,cz);m.receiveShadow=true;scene.add(m);off(m);};
+  grassPatch(-33,-21.8,12,37.2);grassPatch(-33,22,37.2,46);grassPatch(69.5,97,38,50);
+  for(const x of[-585,-200,60])off(pave(x,44,18,12.4,asphMat(18,12.4),-.0125));}

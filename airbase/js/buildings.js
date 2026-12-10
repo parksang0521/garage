@@ -47,7 +47,7 @@ const B2Z=BZ+22;   // B-2 격납고 중심 · B-2 주기 위치 (격납고 앞�
 const B2X=[-234,-123,-12,99];   // 2026-12-08: B-2 격납고 4동 (폭 104 · 간격 111m), 사령관 배치도
 const B2H=B2X.map((x,i)=>b2Hangar(x,B2Z,i+1,true));
 
-{const W=3000,D=768-(NTWZ+12),sl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));sl.rotation.x=-PI/2;sl.position.set(0,-.035,(768+NTWZ+12)/2);sl.receiveShadow=true;scene.add(sl);PAVES.push([-W/2,W/2,NTWZ+12,768]);}
+{const W=3000,D=768-(NTWZ+24.5),sl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),concMat(W,D));sl.rotation.x=-PI/2;sl.position.set(0,-.035,(768+NTWZ+24.5)/2);sl.receiveShadow=true;scene.add(sl);PAVES.push([-W/2,W/2,NTWZ+24.5,768]);}
 // 폭격기 대대: 대대 본부 + 생활관 2동 (3층) · 주차장 · 국기 게양대
 // 2026-12-09 건물 디테일: 옥상 공조기(팬 달린 실외기) · 환기 배관 · 통신 안테나와 작은 접시 · 모서리 빗물 홈통 — 실제 군 시설처럼
 function kitM(){return kitM.c||(kitM.c={hv:M(0xb4b5ae,.6,.3),dk:M(0x2c2f31,.7,.3),pipe:M(0x8a8e92,.5,.35),dish:M(0xdedcd5,.5,.2,{side:THREE.DoubleSide})});}
@@ -97,7 +97,7 @@ const TWR={x:-50,z:36};   // 관제탑: 제102전투비행대대 본부 바로 �
 building(860,-30,60,10,20,20,3);   // 2026-12-10: 정비고 동쪽 가로 건물(640,20) 삭제
 // 정비고 (제11정비대대 항공기 종합정비고): 철골 문형 프레임 + 골강판 벽 · 낮은 박공지붕(채광 띠) · 8짝 대형 미닫이 문(양쪽으로 겹쳐 열림) · 동쪽 2층 정비 지원동
 // 안쪽: 에폭시 바닥 · 유도선 · 천장 크레인 · 고천장 조명 · 정비 작업대 · 공구함 · 엔진 거치대 / 앞마당은 큰 주기장 · 동쪽 순환 유도로 · 소방대 앞 콘크리트로 이어짐
-{const x=526,z=-34,w=140,d=68,H=16,rid=3.6,zf=z+d/2,zb=z-d/2,x0=x-w/2,x1=x+w/2;
+{const x=514,z=-34,w=188,d=68,H=16,rid=3.6,zf=z+d/2,zb=z-d/2,x0=x-w/2,x1=x+w/2;
   const corr=(base,hl)=>canvasTex(256,256,(g,W,Hh)=>{g.fillStyle=base;g.fillRect(0,0,W,Hh);for(let i=0;i<W;i+=8){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(i,0,2,Hh);g.fillStyle=hl;g.fillRect(i+2,0,2,Hh);}stain(g,W,Hh,8,'rgba(70,72,70,A)',.12);speck(g,W,Hh,1200,.06);},[w/6,H/6]);
   const wallM=M(0xffffff,.55,.45,{map:corr('#aeb6bc','rgba(255,255,255,.12)'),side:THREE.DoubleSide}),stl=M(0x5a6670,.45,.7),stlY=M(0xd9a81c,.5,.3),roofM=M(0x6d757c,.5,.55,{side:THREE.DoubleSide}),
     doorM=M(0xffffff,.5,.5,{map:canvasTex(256,256,(g,W,Hh)=>{g.fillStyle='#9aa5ad';g.fillRect(0,0,W,Hh);for(let i=0;i<W;i+=16){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(i,0,3,Hh);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(i+3,0,3,Hh);}
@@ -113,12 +113,12 @@ building(860,-30,60,10,20,20,3);   // 2026-12-10: 정비고 동쪽 가로 건물
   for(const sz of[-1,1]){const L=Math.hypot(d/2,rid),r=box(w+1.6,.35,L+1.2,roofM,x,H+rid/2,z+sz*d/4);r.rotation.x=sz*Math.atan2(rid,d/2);r.castShadow=true;
     for(let i=1;i<8;i++){const s=box(2.2,.05,L-4,M(0xdfe8ee,.2,.1,{transparent:true,opacity:.75}),x0+w*i/8,H+rid/2+.2,z+sz*d/4);s.rotation.x=r.rotation.x;}
     box(w+1.8,.45,.45,stl,x,H-.1,z+sz*(d/2+.6));}
-  box(w+1.8,.6,.6,stl,x,H+rid+.1,z);for(let i=0;i<5;i++){const vx=x0+14+i*28;box(3,1.6,3,M(0x8a9298,.5,.5),vx,H+rid+.6,z);box(3.4,.3,3.4,stl,vx,H+rid+1.5,z);}
+  box(w+1.8,.6,.6,stl,x,H+rid+.1,z);for(let i=0;i<7;i++){const vx=x0+14+i*(w-28)/6;box(3,1.6,3,M(0x8a9298,.5,.5),vx,H+rid+.6,z);box(3.4,.3,3.4,stl,vx,H+rid+1.5,z);}
   // 문틀 위 대형 문보(헤더) + 간판 + 투광등
   box(w+.6,3.2,1.6,stl,x,H-1.4,zf+.2);box(w+.6,.25,1.8,stlY,x,H-3.1,zf+.25);
   const tx=canvasTex(1024,128,(g,W,Hh)=>{g.fillStyle='#16324f';g.fillRect(0,0,W,Hh);g.fillStyle='#f2c230';g.fillRect(0,Hh-10,W,10);g.fillStyle='#fff';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('제11정비대대 · 항공기 종합정비고  HANGAR 1',W/2,82);});
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(40,5),new THREE.MeshBasicMaterial({map:tx}));sg.position.set(x,H-1.4,zf+1.02);scene.add(sg);
-  for(let i=0;i<6;i++){const fx=x0+14+i*22.4;box(1.4,.5,.9,M(0x2a2f33,.5,.5),fx,H-3.6,zf+1.2);box(1.2,.1,.6,lampM,fx,H-3.88,zf+1.3);}
+  for(let i=0;i<8;i++){const fx=x0+14+i*(w-28)/7;box(1.4,.5,.9,M(0x2a2f33,.5,.5),fx,H-3.6,zf+1.2);box(1.2,.1,.6,lampM,fx,H-3.88,zf+1.3);}
   // 8짝 미닫이 문: 양쪽에 4짝씩 두 줄 레일로 겹쳐 열려 가운데 54m 열림
   const lw=(w-4)/8,dh=H-3.2;for(const sx of[-1,1])for(let k=0;k<4;k++){const tr=k%2,cx=x+sx*(w/2-2-lw/2-(k>>1)*lw),cz=zf+.5+tr*1.1;const lf=box(lw-.1,dh,.5,doorM,cx,dh/2,cz);lf.castShadow=true;box(lw-.1,.3,.6,stlY,cx,.15,cz);}
   for(const sx of[-1,1])extBoxes.push(sx<0?[x0,x0+2+lw*2,zf-.2,zf+2.2]:[x1-2-lw*2,x1,zf-.2,zf+2.2]);
@@ -127,7 +127,7 @@ building(860,-30,60,10,20,20,3);   // 2026-12-10: 정비고 동쪽 가로 건물
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(w-1,d-1),M(0x8d9499,.35,.1));fl.rotation.x=-PI/2;fl.position.set(x,.03,z);fl.receiveShadow=true;scene.add(fl);
   line(x,zb+6,x,zf,.3,yLineM,.04);line(x-18,z-6,x+18,z-6,.25,yLineM,.04);for(const sx of[-1,1])line(x+sx*30,zb+4,x+sx*30,zf-3,.2,wLineM,.04);
   for(const cz of[zb+10,zb+30,zb+50]){box(w-2,.9,.9,stlY,x,H-2.6,cz);}const hb=box(2,1.4,3.2,stlY,x-10,H-3.6,zb+30);box(.12,6,.12,steelM,x-10,H-7.2,zb+30);box(.9,.6,.9,M(0x2b2f33,.6,.4),x-10,H-10.4,zb+30);
-  const LL=[];for(let i=0;i<7;i++)for(let j=0;j<4;j++)LL.push([x0+14+i*18.6,H-1.2,zb+8+j*15]);inst(new THREE.BoxGeometry(2.4,.25,.8),lampM,LL);
+  const LL=[];for(let i=0;i<9;i++)for(let j=0;j<4;j++)LL.push([x0+14+i*(w-28)/8,H-1.2,zb+8+j*15]);inst(new THREE.BoxGeometry(2.4,.25,.8),lampM,LL);
   const il=new THREE.PointLight(0xfff0d8,.9,70,1.4);il.position.set(x,H-3,z);scene.add(il);
   const red=M(0xb0281e,.45,.35),gry=M(0x6e767c,.5,.6);
   for(let i=0;i<6;i++){const tx2=x0+6+i*2.2;box(1.6,1.1,.8,red,tx2,.55,zb+1.2);box(1.6,.06,.8,M(0x333,.5,.5),tx2,1.12,zb+1.2);}
@@ -138,7 +138,7 @@ building(860,-30,60,10,20,20,3);   // 2026-12-10: 정비고 동쪽 가로 건물
   // 2026-12-10: 동쪽 세로 지원동 삭제
   extBoxes.push([x0-.4,x1+.4,zb-1,zb+.4],[x0-.4,x0+.4,zb,zf],[x1-.4,x1+.4,zb,zf]);
   // 앞마당 · 이어지는 길: 남쪽 주기장 · 서쪽 순환 유도로(엄체호 단지) · 동쪽 소방대 앞 콘크리트
-  pave(x+5,26,144,52,concMat(144,52),-.0157);pave(x+5,58,144,12,concMat(144,12),-.0158);pave(337,24,64,16,concMat(64,16),-.0159);
+  pave(x,26,w+4,52,concMat(w+4,52),-.0157);pave(x,58,w+4,12,concMat(w+4,12),-.0158);pave(337,24,64,16,concMat(64,16),-.0159);
   line(x,0,x,62,.3,yLineM,-.008);line(305,24,x-6,24,.3,yLineM,-.008);for(const sx of[-1,1])line(x+sx*40,4,x+sx*40,50,.2,wLineM,-.008);}
 // 비행대기선 차양(선쉐이드) 3칸
 // 차양 주기장(선쉐이드): 칸마다 독립된 캔틸레버 지붕 — 뒤쪽 H형강 기둥 + 테이퍼 보 + 경사 버팀대 + 골강판 지붕(뒤로 물매) + 앞 처마(칸 번호 · 파란 띠) + 빗물받이 + 천장 조명

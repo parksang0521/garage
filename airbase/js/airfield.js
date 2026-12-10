@@ -122,7 +122,7 @@ const LCZONES={LW:lcZone('LW',1,TWZ,RWZ),LE:lcZone('LE',-1,TWZ,RWZ),RW:lcZone('R
 function lcPickBig(Z){const f=[0,4].find(b=>[0,1,2,3].every(i=>!Z.occ[b+i]));const b=f!=null?f:(Z.base?0:4);Z.base=b;for(let i=0;i<4;i++)Z.occ[b+i]=true;return b+1;}   // 대형기(폭격기): 4칸 묶음 하나를 통째로 쓰고 가운데에 섬
 function lcPick(Z,k,rev){if(k===0){const f=[0,4].find(b=>[0,1,2,3].every(i=>!Z.occ[b+i]));Z.base=f!=null?f:(Z.base?0:4);}const s=Z.base+(rev?3-k:k);Z.occ[s]=true;return s;}
 for(const Z of Object.values(LCZONES)){const P=Z.P,ln=(a,b,c,d)=>{const p=P(a,b),q=P(c,d);line(p[0],p[1],q[0],q[1],.3,yLineM,-.008);},c=P(-1243,190);
-  pave(c[0],c[1],266,56*Math.abs(Z.k),concMat(266,56*Math.abs(Z.k)),-.016);
+  {const h=56*Math.abs(Z.k);let z0=c[1]-h/2,z1=c[1]+h/2;if(Z.tw===NTWZ)z1=Math.min(z1,NTWZ-24.5);pave(c[0],(z0+z1)/2,266,z1-z0,concMat(266,z1-z0),-.016);}
   ln(-1135,LCZ1,-1340,LCZ1);ln(-1340,LCZ2,-1372,LCZ2);ln(-1120,TWZ+8,-1135,LCZ1);
   const t=canvasTex(256,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#e8e4d8';g.fillRect(0,26,w,12);});
   for(const x of LCX8){ln(x+18,LCZ1,x,LCZ);ln(x,LCZ,x-24,LCZ2);const a=P(x+18,LCZ1),b=P(x,LCZ);decal(t,b[0],b[1],7,1.6,Math.atan2(b[0]-a[0],b[1]-a[1])+PI/2,-.006);}
@@ -175,7 +175,7 @@ const HAS=HAS_DEF.map(([no,lp,x,z,hd,open])=>{const S=shelter(x,z,hd,no,open,fal
   line(A[0],A[1],J.q[0],J.q[1],16,asphMat(16,vecLen(A,J.q)+4),-.019);line(A[0],A[1],J.q[0],J.q[1],.3,yLineM,-.01);const c=new THREE.Mesh(new THREE.CircleGeometry(8,20),asphMat(16,16));c.rotation.x=-PI/2;c.position.set(A[0],-.0195,A[1]);scene.add(c);return S;});
 // 제3 엄체호 단지(서쪽, 20~27호): 이글루형 엄체호 8동, 문은 남쪽(평행 유도로). 한 동씩 걸러 7m 뒤로 물려(지그재그) 배치 —
 // 아치형 미닫이 문짝이 옆으로 열릴 때 이웃 엄체호 문짝과 앞뒤 높이가 달라 서로 겹치지 않고 지나감 → 간격을 60m에서 45m로 줄인 공간 절약형 배치
-pave(-1130,103,390,70,concMat(390,70),-.0165);
+pave(-1154.5,103,439,70,concMat(439,70),-.0165);
 const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+45*i,z=i%2?39:46,S=shelter(x,z,0,no,false,true,1,'old');S.loop=null;S.A=[x,104];line(x,z+42,x,TWZ-12,.3,yLineM,-.009);return S;});
 function whDep(S){return (o={})=>depNorth([[S.x,S.z,2],[S.x,S.z+FZ+FT+3,4],[S.x,104,6],[S.x,TWZ-14,7],[S.x+14,TWZ,9],[-1373,TWZ,15]],{...o,iDoor:2});}
 function whTail(S){return polyV([[400,TWZ+12,8],[386,TWZ,7],[S.x+16,TWZ,11],[S.x,TWZ-14,6],[S.x,104,5],...hasTurn(S).slice(1)],8).slice(1);}
