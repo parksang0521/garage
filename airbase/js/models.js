@@ -234,7 +234,8 @@ const PAINT_HEAD=`varying vec3 vPO;varying vec3 vNO;uniform float uPS,uPL,uPG;fl
 float ph3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float pn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ph3(i),ph3(i+vec3(1,0,0)),f.x),mix(ph3(i+vec3(0,1,0)),ph3(i+vec3(1,1,0)),f.x),f.y),mix(mix(ph3(i+vec3(0,0,1)),ph3(i+vec3(1,0,1)),f.x),mix(ph3(i+vec3(0,1,1)),ph3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
-function paintSh(sh,cfg){sh.uniforms.uPS={value:cfg[0]};sh.uniforms.uPL={value:cfg[1]};sh.uniforms.uPG={value:cfg[2]};
+function paintSh(sh,cfg){sh.uniforms.uPS={value:cfg[0]};sh.uniforms.uPL={value:0};   // 2026-12-10: 패널 선 · 리벳 · 칸별 색 차이(격자 무늬) 끔 — 다시 켜려면 cfg[1]
+sh.uniforms.uPG={value:cfg[2]};
   sh.vertexShader='varying vec3 vPO;varying vec3 vNO;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPO=transformed*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));vNO=normalize(objectNormal);');
   sh.fragmentShader=PAINT_HEAD+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   {vec3 P=vPO*uPS;pGr=pn3(P*.45)*.5+pn3(P*1.9+7.1)*.3+pn3(P*7.5+3.3)*.2;
@@ -242,7 +243,7 @@ function paintSh(sh,cfg){sh.uniforms.uPS={value:cfg[0]};sh.uniforms.uPL={value:c
    vec3 ln=(1.-smoothstep(vec3(.012),.012+fw*1.5,dd))*(1.-smoothstep(.55,.85,nn));float fade=1.-smoothstep(.04,.16,max(fw.x,max(fw.y,fw.z)));
    pLn=max(ln.x,max(ln.y,ln.z))*fade;
    vec3 rb=(1.-smoothstep(vec3(.004),.004+fw*1.2,abs(dd-.045)))*(1.-smoothstep(.55,.85,nn));float rv=max(rb.x,max(rb.y,rb.z))*smoothstep(.32,.12,length(fract(P*13.)-.5))*fade;
-   vec3 ce=floor(P/cl);pT=fract(sin(dot(ce,vec3(12.9898,78.233,37.719)))*43758.5453);
+   vec3 ce=floor(P/cl);pT=mix(.5,fract(sin(dot(ce,vec3(12.9898,78.233,37.719)))*43758.5453),uPL);
    float streak=pn3(vec3(P.x*2.2,P.y*2.2,P.z*.18))*smoothstep(.3,-.6,vNO.y);
    diffuseColor.rgb*=(1.-uPL*.32*pLn)*mix(1.-uPG*.2,1.+uPG*.05,pGr)*(1.-uPG*.12*streak);
    diffuseColor.rgb*=(1.-uPL*.16*rv)*(1.+(pT-.5)*.09*uPG)*mix(.94,1.03,smoothstep(-.5,.6,vNO.y));}`)
