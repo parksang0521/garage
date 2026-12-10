@@ -144,6 +144,32 @@ function wheelLoader(){const g=G(0,0),Y=M(0xd9a81c,.5,.2);box(2.0,1.0,4.2,Y,0,1.
     const hc=cyl(.08,.08,1.5,vX.chrome,8);hc.rotation.x=PI/2-.1;hc.position.set(sd*.45,1.55,1.8);g.add(hc);box(.1,.08,.04,vX.tail,sd*.8,1.4,-2.52,g);
     const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.8),vM.glass);s.position.set(sd*.755,2.6,-.7);s.rotation.y=sd*PI/2;g.add(s);}
   const gr=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.7),vX.grill);gr.position.set(0,1.3,-2.51);gr.rotation.y=PI;g.add(gr);box(1.6,.06,1.6,vX.seam,0,3.17,-.7,g);for(const k of[0,1,2,3])box(2.5,.04,.03,vX.seam,0,.4+k*.08,3.76,g);return packVeh(g);}
+// 항공기 견인차(토잉 트랙터, 2026-12-10): 낮은 차체 · 비스듬한 보닛 · 기둥 4개 유리 캡 · 바퀴 덮개 · 앞뒤 견인 고리 · 경고 줄무늬 · 전조등 · 미등 (앞 = +z)
+const tugStripeT=canvasTex(256,32,(q,w,h)=>{q.fillStyle='#d9a81c';q.fillRect(0,0,w,h);q.fillStyle='#111';for(let x=-h;x<w;x+=32){q.beginPath();q.moveTo(x,h);q.lineTo(x+16,h);q.lineTo(x+16+h,0);q.lineTo(x+h,0);q.closePath();q.fill();}});
+function tugVeh(Y){Y=Y||M(0xb8860c,.55,.25);const g=G(0,0),dk=vX.dkS,st=M(0xffffff,.6,.2,{map:tugStripeT});
+  box(2.0,.3,4.2,dk,0,.42,0,g);box(2.3,.62,4.4,Y,0,.88,0,g);box(2.24,.08,4.3,Y,0,1.22,0,g);
+  const hd=box(2.1,.34,1.7,Y,0,1.38,1.25,g);hd.rotation.x=.1;box(1.9,.04,.9,vX.seam,0,1.56,1.45,g);
+  for(const sd of[-1,1]){box(.02,.14,4.2,vX.seam,sd*1.155,1.05,0,g);const s=new THREE.Mesh(new THREE.PlaneGeometry(4.0,.16),st);s.position.set(sd*1.152,.66,0);s.rotation.y=sd*PI/2;g.add(s);
+    box(.12,.5,1.0,M(0x22262a,.6,.5),sd*1.17,.95,.3,g);
+    const hl=cyl(.13,.13,.06,vX.chrome,14);hl.rotation.x=PI/2;hl.position.set(sd*.78,1.02,2.22);g.add(hl);const ln=cyl(.1,.1,.07,vX.lens,14);ln.rotation.x=PI/2;ln.position.set(sd*.78,1.02,2.23);g.add(ln);
+    box(.14,.08,.04,vX.ind,sd*1.0,1.02,2.215,g);}
+  const fs=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.2),st);fs.position.set(0,.66,2.205);g.add(fs);const gr=new THREE.Mesh(new THREE.PlaneGeometry(.9,.3),vX.grill);gr.position.set(0,1.02,2.205);g.add(gr);
+  box(2.4,.28,.28,vX.rub,0,.55,2.3,g);box(2.4,.28,.28,vX.rub,0,.55,-2.3,g);for(const z of[2.55,-2.55]){box(.36,.1,.34,vX.chrome,0,.5,z,g);const pin=cyl(.05,.05,.3,vX.chrome,8);pin.position.set(0,.55,z);g.add(pin);}
+  for(const sd of[-1,1]){box(.22,.1,.05,vX.tail,sd*.85,.9,-2.215,g);box(.12,.1,.05,vX.ind,sd*.6,.9,-2.215,g);box(.1,.1,.03,vX.refl,sd*1.0,.72,-2.215,g);}
+  const cz=-1.1,cy=1.26,ch=1.2,cw=2.0,cd=1.5;
+  for(const sx of[-1,1])for(const sz of[-1,1])box(.07,ch,.07,dk,sx*(cw/2-.04),cy+ch/2,cz+sz*(cd/2-.04),g);
+  box(cw+.1,.1,cd+.14,Y,0,cy+ch+.05,cz,g);box(cw-.3,.04,cd-.3,vX.seam,0,cy+ch+.11,cz,g);
+  {const p=new THREE.Mesh(new THREE.PlaneGeometry(cw-.12,ch-.2),vM.glass);p.position.set(0,cy+ch/2+.05,cz+cd/2);g.add(p);const b=p.clone();b.position.z=cz-cd/2;b.rotation.y=PI;g.add(b);
+    for(const sd of[-1,1]){const s=new THREE.Mesh(new THREE.PlaneGeometry(cd-.12,ch-.2),vM.glass);s.position.set(sd*cw/2,cy+ch/2+.05,cz);s.rotation.y=sd*PI/2;g.add(s);}}
+  box(.04,.36,.02,dk,.3,cy+ch*.5,cz+cd/2+.02,g).rotation.z=.5;box(.7,.5,.6,dk,0,cy+.3,cz-.2,g);box(.6,.6,.12,dk,0,cy+.7,cz-.5,g);
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,16),dk);sw.position.set(-.35,cy+.62,cz+.45);sw.rotation.x=-1.0;g.add(sw);
+  for(const sd of[-1,1]){box(.5,.03,.03,dk,sd*(cw/2+.22),cy+ch*.75,cz+cd/2-.05,g);box(.05,.3,.18,dk,sd*(cw/2+.45),cy+ch*.7,cz+cd/2-.05,g);}
+  const ex=cyl(.06,.06,1.3,vX.chrome,10);ex.position.set(.95,1.9,-2.05);g.add(ex);
+  for(const sx of[-1,1])for(const z of[1.45,-1.45]){vWheel(g,sx*1.0,z,.48,.4);vFender(g,sx*1.0,z,.48,.42,Y);}
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.13),vX.plate);pl.position.set(0,.88,-2.212);pl.rotation.y=PI;g.add(pl);
+  return packVeh(g);}
+// 예전 상자 모양으로 세워 둔 차량(buildings.js truck)을 새 디자인 차량으로 바꿔 세움
+(window.TRKQ||[]).forEach(([x,z,ry,len,kind])=>{const g=kind==='fuel'?fuelTruck():kind==='fire'?fireTruck():tugVeh();g.position.set(x,0,z);g.rotation.y=ry;});
 shiftBlk(683,55,()=>{building(526,20,34,9,18,12,2);building(586,20,30,9,18,10,2);
   for(let i=0;i<3;i++){const dx=515+i*11;box(8.6,6,.15,M(0xb52a20,.5,.2),dx,3,29.1);for(let k=0;k<10;k++)box(8.6,.05,.17,M(0x7a1a14,.6,0),dx,.4+k*.6,29.12);}
   const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',22,1.5,'#b52a20','#fff');s1.position.set(526,7.6,29.06);scene.add(s1);

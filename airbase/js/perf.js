@@ -42,7 +42,7 @@ function mrgUndo(r){r.dead=true;const p=r.me.geometry.attributes.position,a=p.ar
   for(let i=1;i<r.vc;i++){a[b+i*3]=x;a[b+i*3+1]=y;a[b+i*3+2]=z;}p.needsUpdate=true;r.o.layers.set(0);}
 function mrgTick(now){if(!ready){MRG.at=now;return;}lodTick(now);lightTick(now);
   if((MRG.runs===0&&now-MRG.at>6000)||(MRG.runs===1&&now-MRG.at>45000)){if(DC)DC.forEach(e=>e.ms.forEach(q=>{if(q.h){q.m.visible=true;q.h=0;}}));if(!MRG.runs)lightInit();mergeStatic();if(DC)DC.forEach(e=>e.ms=e.ms.filter(q=>!q.m.userData._m));}
-  const R=MRG.recs,N=R.length;if(!N)return;const K=Math.min(N,9000);
+  const R=MRG.recs,N=R.length;if(!N)return;const K=Math.min(N,2500);
   for(let k=0;k<K;k++){if(MRG.i>=N)MRG.i=0;const r=R[MRG.i++];if(r.dead)continue;const o=r.o;let bad=o.material!==r.mat||o.geometry!==r.geo||r.geo.attributes.position.version!==r.ver;
     if(!bad){let p=o;for(;p;p=p.parent){if(!p.visible)break;if(p===scene)break;}bad=p!==scene;}
     if(!bad){const e=o.matrixWorld.elements,m=r.m;for(let j=0;j<16;j++)if(Math.abs(e[j]-m[j])>1e-5){bad=true;break;}}
@@ -51,19 +51,19 @@ function mrgTick(now){if(!ready){MRG.at=now;return;}lodTick(now);lightTick(now);
    가까이 오면 원래대로. 바퀴 · 무장 등 부품이 움직이거나 보였다 숨으면 덩어리를 풀었다가 1초 뒤 다시 합침 */
 const LODC=new WeakMap(),_lv=new THREE.Vector3(),_im=new THREE.Matrix4(),_rm=new THREE.Matrix4();let lodT=0;
 function lodGeo(g,cell){const P=g.attributes.position,N=g.attributes.normal,n=P.count,map=new Int32Array(n),key=new Map(),rep=[];
-  for(let i=0;i<n;i++){let k=Math.round(P.getX(i)/cell)+','+Math.round(P.getY(i)/cell)+','+Math.round(P.getZ(i)/cell);if(N)k+=','+Math.round(N.getX(i)*1.5)+Math.round(N.getY(i)*1.5)+Math.round(N.getZ(i)*1.5);let r=key.get(k);if(r===undefined){r=rep.length;key.set(k,r);rep.push(i);}map[i]=r;}
+  const U=g.attributes.uv;for(let i=0;i<n;i++){let k=((Math.round(P.getX(i)/cell)+512)*1024+(Math.round(P.getY(i)/cell)+512))*1024+(Math.round(P.getZ(i)/cell)+512);if(N)k=k*125+(Math.round(N.getX(i)*1.5)+2)*25+(Math.round(N.getY(i)*1.5)+2)*5+(Math.round(N.getZ(i)*1.5)+2);if(U)k=k*1024+((Math.round(U.getX(i)*32)&31)*32+(Math.round(U.getY(i)*32)&31));let r=key.get(k);   /* 2026-12-10: 숫자 키(빠름) + 텍스처 좌표도 구분해 무늬가 뭉개지지 않게 */if(r===undefined){r=rep.length;key.set(k,r);rep.push(i);}map[i]=r;}
   const ix=g.index?g.index.array:null,cnt=ix?g.index.count:n,out=[];for(let i=0;i<cnt;i+=3){const a=map[ix?ix[i]:i],b=map[ix?ix[i+1]:i+1],c=map[ix?ix[i+2]:i+2];if(a!==b&&b!==c&&a!==c)out.push(a,b,c);}
   const ng=new THREE.BufferGeometry();for(const nm in g.attributes){const A=g.attributes[nm],s=A.itemSize,arr=new Float32Array(rep.length*s);for(let j=0;j<rep.length;j++)for(let q=0;q<s;q++)arr[j*s+q]=A.getComponent?A.getComponent(rep[j],q):A.array[rep[j]*s+q];ng.setAttribute(nm,new THREE.BufferAttribute(arr,s,A.normalized));}
   ng.setIndex(rep.length>65535?new THREE.Uint32BufferAttribute(out,1):new THREE.Uint16BufferAttribute(out,1));ng.computeBoundingSphere();ng.computeBoundingBox();return {g:ng,t:out.length/3};}
 function lodOf(g){let l=LODC.get(g);if(l!==undefined)return l;l=null;const n=(g.index?g.index.count:g.attributes.position.count)/3;
-  if(n>500&&!g.morphAttributes.position&&!g.groups.length){if(!g.boundingBox)g.computeBoundingBox();const r=lodGeo(g,g.boundingBox.getSize(_lv).length()/(n>20000?90:60));if(r.t<n*.8)l=r.g;}LODC.set(g,l);return l;}
+  if(n>500&&!g.morphAttributes.position&&!g.groups.length){if(!g.boundingBox)g.computeBoundingBox();const r=lodGeo(g,g.boundingBox.getSize(_lv).length()/(n>20000?260:200));if(r.t<n*.7)l=r.g;}LODC.set(g,l);return l;}
 let lodR=[],lodRT=-1e9;const _lb=new THREE.Box3(),_ls=new THREE.Sphere();
 function lodRoots(){const S=new Set();UNITS.forEach(U=>U.J&&U.J.g&&S.add(U.J.g));
   for(const top of scene.children){if(S.has(top)||top.userData.mrg)continue;let n=0;top.traverse(m=>{if(m.isMesh&&!Array.isArray(m.material)&&m.material.onBeforeCompile!==MRG_OBC)n++;});if(n>=3)S.add(top);}
   for(const r of lodR)if(!S.has(r.g)&&r.far)lodSet(r,false);
   lodR=[...S].map(g=>{g.userData.lodRoot=1;return lodR.find(r=>r.g===g)||{g,far:false,ok:false,packs:[],parts:[],at:0,fails:0};});}
 // 멀리 있는 기체는 부품 색(텍스처 색 포함)을 꼭짓점에 칠해 한 덩어리 · 한 번에 그림. 같은 기종 · 같은 상태면 모양을 같이 씀
-const FARM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,metalness:.3,vertexColors:true}),TEXS=new WeakMap(),PACKC=new Map();
+const FARM=new THREE.MeshStandardMaterial({color:0x8a8a8a,roughness:.6,metalness:.35,vertexColors:true}),TEXS=new WeakMap(),PACKC=new Map();
 function texPix(t){let d=TEXS.get(t);if(d!==undefined)return d;d=null;try{const im=t.image;if(im&&(im.width||im.videoWidth)){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(im,0,0,64,64);d=g.getImageData(0,0,64,64).data;}}catch(e){}TEXS.set(t,d);return d;}
 const SRGB=new Float32Array(256).map((_,i)=>Math.pow(i/255,2.2));
 function lodPack(r,now){const g=r.g;r.pk=true;g.updateMatrixWorld(true);_im.copy(g.matrixWorld).invert();const L=[];let key='';
@@ -93,15 +93,17 @@ function lodSet(r,far){r.far=far;const g=r.g;lodUnpack(r);
   if(far&&!r.ok){r.ok=true;g.updateMatrixWorld(true);_lb.setFromObject(g);r.sz=_lb.getSize(_lv).length();}
   g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.mrg)return;
     if(far){if(!m.userData.hiG){const lo=lodOf(m.geometry);if(lo){m.userData.hiG=m.geometry;m.geometry=lo;}}
-      if(m.layers.mask===1){const G=m.geometry;if(!G.boundingSphere)G.computeBoundingSphere();_ls.copy(G.boundingSphere).applyMatrix4(m.matrixWorld);if(_ls.radius<r.sz*.035){m.layers.set(30);m.userData.lodHid=1;}}}
+      if(m.layers.mask===1){const G=m.geometry;if(!G.boundingSphere)G.computeBoundingSphere();_ls.copy(G.boundingSphere).applyMatrix4(m.matrixWorld);if(_ls.radius<r.sz*.012){m.layers.set(30);m.userData.lodHid=1;}}}
     else{if(m.userData.hiG){m.geometry=m.userData.hiG;delete m.userData.hiG;}if(m.userData.lodHid){m.layers.set(0);delete m.userData.lodHid;}}});}
-function lodTick(now){if(now-lodRT>5000){lodRT=now;lodRoots();}if(now-lodT<300)return;lodT=now;const cp=camera.position,D=mapOpen?-1:(LOWDEV||!FX?70:110);let built=0,packs=0;
+let LODQ=null;   // 멀리용 간단한 모양을 미리(한 프레임에 하나씩) 만들어 둠 — 처음 멀어질 때 한꺼번에 만들며 멈칫하던 것 방지
+function lodPre(){if(!LODQ){if(!MRG.runs)return;LODQ=[];const s=new Set();for(const r of lodR)r.g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.mrg)return;const q=m.userData.hiG||m.geometry;if(q&&!s.has(q)&&!LODC.has(q)){s.add(q);LODQ.push(q);}});}if(LODQ.length)lodOf(LODQ.pop());}
+function lodTick(now){if(now-lodRT>5000){lodRT=now;lodRoots();}lodPre();if(now-lodT<300)return;lodT=now;const cp=camera.position,D=mapOpen?-1:(LOWDEV||!FX?190:260);let built=0,packs=0;
   for(const r of lodR){const g=r.g;if(!g.parent){if(r.far)lodSet(r,false);continue;}let ref=g;if(g.position.x===0&&g.position.z===0)g.traverse(m=>{if(ref===g&&m.isMesh)ref=m;});
     const e=ref.matrixWorld.elements,d=Math.hypot(e[12]-cp.x,e[13]-cp.y,e[14]-cp.z)/Math.max(1,ZOOM||1),far=D>0&&(r.far?d>D-12:d>D+12);
     if(r.far!==far){if(far&&!g.visible)continue;if(far&&!r.ok){if(built>2)continue;built++;}lodSet(r,far);r.at=now+600;continue;}
     if(!far||!g.visible)continue;
-    if(r.pk){if(r.parts.length&&lodStale(r)){lodUnpack(r);r.fails++;r.at=now+(r.fails>3?20000:1000);}}
-    else if(now>r.at&&packs<4){packs++;lodPack(r,now);if(now-r.at>30000)r.fails=0;}}}
+    if(r.pk){if(r.parts.length&&lodStale(r)){lodUnpack(r);r.fails++;r.at=now+(r.fails>1?30000:4000);}}
+    else if(now>r.at&&packs<1){packs++;lodPack(r,now);if(now-r.at>30000)r.fails=0;}}}
 /* 조명 줄이기: 점조명 18개를 화면 모든 점에서 계산하던 것을, 가까운 몇 개(고품질 6 · 가벼움 4)만 '대리 조명'이 넘겨받아 계산.
    원래 조명은 그대로 두고(켜고 끄기 · 밝기 바꾸기 그대로 동작) 그리기에서만 빠짐 */
 const LPX={src:[],px:[],pick:[],t:0};

@@ -237,12 +237,8 @@ function wingShade(xs){const N=xs.length,bw=(xs[N-1]-xs[0])/(N-1),x0=xs[0]-bw/2,
 line(90,TWZ-12,90,58,.3,yLineM,-.007);line(90,58,-545,58,.3,yLineM,-.007);
 
 // 차량: 연료차 · 견인차 · 소방차
-function truck(x,z,ry,body,len,kind){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
-  box(2.5,2.4,2.4,M(body,.5,.3),0,1.6,len/2-1.2,g);box(2.4,.9,1.2,M(0x1b232b,.1,.8),0,2.3,len/2-.2,g);
-  if(kind==='fuel'){const t=cyl(1.2,1.2,len-3,M(0xd8d8d0,.4,.5),18);t.rotation.x=PI/2;t.position.set(0,1.9,-1.2);g.add(t);}
-  else box(2.5,2.2,len-3,M(body,.5,.3),0,1.6,-1.2,g);
-  for(const sz of[len/2-1.4,-len/2+1.2,-len/2+2.4])for(const sx of[-1.15,1.15])wheelPair(g,sx,.5,sz,.5,.4,0x8a8d8f);
-  shadows(g);const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-1.4,x+1.4,z-len/2,z+len/2]:[x-len/2,x+len/2,z-1.4,z+1.4]);}
+function truck(x,z,ry,body,len,kind){(window.TRKQ=window.TRKQ||[]).push([x,z,ry,len,kind]);   // 2026-12-10: 모양은 ground.js에서 새 디자인 차량(급유차 · 견인차 · 소방차)으로 만듦
+  const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-1.4,x+1.4,z-len/2,z+len/2]:[x-len/2,x+len/2,z-1.4,z+1.4]);}
 truck(300,90,0,0x6b7a3a,9,'fuel');truck(25,48,-.4,0xd8a31c,5,'tug');truck(640,52,PI/2,0xc0281f,9,'fire');truck(-40,52,PI/2,0x6b7a3a,9,'fuel');
 truck(-1090,100,0,0xd8a31c,5,'tug');
 truck(807,112,.12,0x6b7a3a,10,"fuel");truck(891,114,-.15,0x6b7a3a,10,"fuel");truck(788,118,PI/2,0xd8a31c,8,"tug");truck(860,118,PI/2,0xd8a31c,8,"tug");truck(515,90,0,0x6b7a3a,9,'fuel');truck(-235,48,-.3,0x6b7a3a,9,'fuel');

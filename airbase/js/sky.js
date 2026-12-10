@@ -177,7 +177,15 @@ const lgcT=canvasTex(64,64,(q,w,h)=>{const gr=q.createRadialGradient(w/2,h/2,0,w
 const LMAT={};const lmat=c=>LMAT[c]||(LMAT[c]=new THREE.SpriteMaterial({map:lgtT,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));
 // 낮에는 더하기(Additive) 빛번짐만으로는 밝은 배경에 묻혀 빨강 · 초록 불이 안 보임 → 불투명한 색 알맹이를 겹쳐 낮에도 보이게
 const LCORE={};const lcore=c=>LCORE[c]||(LCORE[c]=new THREE.SpriteMaterial({map:lgcT,color:c,transparent:true,depthWrite:false,fog:false}));
-function equip(g,type){const GB=GEARB[type],LP=LTP[type];if(!GB||!LP)return;g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
+// 2026-12-10: 등화 위치를 손으로 적은 좌표 대신 실제 기체 표면(가장 가까운 꼭짓점 · 날개 끝은 가장 바깥 꼭짓점)에 붙임 — 기종별 한 번만 계산
+function ltSnap(g,LP,GB){LP.snap=1;g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),V=[],Nn=[],mm=new THREE.Matrix4(),nm=new THREE.Matrix3(),v=new THREE.Vector3(),n=new THREE.Vector3(),root=g.children[0]&&g.children[0].children.length?g.children[0]:g;   // 무장 · 연료탱크(떼었다 붙이는 것)는 빼고 기체 본체에만 붙임
+  root.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const mt=Array.isArray(m.material)?m.material[0]:m.material;if(!mt||mt===abM||(mt.transparent&&mt.opacity<.9)||mt.blending===THREE.AdditiveBlending)return;for(let p=m;p&&p!==g;p=p.parent)if(!p.visible)return;
+    if(m.userData.wt||m.userData.ext)return;const P=m.geometry.attributes.position,N=m.geometry.attributes.normal;if(!P)return;mm.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mm);const st=P.count>80000?2:1;
+    for(let i=0;i<P.count;i+=st){v.fromBufferAttribute(P,i).applyMatrix4(mm);V.push(v.x,v.y,v.z);if(N)n.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();else n.set(0,1,0);Nn.push(n.x,n.y,n.z);}});
+  if(V.length<30)return;const near=(q,off)=>{let b=0,bd=1e18;for(let i=0;i<V.length;i+=3){const d=(V[i]-q[0])**2+(V[i+1]-q[1])**2+(V[i+2]-q[2])**2;if(d<bd){bd=d;b=i;}}if(bd>36)return q;return [V[b]+Nn[b]*off,V[b+1]+Nn[b+1]*off,V[b+2]+Nn[b+2]*off];};
+  let b=0;for(let i=3;i<V.length;i+=3)if(V[i]>V[b])b=i;if(Math.abs(V[b]-LP.tip[0])<6)LP.tip=[V[b]+.06,V[b+1],V[b+2]];
+  LP.tail=near(LP.tail,.1);const inG=(x,y,z)=>{if(!GB.box.length)return y<1.2;for(let j=0;j<GB.box.length;j++){const b=GB.box[j];if(x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3&&y<(GB.top[j]||0)+.1)return true;}return y<.9;};LP.bcn=LP.bcn.map((q,i)=>{let y=null;for(let k=0;k<V.length;k+=3)if(Math.abs(V[k]-q[0])<.6&&Math.abs(V[k+2]-q[2])<1.5&&(!i||!inG(V[k],V[k+1],V[k+2]))&&(y===null||(i?V[k+1]<y:V[k+1]>y)))y=V[k+1];if(y===null||Math.abs(y-q[1])>4){const r=near(q,0);r[1]+=i?-.1:.1;return r;}return [q[0],y+(i?-.1:.1),q[2]];});LP.land=near(LP.land,.12);}
+function equip(g,type){const GB=GEARB[type],LP=LTP[type];if(!GB||!LP)return;if(!LP.snap)ltSnap(g,LP,GB);g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
   const boxes=[],tops=[];for(let i=0;i<6;i++){const b=GB.box[i];boxes.push(b?new THREE.Vector4(b[0],b[1],b[2],b[3]):new THREE.Vector4(0,0,0,0));tops.push(0);}
   const e={type,gu:0,down:true,tops,boxes,L:[],t:Math.random()*5};g.userData.eq=e;
   g.children[0].traverse(m=>{if(!m.isMesh)return;const uGM=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);const mats=Array.isArray(m.material)?m.material:[m.material];
@@ -199,8 +207,8 @@ function gearCov(g,e){const rc=new THREE.Raycaster(),body=g.children[0],up=new T
 const landSpot=new THREE.SpotLight(0xfff2d8,0,700,.28,.5,1.2);landSpot.position.set(0,-100,0);scene.add(landSpot,landSpot.target);
 let landBest=null,landBD=1e9;
 function eqTick(J,dt){const g=J.g,e=g.userData.eq;if(!e)return;if(g.userData.whl&&e.gu<.9){const r=(J.v||0)*dt/.63;for(const w of g.userData.whl)w.rotation.x+=r;}const p=g.position,alt=p.y,on=!!((J.act||J.engT!=null)&&g.visible&&!J.done);e.t+=dt;
-  let down=e.down;if(alt<1)down=true;else if(alt>10)down=!!(J.R&&!J.landed&&J.s>=J.m.path.ws[J.R.iBase]);e.down=down;
-  e.gu=Math.max(0,Math.min(1,e.gu+(down?-1:1)*dt/5));if(g.userData.gearM){const gv=e.gu<.5;for(const q of g.userData.gearM)q.visible=gv;}const GB=GEARB[e.type];for(let i=0;i<GB.top.length;i++)e.tops[i]=GB.top[i]*e.gu-(e.gu<.01?5:0);if(e.cov)for(const c of e.cov)c.visible=e.gu>.96;
+  let down=e.down;if(alt<1)down=true;else if(alt>2.5)down=!!(J.R&&!J.landed&&J.s>=J.m.path.ws[J.R.iBase]);e.down=down;
+  e.gu=Math.max(0,Math.min(1,e.gu+(down?-1:1)*dt/(down?5:3)));if(g.userData.gearM){const gv=e.gu<.35;for(const q of g.userData.gearM)q.visible=gv;}const GB=GEARB[e.type];for(let i=0;i<GB.top.length;i++)e.tops[i]=GB.top[i]*e.gu-(e.gu<.01?5:0);if(e.cov)for(const c of e.cov)c.visible=e.gu>.96;
   const d=Math.hypot(p.x-camera.position.x,p.y-camera.position.y,p.z-camera.position.z),ft=e.t%1.4,fb=e.t%1.2,rw=on&&(alt>1||(J.v||0)>15);
   for(const L of e.L){let v=false,k=1;if(on){if(L.k==='nav')v=true;else if(L.k==='bcn0')v=fb<.22;else if(L.k==='bcn1')v=fb>.6&&fb<.82;else if(L.k==='strobe')v=rw&&(ft<.06||(ft>.18&&ft<.24));else if(L.k==='land'){v=down&&(alt>1||(J.v||0)>2);k=alt>1||(J.v||0)>12?1:.55;}}
     L.s.visible=v;if(v)L.s.scale.setScalar(Math.max(L.base*k*1.1,d*.0032*L.base*k*(L.k==='land'?2:1))*(L.k==='strobe'?1.6:1));}   // 거리가 멀어도 점처럼 보이게 (화면 크기 거의 일정)

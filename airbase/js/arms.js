@@ -323,14 +323,30 @@ pave(712,-24,200,22,concMat(200,22),-.0205);   // 이글루 앞 공용 마당 �
   // 20피트 컨테이너 2단 적재
   for(let i=0;i<4;i++){const g=gA(860+i*3.1,-4,0);box(2.44,2.6,6.06,M(cont[i%4],.7,.3),0,1.3,0,g);for(let k=0;k<8;k++)box(2.48,2.4,.06,M(cont[i%4],.8,.2),0,1.3,-2.8+k*.8,g);if(i<2){box(2.44,2.6,6.06,M(cont[(i+2)%4],.7,.3),0,3.92,0,g);}shade(g);}extBoxes.push([858,871,-7.2,-.8]);
   // 지게차 (노랑 · 마스트 · 포크)
-  const forklift=(x,z,ry)=>{const g=gA(x,z,ry);box(1.2,.9,2.4,vM.yel,0,.75,0,g);box(1.1,.25,.9,M(0x26292d,.7,.3),0,1.3,-.8,g);for(const sx of[-.5,.5])box(.08,2.1,.08,M(0x26292d,.6,.4),sx,1.4,-.1,g);box(1.1,.08,1.1,M(0x26292d,.6,.4),0,2.45,-.1,g);
-    for(const sx of[-.55,.55])box(.12,2.4,.12,M(0x26292d,.6,.4),sx,1.2,1.25,g);for(const sx of[-.35,.35])box(.14,.06,1.4,M(0x3a3d40,.6,.4),sx,.2,1.95,g);
-    vWheel(g,-.62,.7,.36,.28);vWheel(g,.62,.7,.36,.28);vWheel(g,-.55,-.8,.3,.24);vWheel(g,.55,-.8,.3,.24);const bc=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),vM.amber);bc.position.set(0,2.6,-.1);g.add(bc);shade(g);return g;};
-  // K-로더 (60K 터너: 긴 화물 데크 + 가위식 승강 장치 + 앞쪽 운전석)
-  const kloader=(x,z,ry)=>{const g=gA(x,z,ry);box(3.4,.6,11,M(0x5b6068,.6,.4),0,.85,0,g);box(3.6,.3,10,M(0xc8c9c4,.6,.3),0,2.6,-.4,g);for(let i=0;i<8;i++)box(3.4,.1,.12,M(0x3a3d40,.6,.4),0,2.8,-4.6+i*1.2,g);
-    for(const sx of[-1.3,1.3]){const a=box(.16,2.2,.16,M(0x3a3d40,.6,.4),sx,1.7,-1.5,g);a.rotation.x=.7;const b=box(.16,2.2,.16,M(0x3a3d40,.6,.4),sx,1.7,1.5,g);b.rotation.x=-.7;}
-    box(2.2,1.9,1.8,vM.yel,1.1,1.9,5.6,g);const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),vM.glass);ws.position.set(1.1,2.3,6.51);g.add(ws);
-    for(const z of[-4,4.2])for(const sx of[-1.5,1.5])vWheel(g,sx,z,.55,.4);shade(g);return g;};
+  const forklift=(x,z,ry)=>{const g=gA(x,z,ry),Y=vM.yel,dk=vX.dkS,gm=M(0x2a2d30,.6,.4);   // 2026-12-10 디테일: 평형추 · 4기둥 오버헤드 가드 · 2단 마스트 · 체인 · 포크 · 좌석 · 핸들 · 등화
+    box(1.2,.6,1.5,Y,0,.72,-.45,g);box(1.16,.24,1.0,Y,0,1.14,-.7,g);const cw=cyl(.62,.62,1.22,gm,16,1,false,0,PI);cw.rotation.z=PI/2;cw.rotation.y=PI;cw.position.set(0,.85,-1.2);cw.scale.set(1,.85,.7);g.add(cw);
+    box(1.1,.5,.8,Y,0,.62,.55,g);box(.9,.06,.7,dk,0,.88,.45,g);box(.5,.12,.5,dk,0,1.32,-.55,g);box(.5,.55,.1,dk,0,1.6,-.82,g);
+    const sw=new THREE.Mesh(new THREE.TorusGeometry(.15,.022,6,14),dk);sw.position.set(0,1.45,.1);sw.rotation.x=-.7;g.add(sw);box(.04,.04,.35,dk,0,1.3,.18,g).rotation.x=-.7;
+    for(const sx of[-.5,.5])for(const zz of[.35,-.95]){const p=box(.06,1.5,.06,dk,sx,1.95,zz,g);if(zz>0)p.rotation.x=-.12;}box(1.1,.05,1.4,dk,0,2.7,-.3,g);for(let i=0;i<5;i++)box(1.0,.03,.05,gm,0,2.74,-.9+i*.3,g);
+    for(const sx of[-.42,.42]){box(.1,2.5,.14,gm,sx,1.3,1.1,g);box(.08,2.3,.1,gm,sx*.82,1.55,1.2,g);box(.03,2.0,.03,vX.chrome,sx*.55,1.6,1.08,g);}
+    for(const yy of[.2,1.3,2.5])box(.95,.08,.1,gm,0,yy,1.1,g);const hc=cyl(.06,.06,2.1,vX.chrome,8);hc.position.set(0,1.15,1.02);g.add(hc);
+    box(1.0,.5,.08,gm,0,.5,1.28,g);for(const sx of[-.35,.35]){box(.12,.6,.06,dk,sx,.45,1.34,g);box(.12,.05,1.25,dk,sx,.17,1.96,g);}
+    for(const sd of[-1,1]){const hl=cyl(.07,.07,.08,vX.lens,10);hl.rotation.x=PI/2;hl.position.set(sd*.42,2.3,1.2);g.add(hl);box(.12,.08,.04,vX.tail,sd*.45,.8,-1.65,g);
+      const st=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.12),M(0xffffff,.6,.2,{map:tugStripeT}));st.position.set(sd*.605,.55,-.4);st.rotation.y=sd*PI/2;g.add(st);}
+    vWheel(g,-.6,.7,.36,.28);vWheel(g,.6,.7,.36,.28);vWheel(g,-.52,-.85,.3,.24);vWheel(g,.52,-.85,.3,.24);
+    const bc=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),vM.amber);bc.position.set(0,2.82,-.6);g.add(bc);packVeh(g);shade(g);return g;};
+  // K-로더 (60K 터너: 긴 화물 데크(롤러 · 옆 난간) + 가위식 승강 장치 + 앞쪽 오른편 운전실 · 2026-12-10 디테일)
+  const kloader=(x,z,ry)=>{const g=gA(x,z,ry),gy=M(0x5b6068,.6,.4),dk=vX.dkS,dc=M(0xc8c9c4,.6,.3);
+    box(3.0,.5,10.4,gy,0,.95,-.2,g);box(3.4,.18,10.6,dk,0,.68,-.2,g);box(3.6,.3,10,dc,0,2.6,-.4,g);for(let i=0;i<16;i++){const r=cyl(.06,.06,3.2,vX.chrome,8);r.rotation.z=PI/2;r.position.set(0,2.8,-4.9+i*.6);g.add(r);}
+    for(const sx of[-1.75,1.75]){box(.06,.35,10,M(0xd9a81c,.5,.2),sx,2.95,-.4,g);for(let i=0;i<6;i++)box(.05,.4,.05,dk,sx,2.9,-5+i*2,g);}
+    for(const sx of[-1.3,1.3])for(const zc of[-2.4,1.6]){const a=box(.16,2.4,.16,dk,sx,1.75,zc,g);a.rotation.x=.75;const b=box(.16,2.4,.16,dk,sx+.02*Math.sign(sx),1.75,zc,g);b.rotation.x=-.75;const pv=cyl(.1,.1,.3,vX.chrome,8);pv.rotation.z=PI/2;pv.position.set(sx,1.75,zc);g.add(pv);}
+    for(const zc of[-.4,3.4]){const hc=cyl(.12,.12,1.6,vX.chrome,10);hc.position.set(0,1.7,zc);hc.rotation.x=.4;g.add(hc);}
+    box(3.4,.1,1.2,dc,0,2.62,5.1,g);box(2.2,1.9,1.9,vM.yel,1.1,2.0,5.6,g);box(2.24,.1,1.96,M(0xb08816,.5,.2),1.1,3.0,5.6,g);
+    {const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.95),vM.glass);ws.position.set(1.1,2.45,6.56);g.add(ws);for(const sd of[-1,1]){const s=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.8),vM.glass);s.position.set(1.1+sd*1.105,2.45,5.6);s.rotation.y=sd*PI/2;g.add(s);}
+      box(.06,1.0,.04,dk,1.1,2.45,6.57,g);box(2.2,.3,.3,vX.rub,1.1,1.1,6.7,g);for(const sd of[-1,1]){const hl=cyl(.12,.12,.06,vX.chrome,12);hl.rotation.x=PI/2;hl.position.set(1.1+sd*.75,1.45,6.56);g.add(hl);const ln=cyl(.095,.095,.07,vX.lens,12);ln.rotation.x=PI/2;ln.position.set(1.1+sd*.75,1.45,6.57);g.add(ln);}
+      const bc=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),vM.amber);bc.position.set(1.1,3.15,5.6);g.add(bc);}
+    for(const sd of[-1,1]){box(.24,.12,.05,vX.tail,sd*1.4,1.0,-5.42,g);box(.1,.1,.03,vX.refl,sd*1.6,1.25,-5.42,g);}
+    for(const z of[-4,4.2])for(const sx of[-1.5,1.5]){vWheel(g,sx,z,.55,.4);vFender(g,sx,z,.55,.42);}packVeh(g);shade(g);return g;};
   // 화물 트럭(평판 트레일러 + 팔레트)
   const flat=(x,z,ry)=>{const g=gA(x,z,ry);vCab(g,3.6,2.4,1.8,M(0xe8e8e2,.5,.3),2.2,.85);box(2.4,.3,9,M(0x3a3d40,.7,.3),0,1.2,-2.4,g);for(const dz of[-5,-1.6])box(2.3,1.3,2.8,crate,0,2.0,dz,g);
     for(const z of[3.4,-4.2,-5.6])for(const sx of[-1.05,1.05])vWheel(g,sx,z,.52,.36);shade(g);return g;};
@@ -345,16 +361,16 @@ pave(712,-24,200,22,concMat(200,22),-.0205);   // 이글루 앞 공용 마당 �
   shuttle(kloader(720,24,0),[[720,24],[720,36],[740,42],[860,42],[884,30],[884,16]],4.5,40000);
   shuttle(flat(905,6,0),[[905,6],[912,24],[900,36],[760,40],[730,30],[730,22]],5,30000);}
 
-/* ---- 2026-12-08: B-52H 날개 파일런 (동체와 안쪽 엔진 사이, 좌우 6.5m) — 유선형 파일런 + 흔들림 방지 버팀쇠 + 대형 무장 어댑터 빔(HSAB).
+/* ---- 2026-12-08: B-52H 날개 파일런 (동체와 안쪽 엔진 사이, 좌우 4.0m · 모델 원래 파일런 자리) — 유선형 파일런 + 흔들림 방지 버팀쇠 + 대형 무장 어댑터 빔(HSAB).
    출격 무장(BOMB)이면 파일런마다 2,000lb JDAM 6발(앞 · 뒤 묶음 × 3발)을 매달고, 투하하면 하나씩 사라짐 ---- */
-function b52Pylons(g){if(g.userData.b52p)return;g.userData.b52p=1;const pm=M(0x6e757a,.55,.45),dk=M(0x3d4246,.6,.4);
-  for(const sd of[-1,1]){const x=sd*6.5,P=new THREE.Group();P.userData.keep=true;g.add(P);
-    const py=box(.42,.95,5.4,pm,x,3.34,4.3,P);const nc=cyl(.01,.24,1.1,pm,10);nc.rotation.x=PI/2;nc.scale.set(1,1,2);nc.position.set(x,3.3,7.4);P.add(nc);
-    const tl=box(.3,.6,1.2,pm,x,3.45,1.0,P);tl.rotation.x=-.35;
-    box(.34,.32,8.4,dk,x,2.74,3.6,P);for(const zz of[-.4,3.6,7.6])box(.5,.18,.26,dk,x,2.62,zz,P);
-    for(const zz of[1.6,5.6])for(const s of[-1,1]){const b=box(.06,.45,.06,dk,x+s*.24,2.78,zz,P);b.rotation.z=s*.5;}
+function b52Pylons(g){if(g.userData.b52p)return;g.userData.b52p=1;const pm=M(0x2e3336,.6,.4),dk=M(0x1e2225,.6,.4);   // 2026-12-10: 모델에 원래 있는 파일런 자리(x ±4.0)에 하나로 합침 — 예전엔 ±6.5에 따로 달아 날개마다 파일런이 두 개로 보였음
+  for(const sd of[-1,1]){const x=sd*4.0,P=new THREE.Group();P.userData.keep=true;g.add(P);
+    box(.46,1.1,6.4,pm,x,3.42,7.8,P);const nc=cyl(.02,.23,1.3,pm,10);nc.rotation.x=PI/2;nc.scale.set(1,1,2.4);nc.position.set(x,3.42,11.6);P.add(nc);
+    const tl=box(.32,.55,1.3,pm,x,3.62,4.2,P);tl.rotation.x=-.42;
+    box(.36,.34,7.6,dk,x,2.74,7.6,P);for(const zz of[4.2,7.6,11])box(.52,.18,.28,dk,x,2.6,zz,P);
+    for(const zz of[5.6,9.6])for(const s of[-1,1]){const b=box(.06,.42,.06,dk,x+s*.25,2.76,zz,P);b.rotation.z=s*.5;}
     P.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});}}
 function b52Ext(g,on){for(let i=g.children.length-1;i>0;i--)if(g.children[i].userData.ext)g.remove(g.children[i]);if(!on)return;
-  for(const sd of[-1,1])for(const zz of[5.6,1.6]){const x=sd*6.5;
+  for(const sd of[-1,1])for(const zz of[9.6,5.6]){const x=sd*4.0;
     const add=(dx,yt,rz)=>{const m=hangW(g,'GBU31',x+dx,yt,zz,{rz});if(m){m.userData.wt='GBU31';m.userData.ag=true;m.userData.ext=1;}};
     add(0,2.58,0);add(-.42,2.66,.5);add(.42,2.66,-.5);}}

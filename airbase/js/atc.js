@@ -36,8 +36,8 @@ function setLandRw(F,r){F.lrw=r;const nm=r?`13${r}`:'13L · 13R 교대';radio('�
 let J0=null;
 /* ---------- 토잉카(견인차): 귀환기를 엄체호 · 격납고 안으로 밀어 넣고, 유도로에서 마주쳐 멈춘 기체를 옆으로 빼 줌 ---------- */
 const NOSE={f18:9.3,c5:37.7,f15e:9.8,f16:7.6,f22:9.6,f35:7.9,b2:10.6,b52:24,b1b:22,c17:26,c130:15,kc330:29};
-function mkTug(){const g=new THREE.Group(),y=M(0xd8a31c,.55,.25),dk=M(0x1b1e22,.8,.2);box(2.3,1.0,4.4,y,0,.95,0,g);box(2.0,1.15,1.5,dk,0,2.0,-1.1,g);box(2.1,.1,1.6,y,0,2.62,-1.1,g);
-  const bar=box(.16,.16,3.4,M(0x8a8d90,.5,.6),0,.6,3.8,g);for(const sx of[-1,1])for(const sz of[-1.5,1.5]){const w=cyl(.48,.48,.38,dk,12);w.rotation.z=PI/2;w.position.set(sx*1.15,.48,sz);g.add(w);}
+function mkTug(){const g=tugVeh();scene.remove(g);   // 2026-12-10: 새 디자인 견인차(ground.js tugVeh)
+  const bar=box(.16,.16,3.4,M(0x8a8d90,.5,.6),0,.6,3.8,g);
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),abeaconM);bc.position.set(0,2.75,-1.1);g.add(bc);shadows(g);scene.add(g);return g;}
 // o.turn: 기체가 격납고 입구에 기수를 들이밀고(전면) 멈춘 상태 → 토잉카가 기수에 붙어 뒤로 밀며 180° 돌린 뒤 꼬리부터 밀어 넣음(후면 주차)
 function towStart(J,A,B,hd,o={}){const T=J.tow={A,B,hd,ph:0,t:0,o,tug:mkTug()};J.stuckT=0;J.v=0;
