@@ -239,9 +239,9 @@ line(90,TWZ-12,90,58,.3,yLineM,-.007);line(90,58,-545,58,.3,yLineM,-.007);
 // 차량: 연료차 · 견인차 · 소방차
 function truck(x,z,ry,body,len,kind){(window.TRKQ=window.TRKQ||[]).push([x,z,ry,len,kind]);   // 2026-12-10: 모양은 ground.js에서 새 디자인 차량(급유차 · 견인차 · 소방차)으로 만듦
   const c=Math.abs(Math.cos(ry))>.5;extBoxes.push(c?[x-1.4,x+1.4,z-len/2,z+len/2]:[x-len/2,x+len/2,z-1.4,z+1.4]);}
-truck(300,90,0,0x6b7a3a,9,'fuel');truck(25,48,-.4,0xd8a31c,5,'tug');truck(640,52,PI/2,0xc0281f,9,'fire');truck(-40,52,PI/2,0x6b7a3a,9,'fuel');
+truck(25,48,-.4,0xd8a31c,5,'tug');truck(640,52,PI/2,0xc0281f,9,'fire');
 truck(-1090,100,0,0xd8a31c,5,'tug');
-truck(807,112,.12,0x6b7a3a,10,"fuel");truck(891,114,-.15,0x6b7a3a,10,"fuel");truck(788,118,PI/2,0xd8a31c,8,"tug");truck(860,118,PI/2,0xd8a31c,8,"tug");truck(515,90,0,0x6b7a3a,9,'fuel');truck(-235,48,-.3,0x6b7a3a,9,'fuel');
+truck(788,118,PI/2,0xd8a31c,8,"tug");truck(860,118,PI/2,0xd8a31c,8,"tug");
 // 유류 저장소 (원통형 탱크와 방류벽)
 {const tm=M(0xc9ccc8,.5,.4);for(const [x,z] of[[1010,-40],[1040,-40],[1025,-66]]){const t=cyl(11,11,10,tm,28);t.position.set(x,5,z);t.castShadow=t.receiveShadow=true;scene.add(t);const r=cyl(11.2,11.2,.6,M(0x8f9396,.6,.4),28);r.position.set(x,10.3,z);scene.add(r);extBoxes.push([x-11,x+11,z-11,z+11]);}
   box(70,1.4,.6,concM,1025,.7,-12);box(70,1.4,.6,concM,1025,.7,-90);box(.6,1.4,78,concM,990,.7,-51);box(.6,1.4,78,concM,1060,.7,-51);

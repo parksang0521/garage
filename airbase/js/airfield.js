@@ -92,7 +92,13 @@ for(const x of[-1388,-400,400,1388])tsign('13L-31R',x+14,RWZ-RWW/2-46,0);
 
 // 다른 엄체호들: 위치(x,z) · 문 방향(hd)을 자유롭게 — 폭격에 대비해 마을 집처럼 흩어 배치
 const shW=(S,lx,lz)=>{const k=S.k||1;lx*=k;lz*=k;return [S.x+lx*S.c+lz*S.s,S.z-lx*S.s+lz*S.c];},shL=(S,x,z)=>{const dx=x-S.x,dz=z-S.z,k=S.k||1;return [(dx*S.c-dz*S.s)/k,(dx*S.s+dz*S.c)/k];};   // k: 축소 엄체호(29~38호)
-function shelter(x,z,hd,no,open,cap,k=1){const S={x,z,hd,k,c:Math.cos(hd),s:Math.sin(hd),open,own:false,no,d:open?1:0,dT:open?1:0,lw:CAPW};
+// 2026-12-10: 엄체호 도색 — w: 흰색 몸체(F-35 단지 · 제3 단지), old: 회색 낡은 문(제1 · 2 단지)
+const SHW=(()=>{const s=shellM.clone();s.map=null;s.color.setHex(0xf0eee6);const r=concM2.clone();r.map=null;r.color.setHex(0xe8e5dc);return {shell:s,ring:r};})();
+const capOldT=(()=>{const t=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8e908b';g.fillRect(0,0,w,h);speck(g,w,h,5000,.12);stain(g,w,h,22,'rgba(70,66,58,A)',.3);for(let i=0;i<40;i++){const x=Math.random()*w,l=30+Math.random()*120,y=Math.random()*h;g.fillStyle=`rgba(${90+Math.random()*30|0},70,50,${.08+Math.random()*.14})`;g.fillRect(x,y,1+Math.random()*3,l);}stain(g,w,h,8,'rgba(120,82,50,A)',.22);});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/9,1/9);return t;})();
+const capOldM=M(0xffffff,.88,.22,{map:capOldT}),capOldRibM=M(0x50524d,.75,.3);
+function shStyle(root,sty){if(!sty)return;root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(sty==='w'){if(m===shellM)o.material=SHW.shell;else if(m===concM2||(m===concM&&o.geometry.type==='ShapeGeometry'&&o.position.z<-HZ-1))o.material=SHW.ring;}else if(sty==='old'){if(m===capM)o.material=capOldM;else if(m===capRibM)o.material=capOldRibM;}});}
+leaves.forEach(L=>shStyle(L,'old'));   // 07호(제1 단지)
+function shelter(x,z,hd,no,open,cap,k=1,sty){const S={x,z,hd,k,c:Math.cos(hd),s:Math.sin(hd),open,own:false,no,d:open?1:0,dT:open?1:0,lw:CAPW};
   const g=captureInto(()=>{S.leaves=iglooExt(no,true);
     vault(profile(),-HZ,FZ,vaultM,10);const b=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(profile())),concM);b.position.z=-HZ;b.receiveShadow=true;scene.add(b);
     const fl=new THREE.Mesh(new THREE.PlaneGeometry(HX*2,HZ+FZ+FT),concMat(26,41));fl.rotation.x=-PI/2;fl.position.set(0,-.004,(FZ+FT-HZ)/2);fl.receiveShadow=true;scene.add(fl);
@@ -102,7 +108,7 @@ function shelter(x,z,hd,no,open,cap,k=1){const S={x,z,hd,k,c:Math.cos(hd),s:Math
     if(k===1){const ap=new THREE.Mesh(new THREE.PlaneGeometry(30,26),concMat(30,26));ap.rotation.x=-PI/2;ap.position.set(0,-.011,FZ+FT+13);ap.receiveShadow=true;scene.add(ap);}
     line(0,FZ+FT,0,FZ+FT+26,.3,yLineM,-.008);});
   g.position.set(x,0,z);g.rotation.y=hd;g.scale.setScalar(k);S.g=g;S.leaves.forEach((m,i)=>m.position.x=(i?1:-1)*S.lw*S.d);
-  bakeStatic(g,new Set(S.leaves));PAVES.push([x-26*k,x+26*k,z-26*k,z+26*k]);SHELTERS.push(S);return S;}
+  shStyle(g,sty);bakeStatic(g,new Set(S.leaves));PAVES.push([x-26*k,x+26*k,z-26*k,z+26*k]);SHELTERS.push(S);return S;}
 // 활주로 건너편(북쪽) 엄체호 줄: 같은 엄체호를 180° 돌려 활주로를 보게 배치
 function captureInto(fn){const n0=scene.children.length;fn();const g=new THREE.Group();scene.children.slice(n0).forEach(o=>g.add(o));scene.add(g);return g;}
 const RWZ2=RWZ+158,NTWZ=562,NLANEZ=625,NZ=683,NFL=659;   // 2026-12-08: 13R/31L을 57m 북쪽으로 올리고, 남쪽 유도로는 폭 49m로 넓혀 가운데선을 13m 북쪽으로 (남쪽 주기장 줄은 그대로)
@@ -165,12 +171,12 @@ function projRoad(Rd,p){let best=null;for(let i=0;i<Rd.length-1;i++){const a=Rd[
 for(const k in LOOPS){const Rd=LOOPS[k];for(let i=0;i<Rd.length-1;i++){const [a,b]=[Rd[i],Rd[i+1]];line(a[0],a[1],b[0],b[1],18,asphMat(18,vecLen(a,b)),-.02);line(a[0],a[1],b[0],b[1],.3,yLineM,-.009);}
   for(let i=1;i<Rd.length-1;i++){const c=new THREE.Mesh(new THREE.CircleGeometry(9,24),asphMat(18,18));c.rotation.x=-PI/2;c.position.set(Rd[i][0],-.021,Rd[i][1]);scene.add(c);}
   const tl=[];for(let i=0;i<Rd.length-1;i++){const a=Rd[i],b=Rd[i+1],L=vecLen(a,b),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;for(let d=12;d<L-6;d+=30)for(const sd of[-1,1])tl.push([a[0]+(b[0]-a[0])*d/L+nx*9.6*sd,.17,a[1]+(b[1]-a[1])*d/L+nz*9.6*sd]);}inst(lampGeo,bl,tl);}
-const HAS=HAS_DEF.map(([no,lp,x,z,hd,open])=>{const S=shelter(x,z,hd,no,open);S.loop=lp;const A=shW(S,0,FZ+FT+26),J=projRoad(LOOPS[lp],A);S.A=A;S.J=J;
+const HAS=HAS_DEF.map(([no,lp,x,z,hd,open])=>{const S=shelter(x,z,hd,no,open,false,1,'old');S.loop=lp;const A=shW(S,0,FZ+FT+26),J=projRoad(LOOPS[lp],A);S.A=A;S.J=J;
   line(A[0],A[1],J.q[0],J.q[1],16,asphMat(16,vecLen(A,J.q)+4),-.019);line(A[0],A[1],J.q[0],J.q[1],.3,yLineM,-.01);const c=new THREE.Mesh(new THREE.CircleGeometry(8,20),asphMat(16,16));c.rotation.x=-PI/2;c.position.set(A[0],-.0195,A[1]);scene.add(c);return S;});
 // 제3 엄체호 단지(서쪽, 20~27호): 이글루형 엄체호 8동, 문은 남쪽(평행 유도로). 한 동씩 걸러 7m 뒤로 물려(지그재그) 배치 —
 // 아치형 미닫이 문짝이 옆으로 열릴 때 이웃 엄체호 문짝과 앞뒤 높이가 달라 서로 겹치지 않고 지나감 → 간격을 60m에서 45m로 줄인 공간 절약형 배치
 pave(-1130,103,390,70,concMat(390,70),-.0165);
-const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+45*i,z=i%2?39:46,S=shelter(x,z,0,no,false,true);S.loop=null;S.A=[x,104];line(x,z+42,x,TWZ-12,.3,yLineM,-.009);return S;});
+const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+45*i,z=i%2?39:46,S=shelter(x,z,0,no,false,true,1,'w');S.loop=null;S.A=[x,104];line(x,z+42,x,TWZ-12,.3,yLineM,-.009);return S;});
 function whDep(S){return (o={})=>depNorth([[S.x,S.z,2],[S.x,S.z+FZ+FT+3,4],[S.x,104,6],[S.x,TWZ-14,7],[S.x+14,TWZ,9],[-1373,TWZ,15]],{...o,iDoor:2});}
 function whTail(S){return polyV([[400,TWZ+12,8],[386,TWZ,7],[S.x+16,TWZ,11],[S.x,TWZ-14,6],[S.x,104,5],...hasTurn(S).slice(1)],8).slice(1);}
 bldg(-1358,36,44,18,3,0,'제103전투비행대대 본부',0xd4ccbc);

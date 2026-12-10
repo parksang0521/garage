@@ -165,14 +165,15 @@ const twFlagT=canvasTex(256,170,(g,w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w
   g.fillStyle='#c8202f';g.beginPath();g.arc(-r/2,0,r/2,0,PI*2);g.fill();g.fillStyle='#1f3c8c';g.beginPath();g.arc(r/2,0,r/2,0,PI*2);g.fill();g.restore();
   g.fillStyle='#111';for(const [ax,ay,a] of[[-1,-1,.98],[1,1,.98],[1,-1,-.98],[-1,1,-.98]]){g.save();g.translate(cx+ax*w*.3,cy+ay*h*.3);g.rotate(a);for(let k=-1;k<=1;k++)g.fillRect(-h*.11,k*h*.055-h*.018,h*.22,h*.036);g.restore();}});
 const twDoorT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#d8c9a6';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){g.fillStyle='rgba(60,50,30,.16)';g.fillRect(i,0,3,h);}for(let j=0;j<h;j+=64){g.fillStyle='rgba(60,50,30,.18)';g.fillRect(0,j,w,3);}stain(g,w,h,10,'rgba(90,80,60,A)',.18);speck(g,w,h,1500,.06);});
+const twBrM=shellM.clone();twBrM.color.setHex(0xb07a4c);   // 2026-12-10: F-16 쌍둥이 격납고 몸체는 갈색 (F-22 격납고 비슷, 붉은 기 뺌)
 function twinHangar(cx,cz,th,lane,pi,ex=20){const ry=th+PI,G=new THREE.Group();G.position.set(cx,0,cz);G.rotation.y=ry;scene.add(G);
   const o=[Math.sin(th),Math.cos(th)],W2=TW_W/2,T={cx,cz,th,o,bays:[]};
-  const cm=concM.clone();cm.side=THREE.DoubleSide;cm.color.setHex(0xaeaba3);   // 앞·뒷벽도 몸통과 같은 콘크리트
+  const cm=concM.clone();cm.side=THREE.DoubleSide;cm.color.setHex(0x9a6a42);   // 앞·뒷벽도 몸통과 같은 콘크리트
   const dM=M(0xffffff,.6,.2,{map:twDoorT}),fM=M(0x3a4046,.5,.55),flM=new THREE.MeshBasicMaterial({map:twFlagT}),yM=M(0xe3b21f,.6,.2);
   const ay=x=>TW_HW+TW_HA*Math.sqrt(Math.max(0,1-(x/W2)**2)),xs=W2*Math.sqrt(1-((TW_H1-TW_HW)/TW_HA)**2);
   G.updateMatrixWorld(true);const wpt=(lx,lz)=>{const v=G.localToWorld(new THREE.Vector3(lx,0,lz));return [v.x,v.z];};
   for(const s of[-1,1]){const bx=s*(W2+.4),P=[[bx-W2,0],[bx-W2,TW_HW]];for(let i=1;i<24;i++){const a=PI-PI*i/24;P.push([bx+W2*Math.cos(a),TW_HW+TW_HA*Math.sin(a)]);}P.push([bx+W2,TW_HW],[bx+W2,0]);
-    const rf=vault(P,-TW_D/2,TW_D/2,shellM,6);G.add(rf);
+    const rf=vault(P,-TW_D/2,TW_D/2,twBrM,6);G.add(rf);
     const bw=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(P)),cm);bw.position.z=TW_D/2;G.add(bw);
     {const J2=W2-.5,pts=[[-J2,0],[-W2,0],[-W2,TW_HW]];for(let i=1;i<24;i++){const a=PI-PI*i/24;pts.push([W2*Math.cos(a),TW_HW+TW_HA*Math.sin(a)]);}pts.push([W2,TW_HW],[W2,0],[J2,0],[J2,TW_H1],[TW_CW,TW_H1],[TW_CW,TW_H2],[-TW_CW,TW_H2],[-TW_CW,TW_H1],[-J2,TW_H1]);   // 문짝과 벽 사이 틈까지 막음   // 문 위로 남는 앞벽 (계단 모양 문틀)
       const gm=new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(pts)),cm);gm.position.set(bx,0,-TW_D/2);G.add(gm);
@@ -205,7 +206,7 @@ TWIN_DEF.forEach(([x,z,th,lane,ex],i)=>twinHangar(x,z,th,lane,i,ex));
 // ---- 남쪽 이글루 엄체호 29~38호 (F-35A ×10): 45° 기울어진 두 줄 × 5동 (사령관 배치도), 20~27호와 같은 돔형 문 · 그림 크기에 맞춰 0.78배
 // 서쪽 줄은 북동쪽, 동쪽 줄은 북서쪽으로 문이 나 있고, 두 줄 사이 통로로 빠져 북쪽 유도로(NTWZ) → 13R
 const FD_K=.78,FD_C=[[639.6,1,667],[709.8,-1,682],[752.4,1,780],[822.6,-1,795]],FD_Z=[616,662.3,709.6,755.9];   // 4줄 × 4동 = 16동: 1·3번째 줄은 북동쪽, 2·4번째 줄은 북서쪽으로 문 (서로 마주 보는 두 줄 사이가 통로)
-const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)=>{const S=shelter(x,z,e>0?PI*.75:-PI*.75,String(i+1),false,true,FD_K);S.loop=null;S.lw=CAPW-2;   // F-35 엄체호 1~16호: 이웃 문과 안 겹치게 덜 열림
+const FDOME=FD_C.flatMap(([x,e,ln])=>FD_Z.map(z=>[x,z,e,ln])).map(([x,z,e,ln],i)=>{const S=shelter(x,z,e>0?PI*.75:-PI*.75,String(i+1),false,true,FD_K,"w");S.loop=null;S.lw=CAPW-2;   // F-35 엄체호 1~16호: 이웃 문과 안 겹치게 덜 열림
   const lane=ln,L=FZ+FT,P1=shW(S,0,L+3),P2=shW(S,0,L+18),R=[[x,z,2],[P1[0],P1[1],4],[P2[0],P2[1],6]],qz=P2[1]-Math.min(12,Math.abs(lane-P2[0]));
   if(qz>NTWZ+22)R.push([lane,qz,7]);R.push([lane,NTWZ+16,8]);for(let k=1;k<R.length;k++)line(R[k-1][0],R[k-1][1],R[k][0],R[k][1],.3,yLineM,-.008);
   S.dep=(op={})=>op.lc?depNorth([...R,[lane-16,NTWZ,10],[-1373,NTWZ,12]],{...op,fromS:true,rwT:op.rw||'R',iDoor:1}):S.dep0(op);S.dep0=(op={})=>{const w=polyV([...R,[lane-16,NTWZ,10],[-1373,NTWZ,12],[-1388,NTWZ-14,6],[-1388,RWZ2+RWW/2+20,5]],9);w[w.length-1][3]=5;const iH=w.length-1,RR=runwayRun(w,RWZ2,false,op.lo,op.vlo,false);
