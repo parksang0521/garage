@@ -179,7 +179,7 @@ pave(-1130,103,390,70,concMat(390,70),-.0165);
 const WHAS=["20","21","22","23","24","25","26","27"].map((no,i)=>{const x=-1290+45*i,z=i%2?39:46,S=shelter(x,z,0,no,false,true,1,'old');S.loop=null;S.A=[x,104];line(x,z+42,x,TWZ-12,.3,yLineM,-.009);return S;});
 function whDep(S){return (o={})=>depNorth([[S.x,S.z,2],[S.x,S.z+FZ+FT+3,4],[S.x,104,6],[S.x,TWZ-14,7],[S.x+14,TWZ,9],[-1373,TWZ,15]],{...o,iDoor:2});}
 function whTail(S){return polyV([[400,TWZ+12,8],[386,TWZ,7],[S.x+16,TWZ,11],[S.x,TWZ-14,6],[S.x,104,5],...hasTurn(S).slice(1)],8).slice(1);}
-bldg(-1352,88,44,18,3,0,'제103전투비행대대 본부',0xd4ccbc);
+bldg(-1352,58,44,18,3,0,'제103전투비행대대 본부',0xd4ccbc);
 bldg(-68,6,70,22,3,0,'제102전투비행대대 본부 · 작전동',0xd6cfbf);
 // 새 건물: 제2 엄체호 단지 남쪽 · 서쪽 F-16 주기장 북쪽 2동 · 제1 엄체호 단지 남쪽
 bldg(146,22,62,28,3,0,'제110전투비행대대 본부',0xd6cfbf);

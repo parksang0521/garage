@@ -172,7 +172,7 @@ function tugVeh(Y){Y=Y||M(0xb8860c,.55,.25);const g=G(0,0),dk=vX.dkS,st=M(0xffff
 (window.TRKQ||[]).forEach(([x,z,ry,len,kind])=>{const g=kind==='fuel'?fuelTruck():kind==='fire'?fireTruck():tugVeh();g.position.set(x,0,z);g.rotation.y=ry;});
 // 2026-12-10: 소방대 — 한국 소방서처럼 1층은 차고 5칸(칸마다 소방차 1대, 출동하면 셔터가 올라가고 바로 나감) · 위 2개 층 사무실 · 동쪽 사무동 · 뒤쪽 훈련탑
 const FSD={o:0,t:0,doors:[],bays:[],GH:5.4};
-shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(586,20,30,9,18,10,2);
+shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(598,20,54,9,18,18,2);
   {const X0=492,X1=549,Z0=11,Z1=29,GH=FSD.GH,H=12,W=X1-X0,cx=(X0+X1)/2,cz=(Z0+Z1)/2,D=Z1-Z0,BW=W/5;
     const mA=bldM(20,2,.35),mB=bldM(5,2,.3),top=M(0x8f8a80,.9,0);litMats.push(mA,mB);
     const up=new THREE.Mesh(new THREE.BoxGeometry(W,H-GH,D),[mB,mB,top,M(0xd8d8d2,.9,0),mA,mA]);up.position.set(cx,GH+(H-GH)/2,cz);up.castShadow=up.receiveShadow=true;scene.add(up);
@@ -193,7 +193,7 @@ shiftBlk(683,55,()=>{building(558.5,20,19,12,18,6,3);building(586,20,30,9,18,10,
     box(6,22,6,wallM,X0+4,11,Z0-4);box(6.4,.5,6.4,redM,X0+4,22.2,Z0-4);for(let k=1;k<6;k++)box(1.2,1.4,.1,M(0x2a3a4a,.2,.6),X0+4,k*3.6,Z0-7.05);   // 훈련탑
     const s0=textPlane('119',3,1.6,'#b52a20','#fff');s0.position.set(X0+4,19,Z0-1+.03);scene.add(s0);}
   const s1=textPlane('제11전투비행단 소방대 · FIRE RESCUE',24,1.6,'#b52a20','#fff');s1.position.set(520.5,8.6,29.06);scene.add(s1);
-  const s2=textPlane('공병대대 · CIVIL ENGINEER',20,1.5,'#3a4a2a','#f2c230');s2.position.set(586,7.6,29.06);scene.add(s2);
+  const s2=textPlane('공병대대 · CIVIL ENGINEER',20,1.5,'#3a4a2a','#f2c230');s2.position.set(598,7.6,29.06);scene.add(s2);
   for(const [x,z,r] of[[608,48,3.5],[616,56,2.6]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.8,14),M(0x9a8a68,1,0));m.position.set(x,r*.4,z);m.receiveShadow=m.castShadow=true;scene.add(m);}
   for(let i=0;i<4;i++)box(3,.12,1.6,vM.steel,600,.06+i*.13,62);
   line(505,32,505,70,.3,yLineM,-.01);line(610,32,610,70,.3,yLineM,-.01);});
@@ -220,7 +220,7 @@ function mobileCrane(){const g=G(0,0),Y=M(0xe0a81c,.5,.25),K=M(0x26292d,.7,.3),W
 shiftBlk(683,55,()=>{const add=(m,x,z,ry=0)=>{m.position.set(x,0,z);m.rotation.y=ry;extBoxes.push([x-1.8,x+1.8,z-3.6,z+3.6]);return m;};
   add(dumpTruck(),606,45);add(dumpTruck(),615,45);add(excavator(),629,47,-.2);const cr=add(mobileCrane(),648,46,.06);extBoxes.push([645,651,40,52]);
   for(const [cx,cz,r] of[[662,56,3.4],[669,49,2.6]]){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.8,14),M(0x9a8a68,1,0));m.position.set(cx,r*.4,cz);m.receiveShadow=m.castShadow=true;scene.add(m);}
-  const s=textPlane('공병대대 중장비 주기장',9,1.1,'#3a4a2a','#f2c230');s.position.set(630,2.6,30.2);scene.add(s);for(const sx of[-4,4])box(.12,2.6,.12,steelM,630+sx,1.3,30.1);});
+  const s=textPlane('공병대대 중장비 주기장',9,1.1,'#3a4a2a','#f2c230');s.position.set(640,2.6,33.2);scene.add(s);for(const sx of[-4,4])box(.12,2.6,.12,steelM,640+sx,1.3,33.1);});
 // 수송대대 본부 (유류 저장소 서쪽) + 주차장
 bldg(922,-28,54,18,3,0,'제251수송비행대대 본부',0xd4ccbc);
 {const cars=[0x2b2f36,0xd8d8d8,0x23324a,0x8a8a8a,0x4a5233];for(let i=0;i<6;i++){const g=new THREE.Group();g.position.set(902+i*6.5,0,-8);scene.add(g);box(1.8,.9,4.4,M(cars[i%5],.35,.5),0,.75,0,g);box(1.6,.7,2.2,M(0x1b232b,.1,.8),0,1.45,-.2,g);shadows(g);}
@@ -387,7 +387,7 @@ function updPeople(dt){const cx=camera.position.x,cz=camera.position.z,far=tower
 // 유류 저장소 앞 급유차 주차장 (사령관 배치도): 가로 주차 20칸 = 4줄 × 5대. 1 · 3번째 줄은 동쪽, 2 · 4번째 줄은 서쪽을 봄 → 1·2줄, 3·4줄이 마주 보고 그 사이가 출입 통로
 // 차량 사이마다 콘크리트 칸막이. 비행 뒤 급유하러 가는 급유차는 모두 여기서 나가고, 일을 마치면 제 칸으로 돌아옴
 const FLOT=[],lotFree=L=>{L.busy=false;L.g.visible=true;},lotTake=()=>{const f=FLOT.filter(l=>!l.busy);if(!f.length)return null;const L=f[(Math.random()*f.length)|0];L.busy=true;L.g.visible=false;return L;};
-shiftBlk(14,0,()=>{const X0=956,X1=1094,Z0=-6,Z1=56;pave((X0+X1)/2,(Z0+Z1)/2,X1-X0,Z1-Z0,concMat(X1-X0,Z1-Z0),-.0158);
+shiftBlk(0,0,()=>{const X0=956,X1=1094,Z0=-6,Z1=56;pave((X0+X1)/2,(Z0+Z1)/2,X1-X0,Z1-Z0,concMat(X1-X0,Z1-Z0),-.0158);
   const ROWS=[-.4,8,16.4,24.8,33.2],dvM=M(0xc9c4b6,.9,0);
   [[998,1],[1018.3,-1],[1033.9,1],[1053.7,-1]].forEach(([cx,dir],ci)=>{const lane=ci<2?1008.1:1043.8,mx=cx-dir*.6;
     for(const z of ROWS){const ft=fuelTruck();ft.position.set(cx,0,z);ft.rotation.y=dir*PI/2;FLOT.push({g:ft,x:cx,z,lane,busy:false});extBoxes.push([cx-4.6,cx+4.6,z-1.4,z+1.4]);}
@@ -397,7 +397,7 @@ shiftBlk(14,0,()=>{const X0=956,X1=1094,Z0=-6,Z1=56;pave((X0+X1)/2,(Z0+Z1)/2,X1-
   {const W=M(0xc9c4b6,.9,0);box(69.4,3.6,.3,W,1026.2,1.8,-4.6);for(const x of[991.5,1026.2,1060.9]){box(.3,3.6,42,W,x,1.8,16.4);extBoxes.push([x-.3,x+.3,-4.6,37.4]);}}   // 트럭보다 높은 칸막이 담 (북쪽 · 뒤쪽 · 칸 사이)
   const t=canvasTex(512,96,(g,W,H)=>{g.fillStyle='#1f3a24';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText('급유차 주차장 · 화기 엄금',W/2,64);});
   const s=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:t}));s.position.set(1025,2.3,57.5);scene.add(s);box(.12,1.6,.12,steelM,1021.8,.8,57.6);box(.12,1.6,.12,steelM,1028.2,.8,57.6);
-  for(const x of[960,1090])box(.35,9,.35,steelM,x,4.5,58);});FLOT.forEach(L=>{L.x+=14;L.lane+=14;});   // 급유차 주차장 14m 동쪽으로
+  for(const x of[960,1090])box(.35,9,.35,steelM,x,4.5,58);});   // 2026-12-10: 급유차 주차장을 유류 저장소 가운데(x 1025)에 맞춤
 // ---- 공군 기지: 차량 배치
 
 {const lv=loaderVeh(),t1=bombTrailer(),t2=bombTrailer();

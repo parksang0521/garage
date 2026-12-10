@@ -12,6 +12,7 @@ const saConcT=canvasTex(512,512,(g,w,h)=>{concDraw(g,w,h);g.fillStyle='rgba(30,3
   for(let i=0;i<26;i++){const x=Math.random()*w,l=h*(.15+Math.random()*.5),gr=g.createLinearGradient(0,0,0,l);gr.addColorStop(0,'rgba(48,46,40,.22)');gr.addColorStop(1,'rgba(48,46,40,0)');g.fillStyle=gr;g.fillRect(x,0,3+Math.random()*7,l);}},[2.5,1.1]);
 const saPoolM=new THREE.MeshBasicMaterial({map:canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}),color:0xfff0d8,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});
 // sd: 옆문 [[옆(-1 · 1), 깊이 lz], ...] — 사람 문(폭 1.8 · 높이 2.4)
+const SAPOLE=[];   // 2026-12-10: 남쪽 알러트 격납고 앞 등 위치 (sky.js 밤 조명이 씀)
 function sHangar(x,z,ry,W,D,Hh,Do,nm,tag,sd=[]){const G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;scene.add(G);
   const wM=M(0xe2ded4,.93,0,{map:saConcT}),cM=M(0xb7b2a6,.92,0),fM=M(0x3a4046,.5,.55),dM=M(0xffffff,.55,.45,{map:saDoorT}),rM=M(0xa9a59b,.95,0,{map:saConcT}),
     sk=M(0xcfe0e6,.2,.1,{transparent:true,opacity:.55,emissive:0x8a9aa0,emissiveIntensity:.15}),bandM=M(0x24405e,.6,.2),Rf=3.2;
@@ -46,7 +47,8 @@ function sHangar(x,z,ry,W,D,Hh,Do,nm,tag,sd=[]){const G=new THREE.Group();G.posi
   {const mt=canvasTex(1024,256,(g,w,h)=>{g.fillStyle='#1c2128';g.fillRect(0,0,w,h);g.fillStyle='#e0b020';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);g.fillStyle='#fff';g.font='bold 96px sans-serif';g.textAlign='center';g.fillText(tag,w/2,140);g.fillStyle='#e0b020';g.font='bold 40px sans-serif';g.fillText('QUICK REACTION ALERT · 5 MIN',w/2,206);});
     const mw=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(W*.7,16),4),new THREE.MeshBasicMaterial({map:mt}));mw.position.set(W/8,Hh-4.6,D/2-.25);mw.rotation.y=PI;G.add(mw);}
   for(const s of[-1,1]){b(.7,.3,.4,lampM,s*(W/2-1.4),Do+.75,-D/2-.6);b(1.1,2.2,.08,M(0x2a3138,.4,.4),s*(W/2+.27),1.1,D/2-2);
-    const pq=wpt(s*(W/2+2.5),-D/2-6),p=cyl(.1,.13,9,steelM,8);p.position.set(pq[0],4.5,pq[1]);scene.add(p);const hq=wpt(s*(W/2+1.9),-D/2-6.4),h=box(.9,.35,.5,lampM,hq[0],9,hq[1]);h.rotation.y=ry;}
+    const pq=wpt(s*(W/2+2.5),-D/2-6),p=cyl(.1,.13,9,steelM,8);p.position.set(pq[0],4.5,pq[1]);scene.add(p);const hq=wpt(s*(W/2+1.9),-D/2-6.4),h=box(.9,.35,.5,lampM,hq[0],9,hq[1]);h.rotation.y=ry;SAPOLE.push(hq);}
+  {const pl=new THREE.PointLight(0xfff0d8,1.2,D*.75,1.5);pl.position.set(0,Hh-3,D*.15);G.add(pl);}   // 2026-12-10: 천장 조명이 실제로 안을 비춤
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),abeaconM);bc.position.set(W/2-.8,Hh+1.55,-D/2-.4);G.add(bc);
   hangarProps(G,W,D,Hh);
   // 접이식 상승 문(바이폴드): 윗판은 문틀 위 경첩, 아랫판은 윗판 아래 끝에 경첩 — 열리면 가운데가 앞으로 꺾이며 올라가 두 판이 포개진 채 앞으로 튀어나온 차양이 됨

@@ -3,7 +3,7 @@
 // 조명탑 (계류장 · 유도선)
 const mastHeadM=new THREE.MeshStandardMaterial({color:0xfff2d6,emissive:0xffd9a0,emissiveIntensity:3});
 {const P=[],H=[];for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<110)continue;   // x<50: F-22 차양 지붕과 겹쳐 없앰
- P.push([x,9,LANEZ+11]);H.push([x,18,LANEZ+11]);}for(let x=-880;x<=-260;x+=70){P.push([x,9,720]);H.push([x,18,720]);}for(const x of[])for(const z of[84,136]){P.push([x,9,z]);H.push([x,18,z]);}
+ P.push([x,9,LANEZ+11]);H.push([x,18,LANEZ+11]);}for(let x=-1090;x<=-260;x+=70){P.push([x,9,720]);H.push([x,18,720]);}for(const x of[])for(const z of[84,136]){P.push([x,9,z]);H.push([x,18,z]);}
   inst(new THREE.CylinderGeometry(.18,.28,18,8),steelM,P,true);inst(new THREE.BoxGeometry(1.6,.35,.9),mastHeadM,H);}
 const apL=new THREE.PointLight(0xffd9a0,1.2,70,1.4);apL.position.set(0,16,FZ+24);scene.add(apL);
 const flL=new THREE.PointLight(0xffd9a0,1.2,90,1.4);flL.position.set(330,16,110);scene.add(flL);
@@ -15,14 +15,18 @@ const NIGHT=[];
   for(const [x] of APRON_W){L(x,108,24);Pl(x,74);}
   for(const [x] of APRON_E)L(x,93,17);   // 2026-12-09: F-22 격납고 안 조명은 없앰
   for(let x=-320;x<=500;x+=55){if(HCON.some(c=>Math.abs(c-x)<16)||(x>90&&x<470)||x<110)continue;L(x,LANEZ+11,24);glow.push(x,17.7,LANEZ+11);}
-  for(let x=-880;x<=-260;x+=70){L(x,720,26);glow.push(x,17.7,720);}
+  for(let x=-1090;x<=-260;x+=70){L(x,720,26);glow.push(x,17.7,720);}
+  for(const T of TWINS){const [ox,oz]=T.o,f=TW_D/2;for(const s of[-1,1])Pl(T.cx+ox*(f+5)+s*oz*25,T.cz+oz*(f+5)-s*ox*25,12);L(T.cx+ox*(f+12),T.cz+oz*(f+12),30);L(T.cx,T.cz,22);}   // 2026-12-10: 쌍둥이 격납고 문 앞 양쪽 가로등
+  for(const x of B2X)L(x,640,36);for(const x of[...B2X.map(x=>x-55.5),B2X[B2X.length-1]+55.5])Pl(x,652,16);   // B-2 격납고 사이 · 앞 가로등
+  for(const Z of Object.values(LCZONES)){for(const [fx,fz] of[[-1100,172],[-1100,204],[-1392,172],[-1392,190]]){const p=Z.P(fx,fz);Pl(p[0],p[1],20);}for(const fx of[-1330,-1243,-1156]){const p=Z.P(fx,190);L(p[0],p[1],40);}}   // 라스트 찬스 구역 양 끝 조명탑
+  for(const q of SAPOLE){L(q[0],q[1],20);glow.push(q[0],8.8,q[1]);}   // 남쪽 알러트 격납고 앞 등
   for(const x of[-1100,-1010,-920,-820,-725,-637,-555,-480,-405,-330])L(x,BZ-6,30);
   for(const x of[705,807,890,993,1090]){L(x,95,30);Pl(x,58);}
   L(ACX,ACZ,55);for(const sd of[-1,1]){Pl(ACX+sd*40,ACZ-40,14);}
   L(-1130,104,40);L(-158,30,30);L(-80,40,30);
   const pt=canvasTex(128,128,(q,w,h)=>{const g=q.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,w,h);});
   const pg=new THREE.PlaneGeometry(2,2);pg.rotateX(-PI/2);
-  const pm=inst(pg,new THREE.MeshBasicMaterial({map:pt,color:0xffcf8a,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),pool);pm.receiveShadow=false;pm.renderOrder=2;NIGHT.push(pm);
+  const pm=inst(pg,new THREE.MeshBasicMaterial({map:pt,color:0xffcf8a,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),pool);pm.receiveShadow=false;pm.renderOrder=2;NIGHT.push(pm);
   inst(new THREE.CylinderGeometry(.14,.22,18,8),steelM,pole,true);inst(new THREE.BoxGeometry(1.6,.35,.9),mastHeadM,head);
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(glow,3));
   const gp=new THREE.Points(gg,new THREE.PointsMaterial({map:pt,color:0xffe2b0,size:9,sizeAttenuation:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gp.frustumCulled=false;scene.add(gp);NIGHT.push(gp);}
