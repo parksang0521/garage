@@ -60,7 +60,9 @@ function taxiStop(F){if(!F)return;if(!F.tStop&&!canStopF(F)){toast(`${F.cs} 편�
 function tStopTick(F,dt){if(!F.tStop)return;if(!canStopF(F)&&F.st!=='dep'&&F.st!=='ret'&&F.st!=='cxl'){F.tStop=false;return;}if(!F.tsAuto)return;
   const busy=!!(EV.cur&&EV.cur.st==='wait')||ALERTF.some(A=>A.st==='scr'||(A.st==='dep'&&A.order.some(J=>!J.air&&!J.kin)));F.tsT=busy?0:F.tsT+dt;
   if(F.tsT>20){F.tStop=false;ordUpd=1;radio('지상 통제',`알러트 편대 이륙 완료. ${F.cs} 편대, 택싱 재개.`);}}
-function stuckTick(J,dt){if(J.F&&J.F.tStop){J.stuckT=0;return;}if(J.dtrE!=null&&J.s>J.dtrE){J.dtrB=null;J.dtrE=null;}if(!J.air&&!J.tow&&J.waitG==='yield'&&J.v<.3)J.stuckT=(J.stuckT||0)+dt;else J.stuckT=0;if(J.stuckT>7&&!J.dtrB&&!(J.dtrCD>performance.now()))detour(J);else if(J.stuckT>45&&!J.tow){J.stuckT=0;towCall(J);}}
+// 2026-12-10: 앞 기체 뒤에 줄 서 있거나(같은 방향 · 옆에서 합류) 상대도 정지선 · 라스트 찬스에서 차례를 기다리는 중이면 '막힘'이 아님 → 우회 · 토잉카 없이 순서대로 기다림. 서로 마주 보고 막힌 경우만 셈
+const headOn=J=>{const B=J.holdBy;if(!B||!B.g||B.air||B.tow||B.v>.3)return false;if(B.F&&B.F.tStop)return false;if(B.waitG&&B.waitG!=='yield')return false;return Math.cos(J.g.rotation.y-B.g.rotation.y)<-.5;};
+function stuckTick(J,dt){if(J.F&&J.F.tStop){J.stuckT=0;return;}if(J.dtrE!=null&&J.s>J.dtrE){J.dtrB=null;J.dtrE=null;}if(!J.air&&!J.tow&&J.waitG==='yield'&&J.v<.3&&headOn(J))J.stuckT=(J.stuckT||0)+dt;else J.stuckT=0;if(J.stuckT>7&&!J.dtrB&&!(J.dtrCD>performance.now()))detour(J);else if(J.stuckT>45&&!J.tow){J.stuckT=0;towCall(J);}}
 function towCall(J){if(!J||J.tow||J.air)return;const p=J.g.position,hd=J.g.rotation.y,f=[Math.sin(hd),Math.cos(hd)],r=[Math.cos(hd),-Math.sin(hd)];
   const cand=[1,-1].map(sd=>[p.x-f[0]*20+r[0]*18*sd,p.z-f[1]*20+r[1]*18*sd]),sc=c=>Math.min(...ACT.filter(Q=>Q.J!==J&&Q.alt<3).map(Q=>Math.hypot(Q.x-c[0],Q.z-c[1])),999);
   const B=sc(cand[0])>=sc(cand[1])?cand[0]:cand[1];towStart(J,[p.x,p.z],B,hd,{back:true});ordUpd=1;radio('합참의장(나)',`지상 통제, ${J.cs} 쪽에 토잉카 보내.`);setTimeout(()=>radio('지상 통제',`${J.cs}, 토잉카 투입. 유도로 옆으로 밀어 길을 튼다. 브레이크 풀고 대기.`),1400);}
@@ -170,7 +172,7 @@ function reqAtGate(F,J){if(J.waitG==='go'&&!J.goCall){J.goCall=true;radio(J.cs,`
 // ---- 지상 충돌 방지: 앞으로 갈 길(130m)이 서로 겹치면 우선순위 낮은 쪽 · 충돌 지점에서 먼 쪽이 그 앞에서 멈춰 기다린다 (지시 없이 자동)
 const RAD={f18:9,c5:36,f15e:10,f16:8,f22:10,f35:8.5,b52:30,b1b:24,b2:27,c17:28,c130:22,kc330:31};
 function gndDeconf(){const G=[];
-  for(const a of ACT){const J=a.J;J.hold=null;if(a.alt>3||J.kin||J.air||!J.m||!J.m.path||J.done||J.tow)continue;const P=J.m.path,L=P[P.length-1][4];if(J.s>=L-.5)continue;
+  for(const a of ACT){const J=a.J;J.hold=null;J.holdBy=null;if(a.alt>3||J.kin||J.air||!J.m||!J.m.path||J.done||J.tow)continue;const P=J.m.path,L=P[P.length-1][4];if(J.s>=L-.5)continue;
     let gS=1e9;if(J.gates)for(const g of J.gates){if(g.s>J.s-.5&&!g.ok()){gS=g.s;break;}}
     const n=Math.min(130,L-J.s,Math.max(0,gS-J.s+2)),la=[],o={i:0};for(let d=0;d<=n;d+=6){const q=pathAt(P,J.s+d,o);if(q[2]>3)break;la.push(q[0],q[1],d);}
     const st=J.F&&J.F.t<J.t0&&J.F.st==='dep';
@@ -184,7 +186,7 @@ function gndDeconf(){const G=[];
     let yA=A.pri!==B.pri?A.pri<B.pri:Math.abs(qa-qb)>3?qa>qb:(A.J.uid||0)>(B.J.uid||0);
     if(yA&&qa<4&&qb>=4)yA=false;else if(!yA&&qb<4&&qa>=4)yA=true;
     if(A.J.dtrB===B.J)yA=false;else if(B.J.dtrB===A.J)yA=true;
-    const Y=yA?A:B,qy=yA?qa:qb;if(qy<4&&(yA?qb:qa)<4)continue;const h=Math.max(0,qy-Y.r-5);Y.J.hold=Y.J.hold==null?h:Math.min(Y.J.hold,h);}}
+    const Y=yA?A:B,qy=yA?qa:qb;if(qy<4&&(yA?qb:qa)<4)continue;const h=Math.max(0,qy-Y.r-5);if(Y.J.hold==null||h<Y.J.hold){Y.J.hold=h;Y.J.holdBy=(yA?B:A).J;}}}
 function buildAct(){ACT=[];for(const F of FLIGHTS)for(const J of F.jets){if(!J.act||!J.g.visible)continue;const p=J.g.position;ACT.push({J,F,x:p.x,z:p.z,alt:p.y,v:J.v||0,cs:J.cs});}}
 
 /* ---------- 공중: 자유 비행(속도 · 선회율 · 상승률 한계) ---------- */
