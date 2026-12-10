@@ -127,7 +127,7 @@ function c17Blk(x,z){const q=c17Q(x,z);if(!q)return null;const {C,lx,lz}=q,ax=Ma
   if(lz<=C.zH&&lz>C.zE){if(!open)return ins?true:null;return ax<2.05?false:true;}
   return null;}
 function c17Floor(x,z){const q=c17Q(x,z);if(!q)return 0;const {C,lx,lz}=q;if(Math.abs(lx)>2.2)return 0;if(lz>C.zH&&lz<C.zF)return C.fly;if(lz<=C.zH&&lz>C.zE&&C.d>.97)return C.prof(lz);return 0;}
-function updC17(raw){for(const C of C17S){if(C.d===C.dT)continue;const was=C.d;C.d+=Math.sign(C.dT-C.d)*raw/14;C.d=Math.max(0,Math.min(1,C.d));if(Math.abs(C.d-C.dT)<1e-3){C.d=C.dT;tone(140,60,.3,'square',.06);}C.set();}}
+function updC17(raw){for(const C of C17S){if(C.J&&C.J.act&&C.dT)C.dT=0;if(C.d===C.dT)continue;const was=C.d;C.d+=Math.sign(C.dT-C.d)*raw/14;C.d=Math.max(0,Math.min(1,C.d));if(Math.abs(C.d-C.dT)<1e-3){C.d=C.dT;tone(140,60,.3,'square',.06);}C.set();}}
 function placeFleet(lod,fleet){window.__FLEET=fleet;
   const F=n=>fleet&&fleet.getObjectByName(n);
   const fc=[[1.6,-1.9],[-1.6,-1.9],[0,5.7]];
@@ -272,14 +272,23 @@ function mk84Mesh(jdam){const G=new THREE.Group(),R=.229,od=M(0x4c5636,.62,.12),
   const pr=[[0,1.64],[.045,1.62],[.08,1.56],[.13,1.42],[.175,1.22],[.207,1.0],[.224,.78],[R,.55],[R,-.75],[.222,-1.0],[.2,-1.28],[.17,-1.5],[.15,-1.64]];
   const lat=new THREE.LatheGeometry(pr.map(([r,z])=>new THREE.Vector2(r,z)),32);lat.rotateX(PI/2);const b=new THREE.Mesh(lat,od);G.add(b);
   const band=(z,w)=>{let r=0;for(let i=1;i<pr.length;i++){const [r0,z0]=pr[i-1],[r1,z1]=pr[i];if(z<=z0&&z>=z1){r=r0+(r1-r0)*(z0-z)/(z0-z1);break;}}const c=new THREE.Mesh(new THREE.CylinderGeometry(r+.004,r+.004,w,32,1,true),yb);c.rotation.x=PI/2;c.position.z=z;G.add(c);};
-  band(1.05,.06);band(.92,.06);band(-1.2,.06);
+  if(jdam){od.color.setHex(0x2c2f1a);band(.95,.11);}else{band(1.05,.06);band(.92,.06);band(-1.2,.06);}
   const f=new THREE.Mesh(new THREE.CylinderGeometry(.025,.05,.08,16),fz);f.rotation.x=PI/2;f.position.z=1.66;G.add(f);
-  for(const z of[.38,-.38]){const l=box(.05,.06,.11,lug,0,R+.03,z,G);}
-  const sw=box(.32,.012,.18,lug,0,R+.004,0,G);
-  if(jdam){const tk=new THREE.LatheGeometry([[.15,-1.62],[.17,-1.7],[.17,-2.05],[.12,-2.22],[.06,-2.26],[0,-2.27]].map(([r,z])=>new THREE.Vector2(r,z)),24);tk.rotateX(PI/2);G.add(new THREE.Mesh(tk,kit));
-    for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.z=PI/4+i*PI/2;box(.3,.014,.4,kit,.31,0,-1.98,h);box(.16,.014,.12,kit,.24,0,-1.73,h);G.add(h);}
-    for(const a of[PI/4,3*PI/4,-PI/4,-3*PI/4]){const s=box(.06,.012,1.1,kit,0,0,.1,null);s.position.set(Math.cos(a)*(R+.025),Math.sin(a)*(R+.025),.15);s.rotation.z=a;G.add(s);}
-}
+  for(const z of[.38,-.38]){const l=box(.05,.06,.11,lug,0,R+(jdam?.05:.03),z,G);}
+  if(!jdam)box(.32,.012,.18,lug,0,R+.004,0,G);
+  if(jdam){   // 2026-12-10 GBU-31 JDAM (실물 사진): 올리브 탄체 + 노란 띠 하나 · 가운데 회색 스트레이크 키트(윗덮개 · 고정 밴드 2개 · 아래 옆 날개판 · 창) · 밝은 회색 꼬리 키트 + X자 꼬리날개 4장
+    const kG=M(0x3b3f43,.55,.35),kL=M(0x63686c,.5,.35),kD=M(0x0e1012,.6,.3),z0=.34,z1=-1.06,L=z0-z1,zc=(z0+z1)/2;
+    const sd=new THREE.CylinderGeometry(R+.022,R+.022,L,28,1,true,PI-1.15,2.3);sd.rotateX(PI/2);const sm=new THREE.Mesh(sd,M(0x3b3f43,.55,.35,{side:THREE.DoubleSide}));sm.position.z=zc;G.add(sm);
+    box(.2,.03,L-.1,kG,0,R+.03,zc,G);
+    for(const z of[z0-.05,z1+.05]){const c=new THREE.Mesh(new THREE.CylinderGeometry(R+.03,R+.03,.07,28,1,true),kL);c.rotation.x=PI/2;c.position.z=z;G.add(c);}
+    for(const s of[-1,1]){const a=s>0?-.5:PI+.5,h=new THREE.Group();h.rotation.z=a;G.add(h);box(.19,.016,L-.18,kL,R+.1,0,zc-.04,h);box(.05,.05,L-.2,kG,R+.02,0,zc-.04,h);
+      const tp=box(.12,.016,.22,kL,R+.08,0,z1-.05,h);tp.rotation.y=s>0?.35:-.35;
+      for(const z of[zc+.2,zc-.25]){const w=new THREE.Group();w.rotation.z=s>0?.62:PI-.62;G.add(w);box(.012,.11,.26,kD,R+.024,0,z,w);}}
+    const tk=new THREE.LatheGeometry([[.205,-1.3],[.2,-1.45],[.185,-1.62],[.165,-1.82],[.14,-2.02],[.11,-2.17],[.07,-2.25],[0,-2.27]].map(([r,z])=>new THREE.Vector2(r,z)),28);tk.rotateX(PI/2);G.add(new THREE.Mesh(tk,kL));
+    const ring=new THREE.Mesh(new THREE.CylinderGeometry(.212,.212,.05,28,1,true),kG);ring.rotation.x=PI/2;ring.position.z=-1.31;G.add(ring);
+    const fs=new THREE.Shape([new THREE.Vector2(.12,-1.86),new THREE.Vector2(.31,-2.03),new THREE.Vector2(.31,-2.19),new THREE.Vector2(.1,-2.22)]);const fg=new THREE.ExtrudeGeometry(fs,{depth:.014,bevelEnabled:false});fg.translate(0,0,-.007);fg.rotateX(PI/2);
+    for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.z=PI/4+i*PI/2;h.add(new THREE.Mesh(fg,kL));box(.05,.03,.26,kG,.15,0,-1.98,h);G.add(h);}
+  }
   else{const cn=new THREE.LatheGeometry([[.15,-1.62],[.16,-1.7],[.11,-2.1],[.07,-2.2]].map(([r,z])=>new THREE.Vector2(r,z)),24);cn.rotateX(PI/2);G.add(new THREE.Mesh(cn,od));
     for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.z=PI/4+i*PI/2;const q=box(.012,.34,.52,od,0,.27,-1.92,h);G.add(h);}}
   G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return G;}

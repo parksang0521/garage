@@ -94,7 +94,7 @@ const TWR={x:-50,z:36};   // 관제탑: 제102전투비행대대 본부 바로 �
   const s=new THREE.Mesh(new THREE.PlaneGeometry(10,1.9),new THREE.MeshStandardMaterial({map:tl,roughness:.6}));s.position.set(x,5.2,z+8.02);scene.add(s);
   window.towerBeacon=new THREE.Group();towerBeacon.position.set(x,37,z);scene.add(towerBeacon);
   const bG=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),glow(0x37ff6a,6)),bW=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),glow(0xffffff,6));bG.position.x=.5;bW.position.x=-.5;towerBeacon.add(bG,bW);}
-building(640,20,48,9,18,16,3);building(860,-30,60,10,20,20,3);
+building(860,-30,60,10,20,20,3);   // 2026-12-10: 정비고 동쪽 가로 건물(640,20) 삭제
 // 정비고 (제11정비대대 항공기 종합정비고): 철골 문형 프레임 + 골강판 벽 · 낮은 박공지붕(채광 띠) · 8짝 대형 미닫이 문(양쪽으로 겹쳐 열림) · 동쪽 2층 정비 지원동
 // 안쪽: 에폭시 바닥 · 유도선 · 천장 크레인 · 고천장 조명 · 정비 작업대 · 공구함 · 엔진 거치대 / 앞마당은 큰 주기장 · 동쪽 순환 유도로 · 소방대 앞 콘크리트로 이어짐
 {const x=526,z=-34,w=140,d=68,H=16,rid=3.6,zf=z+d/2,zb=z-d/2,x0=x-w/2,x1=x+w/2;
@@ -135,7 +135,7 @@ building(640,20,48,9,18,16,3);building(860,-30,60,10,20,20,3);
   {const e=cyl(1.1,.9,4.6,gry,20);e.rotation.x=PI/2;e.position.set(x+34,1.7,zb+14);scene.add(e);const ef=new THREE.Mesh(new THREE.CircleGeometry(1.05,20),M(0x1b1e22,.5,.6));ef.position.set(x+34,1.7,zb+16.32);scene.add(ef);
     box(2.6,.3,4.4,stlY,x+34,.5,zb+14);for(const a of[-1,1])box(.2,.9,.2,stlY,x+34+a*1,.95,zb+14);for(const a of[-1,1])for(const b of[-1,1])box(.3,.3,.3,M(0x111,.8,0),x+34+a*1.1,.15,zb+14+b*1.9);}
   // 동쪽 2층 정비 지원동 (부품 창고 · 사무실)
-  building(x1+6.5,z+2,12,8,56,4,2);
+  // 2026-12-10: 동쪽 세로 지원동 삭제
   extBoxes.push([x0-.4,x1+.4,zb-1,zb+.4],[x0-.4,x0+.4,zb,zf],[x1-.4,x1+.4,zb,zf]);
   // 앞마당 · 이어지는 길: 남쪽 주기장 · 서쪽 순환 유도로(엄체호 단지) · 동쪽 소방대 앞 콘크리트
   pave(x+5,26,144,52,concMat(144,52),-.0157);pave(x+5,58,144,12,concMat(144,12),-.0158);pave(337,24,64,16,concMat(64,16),-.0159);

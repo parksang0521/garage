@@ -60,15 +60,27 @@ function fuelTruck(){const g=G(0,0);box(1.0,.35,8,vM.oliveD,0,.85,-.6,g);vCab(g,
   for(const z of[-3,-.5]){const mh=cyl(.32,.32,.12,vX.chrome,14);mh.position.set(0,3.0,z);g.add(mh);}for(const sd of[-1,1])box(.04,.04,4.6,vX.chrome,sd*.6,3.35,-1.75,g);for(const z of[-3.9,-1.75,.4])for(const sd of[-1,1])box(.04,.4,.04,vX.chrome,sd*.6,3.15,z,g);
   const hz=textPlane('1863',.42,.3,'#f07a1a','#111');hz.position.set(0,1.75,-5.36);hz.rotation.y=PI;g.add(hz);vRear(g,-5.35,2.4,.95);return packVeh(g);}
 // 무장 적재차량(MJ-1 '재머') + 폭탄 트레일러
-function loaderVeh(){const g=G(0,0);box(1.5,.7,3.2,vM.yel,0,.75,0,g);box(1.3,.5,1.1,vM.oliveD,0,1.25,-.9,g);box(.5,.08,.5,vM.oliveD,0,1.55,-.9,g);
+// 2026-12-10: AIM-120 암람 (흰 탄체 · 회색 레이돔 · 노랑/갈색 실탄 띠 · 가운데 날개 4장 · 꼬리 조종날개 4장, X자) — 무장 차량 적재용
+function aim120Mesh(){const G=new THREE.Group(),r=.089,wM=M(0xc2c2bc,.45,.15),nM=M(0x8e8f8a,.5,.1),fM=M(0xa8a9a4,.5,.2),yM=M(0xd9b21c,.55,.1),bM=M(0x6a4a2a,.6,.1);
+  const lt=new THREE.LatheGeometry([[0,1.83],[.025,1.8],[.05,1.72],[.072,1.6],[.085,1.47],[r,1.36],[r,-1.82],[.07,-1.85],[0,-1.86]].map(([a,b])=>new THREE.Vector2(a,b)),18);lt.rotateX(PI/2);G.add(new THREE.Mesh(lt,wM));
+  const nl=new THREE.LatheGeometry([[0,1.83],[.025,1.8],[.05,1.72],[.072,1.6],[.085,1.47],[r+.002,1.36]].map(([a,b])=>new THREE.Vector2(a,b)),18);nl.rotateX(PI/2);nl.scale(1.01,1.01,1);G.add(new THREE.Mesh(nl,nM));
+  for(const [z,m] of[[1.2,yM],[1.08,bM],[-.6,yM]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r+.003,r+.003,.05,18,1,true),m);c.rotation.x=PI/2;c.position.z=z;G.add(c);}
+  const fin=(r0,span,zr,cr,ct,sw)=>{const s=new THREE.Shape([new THREE.Vector2(r0,zr),new THREE.Vector2(r0+span,zr-sw),new THREE.Vector2(r0+span,zr-sw-ct),new THREE.Vector2(r0,zr-cr)]);const g=new THREE.ExtrudeGeometry(s,{depth:.008,bevelEnabled:false});g.translate(0,0,-.004);g.rotateX(PI/2);return g;};
+  const wg=fin(r,.16,.25,.42,.1,.3),tg=fin(r,.13,-1.55,.28,.12,.14);for(let i=0;i<4;i++){const h=new THREE.Group();h.rotation.z=PI/4+i*PI/2;h.add(new THREE.Mesh(wg,fM));h.add(new THREE.Mesh(tg,fM));G.add(h);}
+  for(const z of[.55,-.35])box(.03,.03,.12,M(0x3a3c3a,.5,.6),0,r+.015,z,G);return G;}
+function loaderVeh(k){const g=G(0,0);if(k==='msl'){const m=aim120Mesh();m.position.set(0,1.12,3.5);g.add(m);}else{const b=mk84Mesh(true);b.position.set(0,1.29,3.9);g.add(b);}   // 2026-12-10: 장착 차량 팔에 실제 무장 1발box(1.5,.7,3.2,vM.yel,0,.75,0,g);box(1.3,.5,1.1,vM.oliveD,0,1.25,-.9,g);box(.5,.08,.5,vM.oliveD,0,1.55,-.9,g);
   const arm=box(.3,.3,2.4,vM.yel,0,1.0,2.4,g);arm.rotation.x=.1;box(1.1,.12,.7,vM.steel,0,.95,3.5,g);for(const sd of[-1,1])box(.08,.25,.7,vM.steel,sd*.5,1.05,3.5,g);
   vWheel(g,-.7,1.0,.35,.3);vWheel(g,.7,1.0,.35,.3);vWheel(g,-.7,-1.1,.35,.3);vWheel(g,.7,-1.1,.35,.3);box(.08,.08,1,vM.steel,0,.5,-2.1,g);
   for(const sd of[-1,1]){const hc=cyl(.06,.06,1.6,vX.chrome,8);hc.rotation.x=PI/2+.18;hc.position.set(sd*.22,.85,2.0);g.add(hc);box(.04,1.1,.04,vX.dkS,sd*.6,1.95,-.4,g);box(.04,1.1,.04,vX.dkS,sd*.6,1.95,-1.4,g);
     for(let i=0;i<5;i++)box(.02,.2,.3,i%2?vM.yel:vX.seam,sd*.76,.75,1.2-i*.6,g);box(.1,.08,.04,vX.tail,sd*.6,.75,-1.62,g);}
   box(1.24,.05,1.06,vX.dkS,0,2.5,-.9,g);box(.5,.5,.08,vX.seam,0,1.85,-1.4,g);const sw=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,16),vX.seam);sw.position.set(0,1.75,-.55);sw.rotation.x=-.9;g.add(sw);return packVeh(g);}
-function bombTrailer(){const g=G(0,0);box(1.3,.12,3.0,vM.oliveD,0,.55,0,g);box(.08,.08,.9,vM.steel,0,.5,2.0,g);for(const z of[-1,1])for(const sd of[-1,1])vWheel(g,sd*.62,z,.25,.2);
-  for(const sd of[-.33,.33]){const b=cyl(.2,.2,2.3,vM.bomb,14);b.rotation.x=PI/2;b.position.set(sd,.9,0);g.add(b);const n=new THREE.Mesh(new THREE.ConeGeometry(.2,.5,14),vM.bomb);n.rotation.x=PI/2;n.position.set(sd,.9,1.4);g.add(n);
-    for(let k=0;k<4;k++){const f=box(.02,.32,.3,vM.bomb,sd,.9,-1.2,g);f.rotation.z=k*PI/4;}box(.42,.04,.06,vM.yel,sd,.9,.9,g);}for(const sd of[-1,1])box(.1,.08,.04,vX.tail,sd*.55,.55,-1.52,g);return packVeh(g);}
+function bombTrailer(k){const g=G(0,0);box(1.5,.12,3.6,vM.oliveD,0,.55,0,g);box(.08,.08,.9,vM.steel,0,.5,2.3,g);for(const z of[-1.1,1.1])for(const sd of[-1,1])vWheel(g,sd*.68,z,.25,.2);
+  for(const sd of[-1,1])box(.06,.14,3.5,vM.steel,sd*.72,.68,0,g);
+  if(k==='msl'){for(const z of[-1.1,1.1]){box(1.2,.08,.12,vM.steel,0,.66,z,g);for(const sd of[-1,1])box(.06,.75,.08,vM.steel,sd*.56,1.0,z,g);box(1.2,.06,.1,vM.steel,0,1.06,z,g);}   // 미사일 거치대 2단 × 2발 = AIM-120 4발
+    for(const y of[.81,1.2])for(const sd of[-.27,.27]){const m=aim120Mesh();m.position.set(sd,y,0);g.add(m);}}
+  else{for(const z of[-1.2,.9])for(const sd of[-.42,.42]){box(.36,.14,.16,vM.steel,sd,.66,z,g);}   // 폭탄 받침 + GBU-31 JDAM 2발
+    for(const sd of[-.42,.42]){const b=mk84Mesh(true);b.position.set(sd,.9,.3);g.add(b);}}
+  for(const sd of[-1,1])box(.1,.08,.04,vX.tail,sd*.6,.55,-1.82,g);return packVeh(g);}
 // 조종사 수송 승합차
 function crewVan(){const g=G(0,0);box(2.0,1.75,5.0,vM.white,0,1.35,0,g);box(1.96,.6,1.2,vM.white,0,.75,2.9,g);
   const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.75),vM.glass);ws.position.set(0,1.85,2.51);ws.rotation.x=-.35;g.add(ws);

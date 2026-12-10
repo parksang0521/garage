@@ -178,12 +178,13 @@ function stockLine(){return Object.keys(STOCK0).map(t=>`<span style="white-space
 function depAct(){return {txt:`<kbd>E</kbd>탄약고 — ${Object.keys(STOCK0).map(t=>`${WSHORT[t]} ${STOCK[t]}`).join(' · ')}`,run:toggleSit};}
 // 탄약고 → 기체 경로 (무장 차량): 탄약고 앞마당 → 수송기 계류장 서쪽 길 → 평행 유도로 → 기체 출발 경로를 거꾸로
 function depRoute(J,front){const r=lotRoute(J,null,front,[[DEP.x,DEP.fz+4],[DEP.x,DEP.fz+24],[702,62],[702,TWZ]]);return r;}
-function armVeh(route,v,onEnd){const g=loaderVeh(),tr=bombTrailer();g.position.set(route[0][0],0,route[0][1]);tr.position.copy(g.position);const d=dvGo(g,route,v,()=>onEnd&&onEnd(g,tr),{g:tr,off:5.2});d.dep=1;return {g,tr};}
+function armKind(J){const g=J&&J.g,lk=g&&g.userData.lk,a=g&&g.userData.ammo||{};if(lk==="AA"||J.type==="f22")return "msl";const ks=Object.keys(a).filter(t=>a[t]>0);if(ks.some(t=>/^(GBU|MK)/.test(t)))return "bomb";return ks.some(t=>/^AIM/.test(t))?"msl":"bomb";}   // 2026-12-10: 공대공 무장이면 AIM-120을 실은 차량, 폭탄이 있으면 JDAM 차량
+function armVeh(route,v,onEnd,k){const g=loaderVeh(k),tr=bombTrailer(k);g.position.set(route[0][0],0,route[0][1]);tr.position.copy(g.position);const d=dvGo(g,route,v,()=>onEnd&&onEnd(g,tr),{g:tr,off:5.2});d.dep=1;return {g,tr};}
 function armVehHome(g,tr,route,v){const d=dvGo(g,route.slice().reverse(),v,()=>{scene.remove(g);scene.remove(tr);},{g:tr,off:-5.2});d.dep=1;}
 // 출격 준비: 기체마다 무장 차량이 탄약고에서 출발 → 기수 옆 도착 → (장착 끝나면) 탄약고로 복귀
 function prepConvoy(F){F.armN=0;if(F.trans||F.ac==='kc330'||F.alert)return;F.armV=[];
   F.jets.forEach((J,k)=>{const big=BOMBER_T.has(J.type),nz=(NOSE[J.type]||10)+(big?9:7),fr=loc(J,big?-10:-5,nz),rt=depRoute(J,fr);if(!rt)return;F.armN++;
-    setTimeout(()=>{if(!FLIGHTS.includes(F)){F.armN--;return;}let L=0;for(let q=1;q<rt.length;q++)L+=Math.hypot(rt[q][0]-rt[q-1][0],rt[q][1]-rt[q-1][1]);const V=armVeh(rt,Math.max(14,Math.min(34,L/70)),()=>{F.armN--;});V.rt=rt;F.armV.push(V);},k*5000);});   // 먼 주기장(폭격기 · 남쪽)은 외곽 도로를 빠르게 달려 70초 안팎에 도착
+    setTimeout(()=>{if(!FLIGHTS.includes(F)){F.armN--;return;}let L=0;for(let q=1;q<rt.length;q++)L+=Math.hypot(rt[q][0]-rt[q-1][0],rt[q][1]-rt[q-1][1]);const V=armVeh(rt,Math.max(14,Math.min(34,L/70)),()=>{F.armN--;},armKind(J));V.rt=rt;F.armV.push(V);},k*5000);});   // 먼 주기장(폭격기 · 남쪽)은 외곽 도로를 빠르게 달려 70초 안팎에 도착
   if(F.armN)setTimeout(()=>radio('탄약정비중대',`${F.cs} 편대 무장 ${loadName(F.ac,F.jets[0].g.userData.lk).split(' (')[0]} — 탄약고에서 출고, 무장 차량 이동 중.`),2500);}
 function prepConvoyHome(F){(F.armV||[]).forEach(V=>armVehHome(V.g,V.tr,V.rt,14));F.armV=[];}
 
@@ -194,8 +195,9 @@ const pkgTxt=p=>Object.keys(p).map(t=>`${WSHORT[t]} ${p[t]}`).join(' · ');
 function supLoaded(F){if(!F.dest||!F.dest.sup)return;F.sup=F.dest.sup;radio('수송 통제',`${F.cs} 편대 탄약 보급품 적재 완료 — ${pkgTxt(SUP_PKG[F.sup])} (기당). 기지 탄약고로 수송.`);}
 function supUnload(F){if(!F.sup)return;const pk=SUP_PKG[F.sup];F.sup=null;
   F.jets.forEach((J,k)=>{const tail=loc(J,4,-(NOSE[J.type]||26)-14),rt=lotRoute(J,null,tail,[[DEP.x,DEP.fz+4],[DEP.x,DEP.fz+24],[702,62],[702,TWZ]])||[[DEP.x,DEP.fz+4],[DEP.x,DEP.fz+24],tail];
-    setTimeout(()=>{radio('탄약정비중대',`${J.cs} 화물 하역 — 무장 차량으로 탄약고 이송 시작.`);armVeh(rt,14,(g,tr)=>{setTimeout(()=>{const d=dvGo(g,rt.slice().reverse(),14,()=>{scene.remove(g);scene.remove(tr);stkAdd(pk);stkSave();
-      radio('탄약정비중대',`보급품 입고 완료 — ${pkgTxt(pk)}. 현재 재고: ${Object.keys(pk).map(t=>`${WSHORT[t]} ${STOCK[t]}`).join(' · ')}.`);toast('🧨 탄약고 보급 입고: '+pkgTxt(pk));},{g:tr,off:-5.2});d.dep=1;},30000);});},20000+k*8000);});}
+    setTimeout(()=>{radio('탄약정비중대',`${J.cs} 화물 하역 — 무장 차량으로 탄약고 이송 시작.`);const C=C17S.find(c=>c.J===J);if(C&&!J.act)C.dT=1;   // 2026-12-10: 하역하는 동안 C-17 뒷문(램프 · 화물문) 열림
+      armVeh(rt,14,(g,tr)=>{setTimeout(()=>{if(C&&!J.act)C.dT=0;const d=dvGo(g,rt.slice().reverse(),14,()=>{scene.remove(g);scene.remove(tr);stkAdd(pk);stkSave();
+      radio('탄약정비중대',`보급품 입고 완료 — ${pkgTxt(pk)}. 현재 재고: ${Object.keys(pk).map(t=>`${WSHORT[t]} ${STOCK[t]}`).join(' · ')}.`);toast('🧨 탄약고 보급 입고: '+pkgTxt(pk));},{g:tr,off:-5.2});d.dep=1;},30000);},pk===SUP_PKG.msl?'msl':'bomb');},20000+k*8000);});}
 
 /* ---- 게임 시작 때: 격납고 · 엄체호 1/3 정도 문 열어 두기 · 알러트기 실탄 ---- */
 function armInit(){UNITS.filter(u=>u.type==='b52').forEach(u=>b52Pylons(u.J.g));const sh=SHELTERS.filter(S=>!S.own&&S.leaves),bh=BH.slice();
@@ -372,5 +374,5 @@ function b52Pylons(g){if(g.userData.b52p)return;g.userData.b52p=1;const pm=M(0x2
     P.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});}}
 function b52Ext(g,on){for(let i=g.children.length-1;i>0;i--)if(g.children[i].userData.ext)g.remove(g.children[i]);if(!on)return;
   for(const sd of[-1,1])for(const zz of[9.6,5.6]){const x=sd*4.0;
-    const add=(dx,yt,rz)=>{const m=hangW(g,'GBU31',x+dx,yt,zz,{rz});if(m){m.userData.wt='GBU31';m.userData.ag=true;m.userData.ext=1;}};
-    add(0,2.58,0);add(-.42,2.66,.5);add(.42,2.66,-.5);}}
+    const add=(dx,ya,rz)=>{const m=hangW(g,'GBU31',x+dx,3,zz,{rz});if(m){m.position.x=x+dx;m.position.y=ya;m.userData.wt='GBU31';m.userData.ag=true;m.userData.ext=1;}};
+    add(0,2.27,0);add(-.5,2.62,-.85);add(.5,2.62,.85);}}   // 2026-12-10: 실제 B-52 HSAB처럼 삼각 배치 — 가운데 1발은 빔 바로 아래, 양옆 2발은 더 높이 빔 옆구리에 비스듬히(고리가 빔 쪽)

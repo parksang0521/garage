@@ -54,7 +54,7 @@ function svcTick(dt){for(let i=SVCJ.length-1;i>=0;i--){const J=SVCJ[i],S=J.svc;i
       dvGo(g,S.route,S.fs,()=>{if(J.svc!==S){fvHome(S);return;}S.ph='fuel';S.t=0;svcCrew(J,S,[[S.big?5:2.6,S.big?6:3]]);});}
     else if(S.ph==='fuel'&&S.t>(S.big?40:26)){S.ph='fuelOut';S.t=0;svcDrop(S);const nx=()=>{if(J.svc!==S||S.ph!=='fuelOut')return;if(S.arm){S.ph='armGo';S.t=0;}else{S.ph='close';S.t=0;}};if(S.lot){S.nxT=nx;fvHome(S);}else fvHome(S,nx);}
     else if(S.ph==='fuelOut'&&S.nxT&&S.t>14){const f=S.nxT;S.nxT=null;f();}
-    else if(S.ph==='armGo'&&!S.av){const g=loaderVeh(),tr=bombTrailer(),rt=depRoute(J,loc(J,-sx,nz))||svcRoute(J,loc(J,-sx,nz));S.aroute=rt;g.position.set(rt[0][0],0,rt[0][1]);tr.position.copy(g.position);S.av=g;S.at=tr;   // 무장 차량은 탄약고에서 출발
+    else if(S.ph==='armGo'&&!S.av){const ak=armKind(J),g=loaderVeh(ak),tr=bombTrailer(ak),rt=depRoute(J,loc(J,-sx,nz))||svcRoute(J,loc(J,-sx,nz));S.aroute=rt;g.position.set(rt[0][0],0,rt[0][1]);tr.position.copy(g.position);S.av=g;S.at=tr;   // 무장 차량은 탄약고에서 출발
       dvGo(g,rt,14,()=>{S.ph='arm';S.t=0;svcCrew(J,S,S.big?[[4.5,-1],[-4.5,-1]]:[[3.4,.4],[-3.4,.4]]);},{g:tr,off:5.2}).dep=1;}
     else if(S.ph==='arm'&&S.t>(S.big?40:26)){S.ph='armOut';S.t=0;svcDrop(S);svcArm(J,S);const g=S.av,tr=S.at;dvGo(g,S.aroute.slice().reverse(),14,()=>{scene.remove(g);scene.remove(tr);},{g:tr,off:-5.2}).dep=1;S.av=S.at=null;S.ph='close';S.t=0;}
     else if(S.ph==='close'&&S.t>.2&&!S.cl){S.cl=1;spClose(J.home);}
