@@ -106,7 +106,7 @@ function crewAt(J,list){const ty=J.type,K=TRANS_T.has(ty)?'tr':ty==='b2'?'b2':BO
 function prepExtra(F,J){crewAt(J,F.tmpP);}
 function postCrew(J,S){S.M=[];crewAt(J,S.M);}
 // 걸어 다닐 수 있는 곳: 담장 안 (담장에서 1.5m 떨어진 곳까지) + 정문 밖 진입로
-function inBase(x,z){if(Math.abs(x-GATE.x)<8&&z>GATE.z-2&&z<1035)return true;if(z>GATE.z-1.5)return false;let c=false;const P=PERIM;
+function inBase(x,z){if(inArty(x,z))return true;if(Math.abs(x-GATE.x)<8&&z>GATE.z-2&&z<1035)return true;if(z>GATE.z-1.5)return false;let c=false;const P=PERIM;
   for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}
   if(!c)return false;for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));if(Math.hypot(x-ax-dx*t,z-az-dz*t)<1.5)return false;}return true;}
 // 2026-12-10: 지도 손질 (사령관 표시) — 엄체호07 둘레 콘크리트 띠를 잔디로 · 남북 연결 유도로가 본부 앞 콘크리트 띠(z 38~50)에서 끊기던 곳을 아스팔트로 (07 회전(rot07) 뒤에 만들어 월드 좌표 그대로)
