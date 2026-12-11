@@ -19,7 +19,7 @@ const seg=(g,w,t,mat,x,y1,z1,y2,z2)=>{const L=Math.hypot(y2-y1,z2-z1),b=box(w,t,
 const cy=(g,a,b,h,mat,x,y,z,rx,rz,s=14)=>{const c=cyl(a,b,h,mat,s);c.position.set(x,y,z);if(rx)c.rotation.x=rx;if(rz)c.rotation.z=rz;g.add(c);return c;};
 
 // ---- K9 천둥 155mm 자주포: 궤도(보기륜 6쌍 · 앞 기동륜 · 뒤 유동륜) · 경사진 앞 장갑 · 길고 각진 포탑 · 52구경장 포신(배연기 · 다공식 포구 제퇴기)
-function k9Mesh(){const g=new THREE.Group();
+function k9Mesh(){let g=new THREE.Group();
   for(const sd of[-1,1]){const X=sd*1.42;
     for(let i=0;i<6;i++){const z=-2.5+i*1.0;cy(g,.34,.34,.5,vehM,X,.36,z,0,PI/2,16);cy(g,.15,.15,.52,D,X,.36,z,0,PI/2,10);cy(g,.345,.345,.12,rubM,X+sd*.2,.36,z,0,PI/2,16);}
     cy(g,.33,.33,.5,D,X,.8,3.05,0,PI/2,12);cy(g,.37,.37,.16,D,X,.8,3.05,0,PI/2,10);cy(g,.3,.3,.48,vehM,X,.62,-3.25,0,PI/2,14);
@@ -35,6 +35,7 @@ function k9Mesh(){const g=new THREE.Group();
   seg(g,2.6,.14,vehM,0,.5,3.25,1.25,3.95);seg(g,3.42,.14,vehM,0,1.25,3.95,1.9,2.9);box(3.42,.3,.4,vehM,0,1.4,3.3,g);
   cy(g,.38,.38,.08,vehM,-.85,1.98,2.55);for(let i=0;i<3;i++)box(.18,.12,.1,M(0x1a2632,.15,.7),-.85+(i-1)*.22,2.02,2.95,g);
   box(.08,.08,1.3,D,-.35,1.95,2.6,g).rotation.y=.35;box(.08,.08,1.3,D,.35,1.95,2.6,g).rotation.y=-.35;
+  const body=packVeh(g);g=new THREE.Group();
   box(3.3,1.3,4.6,vehM,0,2.525,-1.35,g);seg(g,3.1,.3,vehM,0,2.35,1.05,3.05,.75);box(3.3,.6,.6,vehM,0,2.15,1.1,g);
   box(3.1,.12,4.3,vehM,0,3.22,-1.45,g);
   for(const sd of[-1,1]){box(.35,.75,2.6,vehM,sd*1.83,2.45,-1.3,g);box(.37,.04,2.62,D,sd*1.83,2.55,-1.3,g);
@@ -45,16 +46,18 @@ function k9Mesh(){const g=new THREE.Group();
   box(.18,.24,.85,D,-.9,3.85,-.35,g);cy(g,.035,.04,1.3,D,-.9,3.88,.6,PI/2,0,6);box(.22,.2,.3,M(0x3d4a2a,.8,.1),-.68,3.78,-.4,g);box(.5,.4,.04,D,-.9,3.9,.15,g);
   cy(g,.4,.4,.08,vehM,.85,3.3,-1.2);box(.35,.22,.35,D,.85,3.42,-.3,g);box(.25,.18,.2,M(0x1a2632,.15,.7),.85,3.42,-.13,g);
   for(const ax of[-1.3,1.3]){const an=cy(g,.012,.02,3.2,D,ax,4.85,-3.3,0,0,5);an.rotation.x=-.12;}
-  box(1.45,1.1,.55,vehM,0,2.45,1.6,g);box(.95,.85,.9,vehM,0,2.45,2.1,g);
-  const gun=new THREE.Group();gun.position.set(0,2.45,1.6);gun.rotation.x=-.015;g.add(gun);
-  cy(gun,.28,.28,1.9,vehM,0,0,1.4,PI/2,0,18);cy(gun,.31,.31,.12,D,0,0,.5,PI/2,0,18);
-  cy(gun,.14,.175,6.4,vehM,0,0,5.55,PI/2,0,18);cy(gun,.23,.23,1.0,vehM,0,0,4.3,PI/2,0,18);cy(gun,.165,.23,.3,vehM,0,0,4.95,PI/2,0,18);cy(gun,.23,.165,.3,vehM,0,0,3.65,PI/2,0,18);
-  cy(gun,.19,.19,1.15,D,0,0,9.3,PI/2,0,16);for(let i=0;i<6;i++)cy(gun,.225,.225,.1,vehM,0,0,8.82+i*.19,PI/2,0,16);cy(gun,.24,.24,.12,vehM,0,0,8.72,PI/2,0,16);
-  cy(gun,.13,.13,.02,blkM,0,0,9.89,PI/2,0,14);
-  return packVeh(g);}
+  const tur=packVeh(g),gun=new THREE.Group(),brl=new THREE.Group();
+  box(1.45,1.1,.55,vehM,0,0,0,gun);box(.95,.85,.9,vehM,0,0,.5,gun);cy(gun,.28,.28,1.9,vehM,0,0,1.4,PI/2,0,18);cy(gun,.31,.31,.12,D,0,0,.5,PI/2,0,18);
+  cy(brl,.14,.175,6.4,vehM,0,0,5.55,PI/2,0,18);cy(brl,.23,.23,1.0,vehM,0,0,4.3,PI/2,0,18);cy(brl,.165,.23,.3,vehM,0,0,4.95,PI/2,0,18);cy(brl,.23,.165,.3,vehM,0,0,3.65,PI/2,0,18);
+  cy(brl,.19,.19,1.15,D,0,0,9.3,PI/2,0,16);for(let i=0;i<6;i++)cy(brl,.225,.225,.1,vehM,0,0,8.82+i*.19,PI/2,0,16);cy(brl,.24,.24,.12,vehM,0,0,8.72,PI/2,0,16);
+  cy(brl,.13,.13,.02,blkM,0,0,9.89,PI/2,0,14);
+  // 움직이는 부품은 따로 묶음: 포탑(tp, 링 중심 z -1 에서 회전) → 포(gun, 고각) → 포신(brl, 주퇴)
+  packVeh(gun);packVeh(brl);gun.add(brl);gun.position.set(0,2.45,1.6);gun.rotation.x=-.015;tur.add(gun);
+  const tp=new THREE.Group();tp.position.z=-1;tur.position.z=1;tp.add(tur);body.add(tp);tp.name='tp';gun.name='gun';brl.name='brl';
+  return body;}
 
 // ---- 천무 다련장(K239): 8×8 차륜 · 방탄 캡(경사진 앞유리 2장 · V자 그릴) · 장비실 · 회전 발사대 · 발사관 6개씩 든 포드 2개
-function chunMesh(ready){const g=new THREE.Group();
+function chunMesh(){const g=new THREE.Group();
   for(const z of[3.3,1.85,-1.55,-3.0]){vWheel(g,-1.08,z,.6,.45);vWheel(g,1.08,z,.6,.45);}
   for(const sd of[-1,1]){vFender(g,sd*1.08,2.58,.6,.5,vehM);vFender(g,sd*1.08,-2.28,.6,.5,vehM);
     box(.5,.55,1.1,vehM,sd*1.12,1.35,.15,g);box(.52,.04,1.12,D,sd*1.12,1.45,.15,g);
@@ -75,15 +78,15 @@ function chunMesh(ready){const g=new THREE.Group();
   box(2.45,2.0,1.5,vehM,0,2.2,1.35,g);for(let i=0;i<4;i++)box(2.47,.04,.04,D,0,1.6+i*.4,1.35,g);
   box(2.5,.35,5.2,vehM,0,1.5,-2.0,g);vRear(g,-4.62,2.5,1.15);
   cy(g,1.0,1.1,.5,D,0,1.93,-2.4,0,0,18);
-  const L=new THREE.Group();L.position.set(0,2.18,-2.4);g.add(L);box(2.3,.35,3.6,D,0,.17,-.2,L);
-  const P=new THREE.Group();P.position.set(0,.35,-2.1);L.add(P);
+  packVeh(g);const L=new THREE.Group();box(2.3,.35,3.6,D,0,.17,-.2,L);packVeh(L);L.position.set(0,2.18,-2.4);g.add(L);
+  const P=new THREE.Group();
   box(2.6,1.55,4.3,vehM,0,.775,2.15,P);box(.06,1.57,4.32,D,0,.775,2.15,P);
   for(const z of[.4,2.15,3.9]){box(2.64,.06,.08,D,0,1.56,z,P);box(2.64,.06,.08,D,0,.0,z,P);for(const sd of[-1,1])box(.04,1.56,.08,D,sd*1.31,.775,z,P);}
   const capM=M(0xd2c7a0,.8,0,{map:vehT});box(2.56,1.5,.06,D,0,.775,4.3,P);
   for(const pd of[-1,1])for(let c=0;c<3;c++)for(let r=0;r<2;r++){const cx=pd*.65+(c-1)*.39,yy=.45+r*.62;
     cy(P,.17,.17,.06,capM,cx,yy,4.34,PI/2,0,14);box(.3,.035,.02,D,cx,yy,4.38,P);box(.035,.3,.02,D,cx,yy,4.38,P);}
-  if(ready){L.rotation.y=PI;P.rotation.x=-.8;}
-  return packVeh(g);}
+  packVeh(P);P.position.set(0,.35,-2.1);L.add(P);L.name='L';P.name='P';
+  return g;}
 
 // ---- 자주포 진지 (사진처럼): 흙으로 덮은 콘크리트 굴 — 앞면은 사다리꼴 위장 도색 벽 · 위 차양 · 양옆 계단 · 철제 환기문 2개, 안은 콘크리트, 앞뒤로 뚫림
 const conT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#9d9a90';g.fillRect(0,0,w,h);speck(g,w,h,6000,.12);g.fillStyle='rgba(60,58,50,.15)';for(let i=0;i<12;i++)g.fillRect(rnd()*w,0,3+rnd()*6,h*rnd());},[1,1]);
@@ -109,31 +112,52 @@ function bunkerMesh(){const g=new THREE.Group(),S=new THREE.Shape();
   box(1.2,.5,.6,M(0x161c0e,.85,0),-2.4,.35,-6.2,g);box(1.2,.5,.6,M(0x161c0e,.85,0),-2.4,.85,-6.2,g);
   return packVeh(g);}
 
-// ---- 천무 방벽: ㄷ자 흙 둑(사다리꼴 단면), 앞(남쪽)이 트임
+// ---- 천무 방벽: ㄷ자 흙 둑(사다리꼴 단면) — 앞(북쪽, 차량 앞)과 양옆을 막고 뒤(남쪽)가 트임. 콘크리트 바닥 포함 한 덩어리
 const bermGeo=len=>{const S=new THREE.Shape();[[-2.6,0],[2.6,0],[.7,3.3],[-.7,3.3]].forEach(([x,y],i)=>i?S.lineTo(x,y):S.moveTo(x,y));const e=new THREE.ExtrudeGeometry(S,{depth:len,bevelEnabled:false});e.translate(0,0,-len/2);return e;};
-const bSide=bermGeo(17),bBack=bermGeo(18.5);
+const bermT=(()=>{const g=new THREE.Group(),bs=bermGeo(17),bb=bermGeo(18.5);for(const sd of[-1,1]){const m=new THREE.Mesh(bs,earthM);m.position.x=sd*6.6;g.add(m);}
+  const f=new THREE.Mesh(bb,earthM);f.rotation.y=PI/2;f.position.z=10.2;g.add(f);box(9,.1,18,conM,0,.05,-.5,g);g.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true;});return g;})();
 
-const k9T=k9Mesh(),bkT=bunkerMesh(),chT=chunMesh(false),chR=chunMesh(true);
+const k9T=k9Mesh(),bkT=bunkerMesh(),chT=chunMesh();
 const place=(tpl,x,z,ry)=>{const o=tpl.clone();o.position.set(x,0,z);o.rotation.y=ry;scene.add(o);return o;};
-// 포대 4개 × 5문: 북쪽 줄 A·B, 남쪽 줄 C·D. 진지는 북쪽(적)을 향하고, 가운데가 조금 앞으로 나온 활 모양
-const BAT=[[-420,-150],[-110,-150],[-420,60],[-110,60]];ARTY.k9=[];
-BAT.forEach(([bx,bz],b)=>{for(let j=0;j<5;j++){const x=AX+bx+(j-2)*50,z=AZ+bz+Math.abs(j-2)*7;place(bkT,x,z,PI);ARTY.k9.push(place(k9T,x,z-.5,PI));
-  extBoxes.push([x-13,x-3.2,z-8,z+8],[x+3.2,x+13,z-8,z+8],[x-1.8,x+1.8,z-4.6,z+3.5],[x-10,x-9.6,z-10.7,z-10.3]);
-  for(const sd of[-1,1]){const tr=new THREE.Mesh(new THREE.ConeGeometry(1.2+rnd()*.5,3.4+rnd()*1.2,7),M(0x16240f,.95,0));tr.position.set(x+sd*(2+rnd()*3),8.2+1.8,z+(rnd()-.5)*8);tr.castShadow=true;scene.add(tr);}}});
-// 천무 8대: 동쪽 방벽 안, 뒤로 들어가 앞(남쪽)을 보고 섬. 2대는 발사대를 돌려 북쪽으로 세운 사격 준비 자세
-ARTY.ch=[];for(let i=0;i<8;i++){const x=AX+265+i*50,z=AZ-40;
-  for(const sd of[-1,1]){const m=new THREE.Mesh(bSide,earthM);m.position.set(x+sd*6.6,0,z);m.castShadow=m.receiveShadow=true;scene.add(m);extBoxes.push([x+sd*6.6-2.6,x+sd*6.6+2.6,z-8.5,z+8.5]);}
-  const bk=new THREE.Mesh(bBack,earthM);bk.rotation.y=PI/2;bk.position.set(x,0,z-10.2);bk.castShadow=bk.receiveShadow=true;scene.add(bk);extBoxes.push([x-9.2,x+9.2,z-12.8,z-7.6]);
-  box(9,.1,18,conM,x,.05,z+.5);ARTY.ch.push(place(i===2||i===5?chR:chT,x,z,0));extBoxes.push([x-1.35,x+1.35,z-4.8,z+4.95]);}
+// 차량 기준(앞 = +z) 좌표 → 월드 좌표
+const lw=(x,z,ry,lx,lz)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)];
+// 돌려 놓은 사각형 충돌: 3m 안팎 칸으로 나눠 작은 상자들로 막음
+const blkR=(x,z,ry,lx0,lx1,lz0,lz1)=>{const nx=Math.max(1,Math.ceil((lx1-lx0)/3.2)),nz=Math.max(1,Math.ceil((lz1-lz0)/3.2)),hx=(lx1-lx0)/nx/2,hz=(lz1-lz0)/nz/2,h=Math.max(hx,hz)*.9+.15;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const [wx,wz]=lw(x,z,ry,lx0+(i*2+1)*hx,lz0+(j*2+1)*hz);extBoxes.push([wx-h,wx+h,wz-h,wz+h]);}};
+// 포대 4개 × 5문 — 실제 진지처럼 줄 맞추지 않고 지형 따라 흩어 놓음 (포대 중심 기준 [동서, 남북, 방향 틀어짐])
+const BAT=[[-470,-140,[[-110,10,.18],[-58,-30,.05],[-5,5,-.1],[52,-25,.12],[104,15,-.2]]],
+  [-170,-175,[[-100,-15,-.05],[-45,20,.15],[5,-20,0],[60,8,-.18],[110,-30,.1]]],
+  [-440,55,[[-105,-20,.08],[-50,25,-.12],[0,-10,.22],[55,30,0],[100,-25,-.1]]],
+  [-110,45,[[-95,30,-.15],[-40,-15,.1],[15,25,-.05],[65,-20,.2],[115,10,-.08]]]];
+ARTY.k9=[];ARTY.V=[];ARTY.U=[];ARTY.lbl=[];const LANE=[];
+BAT.forEach(([bx,bz,G],b)=>{const U={k:'k9',nm:`K9 ${b+1}포대`,v:[],st:'idle'};ARTY.U.push(U);let lz=-1e9,mn=1e9,mx=-1e9;
+  for(const [dx,dz,dr] of G){const x=AX+bx+dx,z=AZ+bz+dz,ry=PI+dr;place(bkT,x,z,ry);
+    const o=place(k9T,...lw(x,z,ry,0,.5),ry);ARTY.k9.push(o);
+    const V={k:'k9',o,tp:o.getObjectByName('tp'),gun:o.getObjectByName('gun'),brl:o.getObjectByName('brl'),x,z,ry,out:0,outT:0,yaw:0,el:.015,yawT:0,elT:.015,rec:9,ammo:48,q:[],u:U,eb:[0,0,0,0],ex:0};
+    U.v.push(V);ARTY.V.push(V);extBoxes.push(V.eb);
+    blkR(x,z,ry,3.4,13,-8,8);blkR(x,z,ry,-13,-3.4,-8,8);
+    for(const sd of[-1,1]){const tr=new THREE.Mesh(new THREE.ConeGeometry(1.2+rnd()*.5,3.4+rnd()*1.2,7),M(0x16240f,.95,0)),[tx,tz]=lw(x,z,ry,sd*(2+rnd()*3),(rnd()-.5)*8);tr.position.set(tx,10,tz);tr.castShadow=true;scene.add(tr);}
+    const [rx,rz]=lw(x,z,ry,0,-9);LANE.push([b,rx,rz]);lz=Math.max(lz,rz);mn=Math.min(mn,rx);mx=Math.max(mx,rx);}
+  U.lane=[lz+14,mn,mx];ARTY.lbl.push([U.nm,AX+bx,AZ+bz-48]);});
+// 천무 8대: 동쪽에 흩어진 ㄷ자 방벽 안, 차량과 발사대 모두 북쪽(적)을 향함. 2대씩 소대
+const CHP=[[270,-150,.15],[340,-205,-.1],[395,-115,.05],[465,-185,.2],[505,-80,-.12],[580,-165,.1],[610,-30,-.2],[440,30,.08]];ARTY.ch=[];
+CHP.forEach(([dx,dz,dr],i)=>{const x=AX+dx,z=AZ+dz,ry=PI+dr;if(i%2===0)ARTY.U.push({k:'ch',nm:`천무 ${i/2+1}소대`,v:[],st:'idle'});const U=ARTY.U[ARTY.U.length-1];
+  place(bermT,x,z,ry);blkR(x,z,ry,4,9.2,-8.5,8.5);blkR(x,z,ry,-9.2,-4,-8.5,8.5);blkR(x,z,ry,-9.2,9.2,7.6,12.8);
+  const o=place(chT,x,z,ry);ARTY.ch.push(o);const V={k:'ch',o,L:o.getObjectByName('L'),P:o.getObjectByName('P'),x,z,ry,yaw:0,el:0,yawT:0,elT:0,ammo:12,q:[],u:U,tube:0};
+  U.v.push(V);ARTY.V.push(V);extBoxes.push([x-1.5,x+1.5,z-5,z+5]);const [rx,rz]=lw(x,z,ry,0,-10);LANE.push([9,rx,rz]);});
+ARTY.lbl.push(['천무 포대',AX+440,AZ-235]);
 
-// 바닥 · 길: 부대 터(흙 섞인 풀밭) · 자갈길(본 도로 · 포대 뒤 길 · 정문 길)
+// 바닥 · 길: 부대 터(흙 섞인 풀밭) · 자갈길(본 도로 · 정문 길 · 포대마다 굽은 연결로 · 진지마다 뒤로 난 길)
 {const gT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#5b6640';g.fillRect(0,0,w,h);const C=['#6b7148','#4d5934','#7d7652','#525f37'];for(let i=0;i<2500;i++){g.fillStyle=C[i%4];g.fillRect(rnd()*w,rnd()*h,3+rnd()*14,2+rnd()*8);}speck(g,w,h,8000,.12);},[40,20]);
   const W=ARTY.x1-ARTY.x0+80,H=ARTY.z1-ARTY.z0+80,gp=new THREE.Mesh(new THREE.PlaneGeometry(W,H),M(0xb4b4ac,1,0,{map:gT}));gp.rotation.x=-PI/2;gp.position.set(AX+(ARTY.x0+ARTY.x1)/2,.02,AZ+(ARTY.z0+ARTY.z1)/2);gp.receiveShadow=true;scene.add(gp);
   const rT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8c8574';g.fillRect(0,0,w,h);speck(g,w,h,9000,.25);g.fillStyle='rgba(70,62,48,.25)';g.fillRect(w*.22,0,w*.14,h);g.fillRect(w*.64,0,w*.14,h);},[1,1]);
-  const road=(x0,z0,x1,z1,wd)=>{const L=Math.hypot(x1-x0,z1-z0),t=rT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,L/wd/1.5);
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(wd,L),M(0xc8c8c0,1,0,{map:t}));m.rotation.set(-PI/2,0,Math.atan2(x1-x0,z1-z0)+PI);m.position.set(AX+(x0+x1)/2,.06,AZ+(z0+z1)/2);m.receiveShadow=true;scene.add(m);};
-  road(-600,190,660,190,9);road(20,190,20,ARTY.z1+300,8);road(-420,190,-420,-118,7);road(-110,190,-110,-118,7);road(440,190,440,-22,7);
-  for(const [bx,bz] of BAT)road(bx-135,bz+24,bx+135,bz+24,7);road(240,-20,640,-20,8);}
+  const road=(x0,z0,x1,z1,wd)=>{const L=Math.hypot(x1-x0,z1-z0)+wd*.6,t=rT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,L/wd/1.5);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(wd,L),M(0xc8c8c0,1,0,{map:t}));m.rotation.set(-PI/2,0,Math.atan2(x1-x0,z1-z0)+PI);m.position.set((x0+x1)/2,.06,(z0+z1)/2);m.receiveShadow=true;scene.add(m);};
+  const A=(x,z)=>[AX+x,AZ+z];
+  road(...A(-600,190),...A(660,190),9);road(...A(20,190),...A(20,ARTY.z1+300),8);
+  ARTY.U.filter(U=>U.k==='k9').forEach((U,b)=>{const [lz,mn,mx]=U.lane,lk=[-600,-270,-440,-110][b]+AX;road(Math.min(mn,lk)-4,lz,Math.max(mx,lk)+4,lz,6);road(lk,lz,lk,AZ+190,7);});
+  const cz=AZ+120;road(AX+262,cz,AX+622,cz,7);road(AX+262,cz,AX+262,AZ+190,7);road(AX+622,cz,AX+622,AZ+190,7);
+  for(const [b,rx,rz] of LANE)road(rx,rz,rx,b<9?ARTY.U[b].lane[0]:cz,5);}
 
 // 대대 본부 · 생활관 · 정비반 · 태극기 · 철조망 울타리 · 정문
 bldg(AX+20,AZ+240,44,16,2,PI,'제○○포병대대 본부',0xd2cbb8);bldg(AX-90,AZ+250,50,14,3,PI,'생활관 1동',0xcfc6b2);bldg(AX+135,AZ+250,50,14,3,PI,'생활관 2동',0xcfc6b2);
@@ -150,8 +174,8 @@ for(let i=0;i<4;i++){const t=armyTruck();t.position.set(AX+300+i*7,0,AZ+222);t.r
   for(const sd of[-1,1]){box(1,3.5,1,conM,AX+20+sd*13,1.75,AZ+z1);box(2.4,2.6,2.4,M(0xd8d2c0,.8,0),AX+20+sd*16,1.3,AZ+z1+4);}
   const bar=box(11,.12,.12,M(0xc0221a,.5,.1),AX+14,1.1,AZ+z1);bar.rotation.z=.9;
   mkPerson(AX+5,AZ+z1+3,PI,{uni:armyM,helm:pM.helm,rifle:true,mode:'idle'});mkPerson(AX+35,AZ+z1+3,PI,{uni:armyM,helm:pM.helm,rifle:true,mode:'idle'});}
-for(let b=0;b<4;b++){const [bx,bz]=BAT[b];mkPerson(AX+bx-30,AZ+bz+16,0,{uni:armyM,helm:pM.helm,mode:'talk'});mkPerson(AX+bx-29,AZ+bz+17.2,PI,{uni:armyM,helm:pM.helm,mode:'talk'});
-  mkPerson(AX+bx+52,AZ+bz-14,PI,{uni:armyM,helm:pM.helm,rifle:true,mode:'idle'});}
+ARTY.U.filter(U=>U.k==='k9').forEach(U=>{const [lz,mn,mx]=U.lane,cx=(mn+mx)/2;mkPerson(cx-30,lz+5,0,{uni:armyM,helm:pM.helm,mode:'talk'});mkPerson(cx-29,lz+6.2,PI,{uni:armyM,helm:pM.helm,mode:'talk'});
+  mkPerson(mx+8,lz-4,PI,{uni:armyM,helm:pM.helm,rifle:true,mode:'idle'});});
 
 // 주변 산 · 숲 (사진처럼 뒤로 산줄기, 부대 둘레는 소나무 숲)
 {const hm=M(0x3c4a2c,1,0,{flatShading:true}),cx=AX+30,cz=AZ+40;
@@ -164,4 +188,198 @@ for(let b=0;b<4;b++){const [bx,bz]=BAT[b];mkPerson(AX+bx-30,AZ+bz+16,0,{uni:army
   const pg=mergeGeos([[2.4,3.6,3.0],[1.9,3.2,4.6],[1.3,2.6,6.0]].map(([r,h,y])=>{const c=new THREE.ConeGeometry(r,h,8);c.translate(0,y,0);return c;}));
   const pm=inst(pg,M(0xffffff,.95,0),T,true),tc=new THREE.Color();T.forEach((_,i)=>{tc.setHSL(.27+rnd()*.06,.38+rnd()*.1,.1+rnd()*.06);pm.setColorAt(i,tc);});pm.instanceColor.needsUpdate=true;
   inst(new THREE.CylinderGeometry(.18,.28,2.4,6),M(0x3a2e20,.9,0),T.map(t=>[t[0],1.2*t[4],t[2],0,t[4]]),false);}
+
+/* ---------- 포병 사격 지휘 (💥 포병 창 · B키) ----------
+   부대(K9 포대 4개 · 천무 소대 4개)를 고르고 → 북쪽 적 진지(캠페인 적 기지)를 표적으로 → 사격 준비(방열) → 사격.
+   K9: 진지에서 앞으로 나와 포탑을 돌리고 포신을 올린 뒤 쏨(포구 섬광 · 주퇴 · 연기). 천무: 발사대를 돌려 세우고 로켓을 연속 발사.
+   탄은 포물선으로 날아가 표적에 떨어지고, 맞으면 적 기지 전력이 깎임(캠페인 저장에 반영) */
+const AMMO={he:{n:'고폭탄',k:'k9',r:30000,d:1,sg:25},bb:{n:'사거리 연장탄',k:'k9',r:40000,d:1,sg:35},smk:{n:'연막탄',k:'k9',r:25000,d:0,sg:30},
+  g239:{n:'239mm 유도탄',k:'ch',r:80000,d:3,sg:8},u230:{n:'230mm 무유도탄',k:'ch',r:36000,d:2,sg:65}};
+const UI={sel:new Set([0]),tgt:null,ak:'he',ac:'g239',n:3,mode:'vol',more:false};
+const ST={idle:'진지 대기',prep:'방열 중',ready:'사격 준비 끝',fire:'사격 중',ret:'진지 복귀 중',sup:'탄약 재보급 중'};
+ARTY.T=0;ARTY.P=[];ARTY.MS=[];ARTY.log=[];ARTY.cam=null;
+const NORM=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a;};
+const gauss=()=>(rnd()+rnd()+rnd()-1.5)*1.4;
+const mil=r=>Math.round(((r%(2*PI))+2*PI)%(2*PI)/(2*PI)*6400);
+const uAmmo=U=>U.v.reduce((s,V)=>s+V.ammo,0);
+const uCen=U=>{let x=0,z=0;for(const V of U.v){x+=V.x;z+=V.z;}return [x/U.v.length,z/U.v.length];};
+const akOf=U=>U.k==='k9'?UI.ak:UI.ac;
+const tgtE=()=>UI.tgt&&ENBY[UI.tgt];
+// 차량이 사격할 자리(K9은 진지 앞 25m)
+const firePos=V=>V.k==='k9'?lw(V.x,V.z,V.ry,0,25):[V.x,V.z];
+// 비행 시간(초) · 탄도 꼭대기 높이 — 게임용으로 실제보다 짧게
+const flightT=(k,D)=>k==='k9'?8+D/1400:6+D/1700;
+const apex=(k,D)=>D*(k==='k9'?.21:.16);
+function aimV(V,e,ak){const [fx,fz]=firePos(V),a=rnd()*PI*2,r=rnd()*35;V.ax=e.x+Math.cos(a)*r;V.az=e.z+Math.sin(a)*r;V.ak=ak;
+  const dx=V.ax-fx,dz=V.az-fz,D=Math.hypot(dx,dz);V.D=D;V.yawT=NORM(Math.atan2(dx,dz)-V.ry);V.elT=Math.atan(4*apex(V.k,D)/D);if(V.k==='k9')V.outT=1;}
+function aimU(U,e){const ak=akOf(U);for(const V of U.v)aimV(V,e,ak);U.tgt=e;U.st='prep';}
+function stowU(U){for(const V of U.v){V.q.length=0;V.yawT=0;V.elT=V.k==='k9'?.015:0;if(V.k==='k9')V.outT=0;}U.st='ret';U.tgt=null;U.M=null;}
+const vReady=V=>(V.k!=='k9'||V.out>=1)&&Math.abs(V.yaw-V.yawT)<.004&&Math.abs(V.el-V.elT)<.004;
+const vStow=V=>(V.k!=='k9'||V.out<=0)&&Math.abs(V.yaw)<.004&&Math.abs(V.el-(V.k==='k9'?.015:0))<.004;
+const step=(a,b,r)=>a<b?Math.min(b,a+r):Math.max(b,a-r);
+const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
+
+// 소리는 한꺼번에 너무 많이 나지 않게 (0.12초에 하나)
+let sndT=0;const snd=(f)=>{if(ARTY.T-sndT<.12)return;sndT=ARTY.T;f();};
+const shake=(x,z,k)=>{const d=Math.hypot(x-camera.position.x,z-camera.position.z);if(d<400)WAR.shake=Math.max(WAR.shake||0,(1-d/400)*k);};
+
+// 차량 움직임: K9 진지 나오기/들어가기 → 포탑 회전 · 포신 고각 · 주퇴. 천무 발사대 회전 · 세우기
+const _v=new THREE.Vector3(),_d=new THREE.Vector3();
+function vTick(V,dt){const k9=V.k==='k9';
+  if(k9){const armed=V.outT>0,wy=armed&&V.out>=1?V.yawT:0,we=armed&&V.out>=1?V.elT:.015;
+    if(!armed&&(Math.abs(V.yaw)>.004||V.el>.02)){V.yaw=step(V.yaw,0,.45*dt);V.el=step(V.el,.015,.3*dt);}
+    else if(V.out!==V.outT){V.out=step(V.out,V.outT,dt/(armed?9:10));const [x,z]=lw(V.x,V.z,V.ry,0,.5+24.5*ease(V.out));V.o.position.set(x,0,z);
+      const e=V.eb;e[0]=x-2.4;e[1]=x+2.4;e[2]=z-4.2;e[3]=z+4.2;V.ex+=dt;if(V.ex>.22){V.ex=0;const [ex,ez]=lw(x,z,V.ry,1.2,-3.6);puff(SMK,ex,2.2,ez,.5,2.5,2.5,.16,.15,.14,0,1.5,0);}}
+    else{V.yaw=step(V.yaw,wy,.45*dt);V.el=step(V.el,we,.3*dt);}
+    V.tp.rotation.y=V.yaw;V.gun.rotation.x=-V.el;
+    if(V.rec<2){V.rec+=dt;const r=V.rec<.06?V.rec/.06:Math.max(0,1-(V.rec-.06)/1.1);V.brl.position.z=-.95*ease(r);V.o.rotation.x=-.025*Math.max(0,1-V.rec/.5)*Math.sin(V.rec*30);}}
+  else{const armed=V.u.st!=='ret'&&V.u.st!=='idle';
+    if(armed){V.yaw=step(V.yaw,V.yawT,.35*dt);if(Math.abs(V.yaw-V.yawT)<.2)V.el=step(V.el,V.elT,.22*dt);}
+    else{V.el=step(V.el,0,.22*dt);if(V.el<.15)V.yaw=step(V.yaw,0,.35*dt);}
+    V.L.rotation.y=V.yaw;V.P.rotation.x=-V.el;}}
+
+// 탄 · 로켓
+const shellG=new THREE.CylinderGeometry(.078,.078,.7,8);shellG.rotateX(PI/2);
+const shM=M(0x2a2d22,.6,.4),glM=new THREE.SpriteMaterial({map:glowT,color:0xffa050,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false});
+let RKT=null;
+function shoot(V,M){const e=M.e,k9=V.k==='k9';V.o.updateMatrixWorld(true);let s;
+  if(k9){s=V.gun.localToWorld(_v.set(0,0,10.2));_d.set(0,0,1).transformDirection(V.gun.matrixWorld);V.rec=0;}
+  else{const t=V.tube++%12,pd=t<6?-1:1,c=t%3,r=(t%6)/3|0;s=V.P.localToWorld(_v.set(pd*.65+(c-1)*.39,.45+r*.62,4.5));_d.set(0,0,1).transformDirection(V.P.matrixWorld);}
+  const A=AMMO[V.ak],sg=A.sg+V.D*(V.ak==='g239'?0:.0025),tx=V.ax+gauss()*sg,tz=V.az+gauss()*sg,D=Math.hypot(tx-s.x,tz-s.z),T=flightT(V.k,D)*(.97+rnd()*.06);
+  let g;if(k9){g=new THREE.Group();g.add(new THREE.Mesh(shellG,shM));const sp=new THREE.Sprite(glM);sp.scale.setScalar(3.5);g.add(sp);}
+  else{if(!RKT)RKT=mkMsl(4.2,.12,0x3d4630,0x3d4630);g=RKT.clone();}
+  g.position.copy(s);scene.add(g);
+  ARTY.P.push({g,k9,ak:V.ak,sx:s.x,sy:s.y,sz:s.z,tx,tz,T,H:apex(V.k,D),t:0,M,fl:g.getObjectByName('fl'),e:0});
+  V.ammo--;M.fired++;
+  const x=s.x,y=s.y,z=s.z;
+  if(k9){flashAt(x,y,z,7,.14,0xffd890,.004);for(let i=0;i<8;i++)puff(FIR,x+_d.x*i*.6,y+_d.y*i*.6,z+_d.z*i*.6,1,3.2-i*.25,.16+rnd()*.08,1,.65,.25,_d.x*18,_d.y*18,_d.z*18);
+    for(let i=0;i<16;i++){const a=rnd()*PI*2,sp=3+rnd()*7;puff(SMK,x+_d.x*rnd()*4,y+_d.y*rnd()*4,z+_d.z*rnd()*4,1.4,6+rnd()*6,3+rnd()*3,.58,.56,.52,Math.cos(a)*sp+_d.x*6,1+rnd()*2+_d.y*6,Math.sin(a)*sp+_d.z*6);}
+    const [px,pz]=[V.o.position.x,V.o.position.z];for(let i=0;i<9;i++){const a=rnd()*PI*2;puff(SMK,px+Math.cos(a)*5,.8,pz+Math.sin(a)*5,1.2,5,2.5,.7,.64,.52,Math.cos(a)*7,.8,Math.sin(a)*7);}
+    snd(()=>boomSnd(x,z,true));shake(x,z,.5);}
+  else{flashAt(x,y,z,9,.35,0xfff0c0,.004);for(let i=0;i<9;i++){const b=2+rnd()*10;puff(SMK,x-_d.x*b+(rnd()-.5)*3,Math.max(.8,y-_d.y*b),z-_d.z*b+(rnd()-.5)*3,1.5,4+rnd()*4,2.5+rnd()*2,.74,.72,.68,(rnd()-.5)*6-_d.x*5,1+rnd()*2,(rnd()-.5)*6-_d.z*5);}
+    for(let i=0;i<6;i++)puff(FIR,x-_d.x*i,y-_d.y*i,z-_d.z*i,1.4,4,.3,1,.7,.3);snd(()=>rocketSnd(x,z,1.2));shake(x,z,.35);}}
+
+// 탄착: 섬광 · 불덩이 · 흙기둥 · 검은 연기 · 그을음 (연막탄은 흰 연기 장막)
+const scG=new THREE.CircleGeometry(1,16);scG.rotateX(-PI/2);const SC=[],SMOKES=[];
+function impact(p){const x=p.tx,z=p.tz;
+  if(p.ak==='smk'){flashAt(x,4,z,10,.3,0xfff4dc,.006);SMOKES.push({x,z,t:0,a:0});return;}
+  const big=!p.k9;flashAt(x,6,z,big?34:24,.5,0xfff0d0,.014);flashAt(x,10,z,big?50:36,1.1,0xff9a40,.009);
+  for(let i=0;i<(big?12:8);i++)puff(FIR,x+(rnd()-.5)*12,2+rnd()*8,z+(rnd()-.5)*12,4,(big?18:12)+rnd()*8,.5+rnd()*.5,1,.55+rnd()*.25,.18);
+  for(let i=0;i<10;i++)puff(SMK,x+(rnd()-.5)*8,2,z+(rnd()-.5)*8,3,9+rnd()*6,2.5+rnd()*2,.36,.3,.22,(rnd()-.5)*10,14+rnd()*20,(rnd()-.5)*10);
+  for(let i=0;i<12;i++)puff(SMK,x+(rnd()-.5)*16,4+rnd()*10,z+(rnd()-.5)*16,5,20+rnd()*16,9+rnd()*7,.18,.17,.16,1.5+(rnd()-.5)*3,3+rnd()*3,(rnd()-.5)*3);
+  let m=SC.length<90?new THREE.Mesh(scG,scorchM):SC.shift();if(!m.parent)scene.add(m);const r=(big?9:6)*(.8+rnd()*.4);m.scale.set(r,1,r);m.position.set(x,.08,z);SC.push(m);
+  snd(()=>boomSnd(x,z,big));shake(x,z,.9);
+  const M=p.M,e=M.e;if(Math.hypot(x-e.x,z-e.z)<330){M.hits++;if(e.hp>0){const d=AMMO[p.ak].d*(.7+rnd()*.6);e.hp=Math.max(0,e.hp-d);M.dmg+=d;
+    if(e.hp<=0){campCraters(e);campRuin(e);campTargets();campEffects();campLog(`💥 ${e.nm} 완전 파괴 (포병 사격)`);M.kill=true;
+      setTimeout(()=>radio('합동참모본부',`${e.nm} 완전 파괴 확인! 포병 화력으로 무력화. 남은 적 기지 ${enAlive().length}곳.`),2500);}}}}
+
+function projTick(dt){const P=ARTY.P;for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;const u=Math.min(1,p.t/p.T),g=p.g;
+    const x=p.sx+(p.tx-p.sx)*u,z=p.sz+(p.tz-p.sz)*u,y=p.sy*(1-u)+p.H*4*u*(1-u);
+    const u2=Math.min(1,u+.004),nx=p.sx+(p.tx-p.sx)*u2,nz=p.sz+(p.tz-p.sz)*u2,ny=p.sy*(1-u2)+p.H*4*u2*(1-u2);
+    g.position.set(x,y,z);_v.set(nx+(nx-x)*5,ny+(ny-y)*5,nz+(nz-z)*5);if(u<1)g.lookAt(_v);
+    if(!p.k9){const boost=u<.3;if(p.fl)p.fl.visible=boost;p.e+=dt;if(p.e>(boost?.06:.15)){p.e=0;puff(SMK,x,y,z,1,boost?3+rnd()*2.5:2.5,boost?3+rnd()*2:2,.8,.78,.74,(rnd()-.5)*2,rnd(),(rnd()-.5)*2);if(boost)puff(FIR,x,y,z,1,2.4,.2,1,.7,.3);}}
+    if(u>=1){scene.remove(g);P.splice(i,1);p.M.landed++;if(!p.M.hit1){p.M.hit1=1;radio('사격지휘소',`탄착! — ${p.M.e.nm}`);}impact(p);}}
+  for(let i=SMOKES.length-1;i>=0;i--){const s=SMOKES[i];s.t+=dt;s.a+=dt;if(s.t>70){SMOKES.splice(i,1);continue;}
+    while(s.a>.3){s.a-=.3;puff(SMK,s.x+(rnd()-.5)*30,3,s.z+(rnd()-.5)*30,6,30+rnd()*20,12+rnd()*6,.86,.86,.84,2+rnd()*2,2+rnd()*2,(rnd()-.5)*2);}}}
+
+// 사격 임무: 고른 부대들이 모두 준비되면 탄을 시간표대로 배정 (일제 · 순차 · 동시 탄착)
+function schedule(M){const now=ARTY.T,all=[];for(const U of M.units)for(const V of U.v)all.push(V);
+  const ft=V=>flightT(V.k,V.D),mx=Math.max(...all.map(ft));
+  all.forEach((V,i)=>{const iv=V.k==='k9'?6:1.1,n=Math.min(V.k==='k9'?M.n:M.n*2,V.ammo);let t0=now+.4;
+    if(M.mode==='vol')t0+=rnd()*.6;else if(M.mode==='seq')t0+=i*(V.k==='k9'?1.6:2.6);else t0+=mx-ft(V)+rnd()*.3;
+    for(let r=0;r<n;r++)V.q.push(t0+r*iv);});
+  M.st='fire';M.exp=all.reduce((s,V)=>s+V.q.length,0);for(const U of M.units)U.st='fire';
+  radio('사격지휘소',`${M.units.map(U=>U.nm).join(' · ')} — ${M.mode==='tot'?'동시 탄착, ':''}${AMMO[M.units[0].k==='k9'?M.ak:M.ac].n} 효력사, 쏴!`);
+  if(!M.exp){radio('사격지휘소','탄약이 없습니다 — 재보급하십시오.');M.st='done';for(const U of M.units){U.M=null;U.st='ready';}}}
+
+function missionTick(){for(let i=ARTY.MS.length-1;i>=0;i--){const M=ARTY.MS[i];
+    if(M.st==='done'){ARTY.MS.splice(i,1);continue;}
+    if(M.st==='wait'){M.units=M.units.filter(U=>U.M===M);if(!M.units.length){ARTY.MS.splice(i,1);continue;}if(M.units.every(U=>U.v.every(vReady)))schedule(M);continue;}
+    const left=M.units.some(U=>U.M===M&&U.v.some(V=>V.q.length));
+    if(M.st==='fire'){const fl=ARTY.P.filter(p=>p.M===M);if(!M.r5&&fl.length&&Math.min(...fl.map(p=>p.T-p.t))<5){M.r5=1;radio('사격지휘소','탄착 5초 전!');}
+      if(!left&&!fl.length){M.st='done';ARTY.MS.splice(i,1);endM(M);}}}}
+function endM(M){const e=M.e,smk=M.units.every(U=>U.k==='k9')&&M.ak==='smk';
+  for(const U of M.units)if(U.M===M){U.M=null;if(U.st==='fire')U.st='ready';}
+  const pct=Math.round(e.hp/e.max*100);campCraters(e);campEffects();
+  const t=smk?`🌫 ${M.units.map(U=>U.nm).join('·')} → ${e.nm} 연막 차장 ${M.fired}발`:`🎯 ${M.units.map(U=>U.nm).join('·')} → ${e.nm} ${M.fired}발, 명중 ${M.hits} · 남은 전력 ${pct}%`;
+  ARTY.log.unshift(t);if(ARTY.log.length>8)ARTY.log.length=8;
+  if(smk)radio('사격지휘소',`${e.nm} 상공 연막 차장 완료.`);
+  else{if(!M.kill)campLog(`🎯 ${e.nm} 포병 사격 ${M.fired}발 — 남은 전력 ${pct}%`);
+    setTimeout(()=>radio('사격지휘소',`사격 결과 — ${e.nm}: ${M.fired}발 중 ${M.hits}발 표적 지역 명중, 적 전력 ${pct}% 남음.${pct>0?' 추가 사격 바람.':''}`),2500);}}
+
+function unitTick(U,dt){if(U.st==='sup'){U.supT-=dt;if(U.supT<=0){for(const V of U.v)V.ammo=V.k==='k9'?48:12;U.st=U.prevSt;radio(U.nm,'탄약 재보급 끝!');}return;}
+  if(U.st==='prep'&&U.v.every(vReady)){U.st='ready';radio(U.nm,`사격 준비 끝! (${U.tgt?U.tgt.nm:''})`);}
+  if(U.st==='ret'&&U.v.every(vStow)){U.st='idle';radio(U.nm,'진지 복귀 끝.');}
+  if(U.st==='fire')for(const V of U.v){if(V.q.length&&ARTY.T>=V.q[0]&&vReady(V)){V.q.shift();if(V.ammo>0)shoot(V,U.M);else{V.q.length=0;radio(U.nm,'탄약 소진!');}}}
+  if(U.st==='fire'&&!U.v.some(V=>V.q.length)&&!U.M)U.st='ready';}
+
+// 관측 카메라: 표적 관측(드론 화면) · 포탄 따라가기 · 포대 보기
+let camOwn=false;
+function camTick(dt){const C=ARTY.cam;if(!C){if(camOwn){window.__camov=null;camOwn=false;}return;}camOwn=true;if(st.playing){scene.fog.near*=3;scene.fog.far*=2.2;}
+  if(C.m==='shell'){const p=ARTY.P[ARTY.P.length-1];if(p){const g=p.g;_d.set(0,0,1).transformDirection(g.matrixWorld);const P=g.position;
+      window.__camov={p:[P.x-_d.x*38,P.y-_d.y*38+7,P.z-_d.z*38],t:[P.x+_d.x*60,P.y+_d.y*60,P.z+_d.z*60]};C.e=p.M.e;return;}
+    if(C.e){C.m='obs';C.a=null;}else return;}
+  if(C.m==='obs'){const e=C.e;if(C.a==null){const [ux,uz]=uCen(ARTY.U[[...UI.sel][0]]||ARTY.U[0]);C.a=Math.atan2(e.x-ux,e.z-uz);}C.a+=dt*.015;
+    window.__camov={p:[e.x-Math.sin(C.a)*480,330,e.z-Math.cos(C.a)*480],t:[e.x,0,e.z]};}
+  if(C.m==='bat'){const U=C.u,[x,z]=uCen(U),V=U.v[0],[fx,fz]=lw(x,z,V.ry,0,U.k==='k9'?12:0),[px,pz]=lw(x,z,V.ry,-75,-55);window.__camov={p:[px,38,pz],t:[fx,4,fz]};}}
+
+ARTY.tick=function(dt){ARTY.T+=dt;for(const U of ARTY.U){const busy=U.st!=='idle'||U.v.some(V=>V.rec<2);unitTick(U,dt);if(busy||U.st!=='idle')for(const V of U.v)vTick(V,dt);}
+  missionTick();projTick(dt);camTick(dt);
+  if(!$('arty').hidden){if(!$('cmd').hidden||!$('sit').hidden||!$('setp').hidden||mapOpen){artyShow(false);return;}const now=performance.now();if(now-artT>400){artT=now;const h=artyHTML();if(h!==artLast){artLast=h;$('artyBody').innerHTML=h;}}}};
+let artT=0,artLast='';
+
+// ---- 창 화면
+function artyHTML(){const e=tgtE(),U8=ARTY.U,S=[...UI.sel].map(i=>U8[i]);const btn=(a,txt,cls='',x='')=>`<button class="b ${cls}" data-a="${a}" ${x}>${txt}</button>`;
+  let h=`<h4>① 사격 부대 <small style="color:#9fb0bd;font-weight:400">— 여러 개 고를 수 있음</small></h4><div class="bt">`;
+  U8.forEach((U,i)=>{h+=`<button class="b u ${UI.sel.has(i)?'on':''}" data-a="u" data-i="${i}">${U.nm.replace('K9 ','K9<br>').replace('천무 ','천무<br>')}<small>${ST[U.st]}${U.st==='sup'?` ${Math.ceil(U.supT)}s`:''}<br>${uAmmo(U)}발</small></button>`;});
+  h+=`</div><div class="bt">${btn('uk','K9 전체')}${btn('uc','천무 전체')}${btn('ua','대대 전체')}</div>`;
+  const cen=[ARTY.x,ARTY.z],L=enAlive().map(q=>({q,d:Math.hypot(q.x-cen[0],q.z-cen[1])})).sort((a,b)=>a.d-b.d),show=UI.more?L:L.slice(0,8);
+  h+=`<h4>② 표적 — 북쪽 적 진지 (가까운 순)</h4><div class="bt">`;
+  for(const {q,d} of show)h+=`<button class="b ${UI.tgt===q.id?'on':''}" data-a="t" data-id="${q.id}">${ENTYPE[q.ty].ic} ${q.nm}<small style="display:block;font-weight:400;color:#9fb0bd">${(d/1000).toFixed(1)}km · 전력 ${Math.round(q.hp/q.max*100)}%${d>AMMO[UI.ak].r?' · K9 사거리 밖':''}</small></button>`;
+  if(L.length>8)h+=btn('more',UI.more?'▲ 접기':`▼ 표적 ${L.length-8}곳 더 보기`);if(!L.length)h+=`<div class="cur">남은 적 진지가 없습니다.</div>`;
+  h+=`</div><h4>③ 탄약 · 사격 방법</h4><div class="cur">K9 탄</div><div class="bt">`;
+  for(const k of['he','bb','smk'])h+=btn('ak',`${AMMO[k].n}<small style="display:block;font-weight:400;color:#9fb0bd">최대 ${AMMO[k].r/1000}km</small>`,UI.ak===k?'on':'',`data-k="${k}"`);
+  h+=`</div><div class="cur">천무 탄</div><div class="bt">`;
+  for(const k of['g239','u230'])h+=btn('ac',`${AMMO[k].n}<small style="display:block;font-weight:400;color:#9fb0bd">최대 ${AMMO[k].r/1000}km${k==='g239'?' · 정밀':' · 넓은 지역'}</small>`,UI.ac===k?'on':'',`data-k="${k}"`);
+  h+=`</div><div class="cur">문(대)당 발수 — 천무는 2배</div><div class="bt">`;for(const n of[1,3,6])h+=btn('n',`${n}발`,UI.n===n?'on':'',`data-n="${n}"`);
+  h+=`</div><div class="bt">${btn('m','일제 사격',UI.mode==='vol'?'on':'','data-m="vol"')}${btn('m','순차 사격',UI.mode==='seq'?'on':'','data-m="seq"')}${btn('m','동시 탄착 (TOT)',UI.mode==='tot'?'on':'','data-m="tot"')}</div>`;
+  if(e&&S.length){const [ux,uz]=uCen(S[0]),D=Math.hypot(e.x-ux,e.z-uz),k=S[0].k;
+    h+=`<div class="cur" style="color:#dfe6ec;margin-top:6px">📐 사격 제원 (${S[0].nm} 기준) — 방위각 <b>${mil(Math.atan2(e.x-ux,-(e.z-uz)))}</b>밀 · 거리 <b>${(D/1000).toFixed(1)}</b>km · 사각 <b>${mil(Math.atan(4*apex(k,D)/D))}</b>밀 · 비행 <b>${Math.round(flightT(k,D))}</b>초</div>`;}
+  else h+=`<div class="cur" style="margin-top:6px">부대와 표적을 고르세요.</div>`;
+  h+=`<h4>④ 명령</h4><div class="bt">${btn('prep','📐 사격 준비 (방열)')}${btn('fire','🔥 사격 — 쏴!','go')}${btn('stop','✋ 사격 중지','red')}${btn('ret','↩ 진지 복귀')}${btn('sup','📦 탄약 재보급')}</div>`;
+  const C=ARTY.cam;h+=`<h4>⑤ 관측</h4><div class="bt">${btn('cam','🔭 표적 관측',C&&C.m==='obs'?'on':'','data-c="obs"')}${btn('cam','🎥 포탄 따라가기',C&&C.m==='shell'?'on':'','data-c="shell"')}${btn('cam','📍 포대 보기',C&&C.m==='bat'?'on':'','data-c="bat"')}${btn('cam','✖ 관측 끝','','data-c=""')}</div>`;
+  if(ARTY.P.length)h+=`<div class="cur" style="color:#f2c230">🚀 날아가는 탄 ${ARTY.P.length}발</div>`;
+  h+=`<h4>사격 기록</h4><div class="cur">${ARTY.log.length?ARTY.log.join('<br>'):'아직 사격 기록이 없습니다.'}</div>`;
+  return h;}
+function artyShow(on){$('arty').hidden=!on;$('bArt').classList.toggle('on',on);if(on){artLast='';artT=0;$('artyBody').innerHTML=artyHTML();}uiMode(panOpen());}
+function artyToggle(){const on=$('arty').hidden;if(on){if(radarOpen())toggleRadar(false);toggleSet(false);if(!$('cmd').hidden)toggleCmd();if(!$('sit').hidden)toggleSit();}artyShow(on);}
+$('bArt').addEventListener('click',artyToggle);
+addEventListener('keydown',e=>{if(e.code==='KeyB'&&!e.repeat&&!mapOpen&&st.playing&&!boarded)artyToggle();});
+$('arty').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,S=[...UI.sel].map(i=>ARTY.U[i]),e=tgtE();
+  const names=L=>L.map(U=>U.nm).join(' · ');
+  if(a==='close'){artyShow(false);return;}
+  if(a==='u'){const i=+b.dataset.i;if(UI.sel.has(i))UI.sel.delete(i);else UI.sel.add(i);}
+  if(a==='uk')UI.sel=new Set([0,1,2,3]);if(a==='uc')UI.sel=new Set([4,5,6,7]);if(a==='ua')UI.sel=new Set([0,1,2,3,4,5,6,7]);
+  if(a==='t')UI.tgt=b.dataset.id;if(a==='more')UI.more=!UI.more;
+  if(a==='ak')UI.ak=b.dataset.k;if(a==='ac')UI.ac=b.dataset.k;if(a==='n')UI.n=+b.dataset.n;if(a==='m')UI.mode=b.dataset.m;
+  if(a==='prep'||a==='fire'){if(!S.length){toast('사격 부대를 고르세요');return;}if(!e||e.hp<=0){toast('표적을 고르세요');return;}
+    const ok=[];for(const U of S){const [ux,uz]=uCen(U),D=Math.hypot(e.x-ux,e.z-uz),A=AMMO[akOf(U)];
+      if(U.st==='sup'||U.st==='ret'){toast(`${U.nm}: ${ST[U.st]} — 잠시 뒤에`);continue;}
+      if(D>A.r){toast(`${U.nm}: 사거리 밖 (${(D/1000).toFixed(1)}km > ${A.n} ${A.r/1000}km)`);continue;}
+      if(U.st==='fire'){toast(`${U.nm}: 사격 중 — 먼저 사격 중지`);continue;}ok.push(U);}
+    if(!ok.length){artLast='';return;}
+    for(const U of ok)if(U.tgt!==e||U.st==='idle'||U.akU!==akOf(U)){aimU(U,e);U.akU=akOf(U);}
+    if(a==='prep')radio('사격지휘소',`${names(ok)}, 사격 준비! 표적 ${e.nm}.`);
+    else{const M={units:ok,e,mode:ok.length>1?UI.mode:(UI.mode==='tot'?'vol':UI.mode),n:UI.n,ak:UI.ak,ac:UI.ac,st:'wait',fired:0,landed:0,hits:0,dmg:0};for(const U of ok)U.M=M;ARTY.MS.push(M);
+      radio('사격지휘소',`${names(ok)} — 표적 ${e.nm}, ${UI.n}발 ${UI.mode==='tot'?'동시 탄착':UI.mode==='seq'?'순차':'일제'} 사격 준비, 준비되는 대로 쏴!`);}}
+  if(a==='stop'){const L=S.filter(U=>U.st==='fire'||U.M);for(const U of L){for(const V of U.v)V.q.length=0;U.M=null;U.st=U.v.every(vReady)?'ready':'prep';}if(L.length)radio('사격지휘소',`${names(L)} 사격 중지! 사격 중지!`);}
+  if(a==='ret'){const L=S.filter(U=>U.st!=='idle'&&U.st!=='sup');for(const U of L)stowU(U);if(L.length)radio('사격지휘소',`${names(L)}, 방열 해제 — 진지로 복귀하라.`);}
+  if(a==='sup'){for(const U of S){if(U.st==='fire'||U.M){toast(`${U.nm}: 사격 중에는 재보급 불가`);continue;}if(U.st==='sup')continue;U.prevSt=U.st==='ret'?'idle':U.st==='prep'?'prep':U.st;U.st='sup';U.supT=20;radio(U.nm,'탄약 재보급 시작 — 탄약 운반차 도착.');}}
+  if(a==='cam'){const c=b.dataset.c;if(!c)ARTY.cam=null;else if(c==='obs'){if(!e){toast('표적을 고르세요');return;}ARTY.cam={m:'obs',e};}
+    else if(c==='shell'){if(!ARTY.P.length){toast('날아가는 탄이 없습니다 — 사격 뒤에 누르세요');return;}ARTY.cam={m:'shell',e:ARTY.P[ARTY.P.length-1].M.e};}
+    else{const U=S[0];if(!U){toast('부대를 고르세요');return;}ARTY.cam={m:'bat',u:U};}}
+  artLast='';$('artyBody').innerHTML=artyHTML();});
+// 지도 바로 가기 (main.js TRAVEL에서 씀)
+{const V=ARTY.U[0].v[2],[vx,vz]=lw(V.x,V.z,V.ry,-22,38),C=ARTY.U[6].v[0],[cx,cz]=lw(C.x,C.z,C.ry,-14,-26),yw=(x,z,tx,tz)=>Math.atan2(-(tx-x),-(tz-z));
+  ARTY.tv=[['전방 포병대대 — K9 자주포 진지',vx,vz,yw(vx,vz,V.x,V.z)],['전방 포병대대 — 천무 다련장 포대',cx,cz,yw(cx,cz,C.x,C.z)],['전방 포병대대 — 본부 · 정문',ARTY.x+20,ARTY.z+330,0]];}
 GEO.push(['🎯 아군 포병대대 (K9 · 천무)',AX,AZ+900]);}
