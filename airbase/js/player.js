@@ -93,7 +93,10 @@ function engStop(o){const t=ac.currentTime;const hold=(p,v)=>{p.cancelScheduledV
   o.g.gain.setValueAtTime(1,t+12);o.g.gain.linearRampToValueAtTime(0,t+13);setTimeout(()=>o.nodes.forEach(n=>{try{n.stop();}catch(e){}}),14000);}
 const clunk=()=>{tone(150,60,.18,'sine',.22);setTimeout(()=>tone(1400,1100,.05,'triangle',.05),60);};
 
-const RADIO=[];function radio(who,msg){const el=document.createElement('div');el.innerHTML=`📻 <b>${who}</b> ${msg}`;$('radio').appendChild(el);RADIO.push(el);while(RADIO.length>4)RADIO.shift().remove();setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),1300);},9000);}
+const RADIO=[];
+// 2026-12-12: 무전은 부대별 — br 'air'(기본 · 공군기지) · 'navy' · 'army' · 'jcs' · 'all'(합참 전과 보고 등). 지금 있는 곳의 무전만 화면에 뜸
+function radioN(w,m){radio(w,m,'navy');}function radioA(w,m){radio(w,m,'army');}function radioJ(w,m){radio(w,m,'jcs');}function radioAll(w,m){radio(w,m,'all');}
+function radio(who,msg,br){br=br||'air';if(br!=='all'&&br!==(BRX.m||'air'))return;const el=document.createElement('div');el.innerHTML=`📻 <b>${who}</b> ${msg}`;$('radio').appendChild(el);RADIO.push(el);while(RADIO.length>4)RADIO.shift().remove();setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),1300);},9000);}
 let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1800);}
 const fmtT=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
 const curAc=()=>MISSIONS[st.mi].ac;

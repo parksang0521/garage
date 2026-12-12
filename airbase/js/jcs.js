@@ -117,7 +117,7 @@ function jcFeed(){const now=performance.now();if(now-JC.ft<(LOWDEV||!FX?3500:140
 function brZone(x,z){if(Math.abs(x-JC.x)<400&&Math.abs(z-JC.z)<400)return 'jcs';if(Math.hypot(x-NV.x,z-NV.z)<8000)return 'navy';if(Math.hypot(x-ARTY.x,z-ARTY.z)<4000)return 'army';return 'air';}
 const BR_INFO={jcs:['🏛 합동참모본부 · 지하 전투작전지휘실','위쪽 버튼(또는 1 · 2 · 3)으로 육군 · 해군 · 공군 기지로 이동 · K 전군 현황'],army:['🪖 육군 · 전방 포병대대 (연천)','K 또는 B: 포병 사격 지휘 · M 지도 · 0 합참 복귀'],
   navy:['⚓ 해군 · 제1항모전단 (동해)','K 또는 N: 함대 지휘 (함재기 출격 · 순항미사일) · 0 합참 복귀'],air:['✈ 공군 · 제11전투비행단 (K-2)','K 지휘 · J 상황실 · T 레이더 · M 지도 · 0 합참 복귀']};
-function brApply(m){if(BRX.m===m)return;BRX.m=m;const B=document.body.classList;['jcs','army','navy','air'].forEach(k=>B.toggle('br-'+k,k===m));
+function brApply(m){if(BRX.m===m)return;BRX.m=m;while(RADIO.length)RADIO.shift().remove();const B=document.body.classList;['jcs','army','navy','air'].forEach(k=>B.toggle('br-'+k,k===m));
   for(const b of $('brbar').children)b.classList.toggle('on',b.dataset.b===m);$('brinfo').innerHTML=`<b>${BR_INFO[m][0]}</b><span>${BR_INFO[m][1]}</span>`;
   if(m!=='air'){if(!$('cmd').hidden)toggleCmd();if(!$('sit').hidden)toggleSit();if(radarOpen())toggleRadar(false);if(towerMode)setTower(false);$('acp').hidden=true;}
   if(m!=='army'&&!$('arty').hidden)artyShow(false);if(m!=='navy'&&nvOpen())nvShow(false);if(m!=='jcs'&&jcOpen())jcShow(false);}
@@ -145,5 +145,36 @@ function jcHTML(){const fl=FLIGHTS.filter(F=>F.st!=='park').length;let pk=0;try{
     card('navy','⚓','해군 — 제1항모전단 (동해)',[`항모 대한민국함 + 호위함 ${NV.ships.length-1}척`,`함재기 ${J.length}기 (출격 ${air}) · 순항미사일 ${NV.stock}발`],2)+campSummary();}
 $('jcsp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='close'){jcShow(false);return;}if(b.dataset.b){jcShow(false);brGo(b.dataset.b);}});
 $('bJcs').addEventListener('click',jcToggle);
-function jcTick(dt){if(!st.started)return;const z=brZone(pos.x,pos.z);if(z!==BRX.m)brApply(z);
+/* ---------- 2026-12-12: 부대별 상황(돌발 사건) ----------
+   공군기지 = 기존 공습 · 적기 침투 · 알러트(hud.js warTick · orders.js evTick, 공군에 있을 때만). 여기서는 해군 · 육군 · 합참에 있을 때 그 부대 일만 생김 */
+const BREV={t:{navy:35,army:30,jcs:50},last:{}};
+const brLater=(ms,f)=>setTimeout(f,ms);
+const brPick=L=>L[Math.random()*L.length|0];
+const BREV_L={
+  navy:[()=>{radioN('세종대왕함','함대 사령부, 여기는 세종대왕함. 소나 접촉 — 방위 0-3-5, 거리 12km. 잠수함으로 추정!');tone(700,700,.25,'square',.05);
+      brLater(4000,()=>radioN('함대 작전관','의장님, 대잠 경계를 강화합니다. 대구함 · 충남함이 대잠 탐색에 나섭니다.'));
+      brLater(35000,()=>radioN('대구함','접촉 소실 — 적 잠수함 북쪽으로 이탈 추정. 계속 경계합니다.'));},
+    ()=>{radioN('이지스 전투체계','미확인 항공기 2기, 북서쪽 180km에서 항모전단 쪽으로 고속 접근!');toast('⚓ 적기 접근 — 알러트 함재기 2기 긴급 발진');for(let i=0;i<3;i++)setTimeout(()=>tone(990,990,.18,'square',.05),i*400);
+      brLater(3500,()=>{radioN('비행갑판 통제','캐터펄트 1 · 2번, 알러트 함재기 긴급 발진!');try{nvLaunch(2);}catch(e){}});
+      brLater(70000,()=>radioN('CAP 편대','적기 북쪽으로 회피 — 상황 종료. 초계 계속합니다.'));},
+    ()=>{const L=enAlive().filter(e=>e.ty==='nav').sort((a,b)=>b.x-a.x),e=L[0];if(!e){radioN('해군작전사령부','동해 북방한계선 이북 특이 동향 없음.');return;}
+      NV.ui.tgt=e.id;radioN('해군작전사령부',`${e.nm}에서 적 고속정 여러 척이 출항했습니다! 순항미사일 타격을 검토하십시오.`);toast(`⚓ ${e.nm} — 함대 지휘(K) 창에 표적으로 지정됨`);},
+    ()=>{radioN('세종대왕함','탄도미사일 발사 탐지! 함흥 부근 — SPY-1D 레이더로 추적 중.');tone(880,880,.3,'square',.05);
+      brLater(18000,()=>radioN('세종대왕함','탄착 확인 — 동해 공해상. 아군 피해 없음. 궤적 자료를 합참에 보고합니다.'));},
+    ()=>{radioN('소양함 (군수지원함)','항모 우현 쪽 해상 보급 준비 완료. 유류 · 탄약 이송을 시작합니다.');brLater(9000,()=>radioN('함장','보급 중에도 함재기 운용에는 지장 없습니다.'));}],
+  army:[()=>{const L=enAlive().filter(e=>e.ty==='art'||e.ty==='mlrs').sort((a,b)=>Math.hypot(a.x-ARTY.x,a.z-ARTY.z)-Math.hypot(b.x-ARTY.x,b.z-ARTY.z)),e=L[0];
+      if(!e){radioA('관측소','전방 적 포병 진지 조용함 — 특이 동향 없음.');return;}ARTY.tgtSet(e.id);
+      radioA('대포병 레이더',`${e.nm}에서 적 포병 사격 징후! 갱도 문이 열렸습니다 — 대포병 사격 준비!`);toast(`💥 ${e.nm} — 포병 사격(K) 창에 표적으로 지정됨`);for(let i=0;i<3;i++)setTimeout(()=>tone(820,820,.2,'square',.05),i*380);},
+    ()=>{radioA('전방 GP','휴전선 북쪽에서 총격 발생! 경고 방송 후 대응 사격 실시.');brLater(5000,()=>radioA('기갑대대장','K2 전차 3중대 방벽 진지 전투 배치 완료. 포탑 북쪽 지향.'));
+      brLater(30000,()=>radioA('전방 GP','적 총격 멈춤 — 아군 피해 없음.'));},
+    ()=>{const L=enAlive().filter(e=>e.ty==='army'),e=brPick(L);if(!e){radioA('정찰 드론','적 기계화 부대 움직임 없음.');return;}ARTY.tgtSet(e.id);
+      radioA('정찰 드론',`${e.nm} — 전차 · 장갑차 행렬이 남쪽으로 이동 중! 천무 유도탄 사거리 안입니다.`);toast(`💥 ${e.nm} — 포병 사격(K) 창에 표적으로 지정됨`);},
+    ()=>{radioA('기갑대대장','K2 전차 4중대, 동쪽 훈련장에서 쐐기 대형 기동 훈련 중. 이상 없음.');},
+    ()=>{radioA('포대 정비반','K9 포신 점검 끝 — 전 포대 사격 가능. 탄약 차량 대기 중.');}],
+  jcs:[()=>{const n=enAlive().length;radioJ('합참 정보본부',`휴전선 이북 적 군사기지 ${n}곳 활동 중. 각 군 기지로 가서 대응하십시오.`);},
+    ()=>{const a=NV.jets?NV.jets.filter(N=>N.st==='air').length:0;radioJ('작전본부장',`해군 항모전단 동해 작전 중 — 함재기 ${a}기 비행 중. 순항미사일 ${NV.stock}발 남음.`);},
+    ()=>{radioJ('작전본부장',`육군 전방 포병대대 · 기갑대대(K2 40대) 전투 준비 끝. 공군 제11전투비행단(대구) 알러트 대기 중.`);}]};
+function brEvTick(dt){const m=BRX.m;if(!BREV_L[m]||!st.started||!st.playing)return;BREV.t[m]-=dt;if(BREV.t[m]>0)return;
+  BREV.t[m]=m==='jcs'?150+Math.random()*150:110+Math.random()*190;const L=BREV_L[m];let i;do{i=Math.random()*L.length|0;}while(L.length>1&&i===BREV.last[m]);BREV.last[m]=i;try{L[i]();}catch(e){console.warn(e);}}
+function jcTick(dt){if(!st.started)return;const z=brZone(pos.x,pos.z);if(z!==BRX.m)brApply(z);brEvTick(dt);
   if(jcIn(camera.position)&&!mapOpen){if((JC.st+=dt)>1){JC.st=0;jcDraw();if(jcOpen())$('jcspBody').innerHTML=jcHTML();}jcFeed();}}

@@ -96,7 +96,7 @@ function evStart(force){const ag=(force===true||Math.random()<.4)&&evAlertF({ag:
   else{radio('MCRC',`제11전투비행단, 여기는 중앙방공통제소. ${E.t}! ${E.d}.`);setTimeout(()=>radio('작전과장',`의장님, 출격시킬 알러트 편대를 지정해 주십시오. 대기 중: ${av()}`),2600);}
   toast(`🚨 돌발상황: ${E.t} — 오른쪽 목록에서 알러트 편대를 터치해 고른 뒤 ‘출격’`);for(let i=0;i<4;i++)setTimeout(()=>tone(990,990,.18,'square',.09),i*380);}
 function evTick(dt){if(!st.started||CTRL.crash)return;stbyTick();const E=EV.cur;
-  if(!E){EV.next-=(CTRL.manual?1.15:1)*dt;if(EV.next<=0){EV.next=Math.random()<.2?90+Math.random()*120:260+Math.random()*720;if(evAlertF())evStart();else EV.next=60;}return;}
+  if(!E){if(BRX.m!=='air')return;EV.next-=(CTRL.manual?1.15:1)*dt;if(EV.next<=0){EV.next=Math.random()<.2?90+Math.random()*120:260+Math.random()*720;if(evAlertF())evStart();else EV.next=60;}return;}
   EV.sel=EV.sel.filter(F=>alertFree(F)&&roleOK(F,E));
   if(E.st==='wait'&&!E.hostile){E.x+=E.vx*dt;E.z+=E.vz*dt;E.left-=dt;if(E.left<=0){EV.miss++;EV.cur=null;EV.sel=[];ordUpd=1;
     if(E.ag){radio('합동참모본부',`${E.t} — ${E.fail}`);toast('⚠ 선제타격 실패 — 출격이 늦었습니다');}else{radio('MCRC',`${E.t} — 요격기 미출격, 항적 감시 실패. 합참 상황 보고 바람.`);toast('⚠ 돌발상황 대응 실패');}}}}
@@ -148,7 +148,7 @@ function goOffice(msg){if(boarded)unboard();if(towerMode)setTower(false);if(mapO
 function autoStart(){st.mi=MISSIONS.length-1;resetLoad();jcEnter();st.started=true;renderMission();renderLoad();
   const cr=document.querySelector('#menu p.small');if(cr)$('pause').querySelector('.card').appendChild(cr);
   st.playing=true;$('menu').hidden=$('pause').hidden=$('done').hidden=true;$('hud').hidden=false;$('touch').hidden=!TOUCH;$('topbar').hidden=false;
-  TOD=7;setTimeout(()=>radio('부관','의장님, 북한의 기습 도발로 전쟁 상황입니다. 데프콘 2 발령! 알러트 4개 편대 5분 대기 중 — CAP 편대를 띄워 두시면 적기 침투에 바로 대응할 수 있습니다.'),1500);
+  TOD=7;setTimeout(()=>radioJ('부관','의장님, 북한의 기습 도발로 전쟁 상황입니다. 데프콘 2 발령! 위쪽 버튼으로 육군 · 해군 · 공군 기지에 가시면 각 군의 상황을 직접 지휘하실 수 있습니다.'),1500);
   setTimeout(()=>toast(TOUCH?'합동참모본부 지하 작전지휘실 — 위쪽 육군 · 해군 · 공군 버튼으로 각 군 기지로 이동':'화면을 클릭하면 둘러봅니다 · 위쪽 버튼 또는 1 · 2 · 3으로 육군 · 해군 · 공군 기지로 이동 · K 전군 현황'),600);setTimeout(()=>{brApply('jcs');jcShow(true);},900);}
 addEventListener('pointerdown',()=>initAudio(),{capture:true});addEventListener('keydown',()=>initAudio(),{capture:true});
 /* ================= 전시 상황 (데프콘 2) — 미사일 공습 · 방공포대 요격 · 북한 전투기 침투 · 합참 작전 하달 =================

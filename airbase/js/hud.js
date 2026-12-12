@@ -119,9 +119,9 @@ function liveLabels(){const out=[];
   for(const [J,nm] of jets){if(!J||J.act)continue;const F=J.F,s=J.svc?SVC_PH[J.svc.ph]:F&&F.st==='prep'?`출격 준비 — ${PREP_TXT(F)}`:F&&F.st==='scr'?`🚨 비상출격 — ${PREP_TXT(F)}`:F&&F.st==='park'&&F.alert?null:null;if(!s)continue;const p=J.g.position;out.push({n:`${nm} · ${s}`,x:p.x,z:p.z,c:'sv'});}
   for(const D of DMG)out.push({n:DMG_TXT[D.st]||'피탄',x:D.x,z:D.z,c:'dm'});
   return out;}
-function warTick(dt){if(!WAR.on||!st.started)return;dt=Math.min(dt,.1);if(st.playing){WAR.t+=dt;EV.next=1e9;
-    if(!WAR.raid){WAR.raidT-=dt*WAR.mMul;if(WAR.raidT<=0){WAR.raidT=260+Math.random()*260;raidStart();}}
-    if(!EV.cur){WAR.airT-=dt*WAR.aMul;if(WAR.airT<=0){WAR.airT=330+Math.random()*300;if(evAlertF({ag:1})&&(Math.random()<.45||!(ALERTF.some(F=>F.st==='park'&&F.role!=='AG')||FLIGHTS.some(F=>F.mis==='CAP'&&F.st==='msn'))))evStart(true);   // 전시에도 공대지 · 공대함 돌발상황(적 함대 · 이동식 발사대 등)이 섞여 나옴
+function warTick(dt){if(!WAR.on||!st.started)return;dt=Math.min(dt,.1);if(st.playing){WAR.t+=dt;EV.next=1e9;const AIR=BRX.m==='air';if(WAR.siren&&!AIR)sirenOff();   // 공습 · 적기 침투는 공군기지에 있을 때만 새로 일어남
+    if(!WAR.raid&&AIR){WAR.raidT-=dt*WAR.mMul;if(WAR.raidT<=0){WAR.raidT=260+Math.random()*260;raidStart();}}
+    if(!EV.cur&&AIR){WAR.airT-=dt*WAR.aMul;if(WAR.airT<=0){WAR.airT=330+Math.random()*300;if(evAlertF({ag:1})&&(Math.random()<.45||!(ALERTF.some(F=>F.st==='park'&&F.role!=='AG')||FLIGHTS.some(F=>F.mis==='CAP'&&F.st==='msn'))))evStart(true);   // 전시에도 공대지 · 공대함 돌발상황(적 함대 · 이동식 발사대 등)이 섞여 나옴
       else if(ALERTF.some(F=>F.st==='park')||FLIGHTS.some(F=>F.mis==='CAP'&&F.st==='msn'))airRaidStart();else WAR.airT=60;}}
     opTick(dt);raidTick(dt);interceptTick(dt);mslTick(dt);emitTick(dt);}
   poolTick(SMK,dt,false);poolTick(FIR,dt,true);burstTick(dt);warHud();

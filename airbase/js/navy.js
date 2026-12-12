@@ -187,9 +187,9 @@ function nvLaunch(n=1){let k=0;for(let c=0;c<2&&k<n;c++){const C=NV_CAT[c];let N
     if(!N){N=NV.jets.find(j=>j.st==='park'&&j.cat==null);if(!N)break;C.busy=N;N.cat=c;const s=C.s,b=[s[0]-C.d[0]*26,s[1]-C.d[1]*26];nvPath(N,[[N.lx,N.lz],[(N.lx+b[0])/2-6,(N.lz+b[1])/2],b,s],'hook');k++;continue;}
     N.st='hook';N.t=0;k++;}
   if(!k){toast('출격할 수 있는 함재기가 없습니다 (모두 비행 중이거나 이동 중)');return;}
-  radio('항모 대한민국함',`함재기 ${k}기 캐터펄트 발진 준비! 제트 블라스트 디플렉터 상승.`);}
+  radioN('항모 대한민국함',`함재기 ${k}기 캐터펄트 발진 준비! 제트 블라스트 디플렉터 상승.`);}
 function nvRecover(){const A=NV.jets.filter(N=>N.st==='air');if(!A.length){toast('비행 중인 함재기가 없습니다');return;}
-  A.forEach((N,i)=>{N.st='wait';N.t=-i*22;});radio('항모 대한민국함',`함재기 ${A.length}기 귀환 명령 — 착함 패턴 진입, 3번 와이어 목표.`);}
+  A.forEach((N,i)=>{N.st='wait';N.t=-i*22;});radioN('항모 대한민국함',`함재기 ${A.length}기 귀환 명령 — 착함 패턴 진입, 3번 와이어 목표.`);}
 const nvSin35=Math.tan(3.5*PI/180);
 function nvJetTick(N,dt){N.t+=dt;const C=N.cat!=null?NV_CAT[N.cat]:null;
   if(N.st==='taxi'){const P=N.path,a=P[N.pi],b=P[N.pi+1];if(!b){N.st=N.next||'park';N.t=0;if(N.st==='park'){N.h=N.spot[2];}else if(C){N.h=Math.atan2(C.d[0],C.d[1]);}nvPose(N);return;}
@@ -199,11 +199,11 @@ function nvJetTick(N,dt){N.t+=dt;const C=N.cat!=null?NV_CAT[N.cat]:null;
     if(N.t>1.5)nvAB(N,true);if(N.t>4){N.st='cat';N.t=0;N.v=0;N.s=0;rocketSnd(NV.x+N.lx,NV.z+N.lz,1);}return;}
   if(N.st==='cat'){N.v+=31*dt;N.s+=N.v*dt;if(Math.random()<.6)puff(SMK,NV.x+C.s[0]+C.d[0]*N.s,NV.deck+.4,NV.z+C.s[1]+C.d[1]*N.s,1,5,1.6,.82,.83,.85,0,1.5,0);
     N.lx=C.s[0]+C.d[0]*N.s;N.lz=C.s[1]+C.d[1]*N.s;nvPose(N);
-    if(N.s>=C.L+8){N.st='fly';N.t=0;N.vy=0;const J=NV.jbd[N.cat];if(J)J.tg=0;C.busy=null;N.cat=null;N.dir=C.d.slice();radio('항모 대한민국함',`${N.cs} 발진! 캐터펄트 ${NV_CAT.indexOf(C)+1}번.`);}return;}
+    if(N.s>=C.L+8){N.st='fly';N.t=0;N.vy=0;const J=NV.jbd[N.cat];if(J)J.tg=0;C.busy=null;N.cat=null;N.dir=C.d.slice();radioN('항모 대한민국함',`${N.cs} 발진! 캐터펄트 ${NV_CAT.indexOf(C)+1}번.`);}return;}
   if(N.st==='fly'){N.v=Math.min(170,N.v+9*dt);N.vy=Math.min(28,N.vy+(N.t<1.2?-3:7)*dt);N.y+=N.vy*dt;N.lx+=N.dir[0]*N.v*dt;N.lz+=N.dir[1]*N.v*dt;N.p=Math.atan2(N.vy,N.v);N.h=Math.atan2(N.dir[0],N.dir[1]);
     if(N.t>3)nvGear(N,false);if(N.t>14)nvAB(N,false);nvPose(N);if(N.t>38){N.st='air';N.J.g.visible=false;N.t=0;}return;}
   if(N.st==='wait'){if(N.t>=0){N.st='appr';N.t=0;N.s=0;N.J.g.visible=true;nvGear(N,true);nvAB(N,false);}return;}
-  if(N.st==='appr'||N.st==='trap'){const D0=2600;if(N.st==='appr'){N.s+=68*dt;if(N.s>=D0){N.st='trap';N.v=68;N.s2=0;radio('항모 대한민국함',`${N.cs} 착함 — 와이어 걸림!`);boomSnd(NV.x+NV_TD[0],NV.z+NV_TD[1],false);}}
+  if(N.st==='appr'||N.st==='trap'){const D0=2600;if(N.st==='appr'){N.s+=68*dt;if(N.s>=D0){N.st='trap';N.v=68;N.s2=0;radioN('항모 대한민국함',`${N.cs} 착함 — 와이어 걸림!`);boomSnd(NV.x+NV_TD[0],NV.z+NV_TD[1],false);}}
     else{N.v=Math.max(0,N.v-28*dt);N.s2+=N.v*dt;if(N.v<=0&&N.t>0){const sp=N.spot;const stop=[N.lx,N.lz];N.y=0;N.p=0;nvPath(N,[stop,[stop[0]+10,stop[1]-14],[sp[0]-(sp[3]!=null?0:9),sp[1]+(sp[3]!=null?22:10)],[sp[0],sp[1]]],'park');if(sp[3]!=null){N.cat=sp[3];NV_CAT[sp[3]].busy=N;}return;}}
     const s=N.st==='appr'?N.s-D0:N.s2;N.lx=NV_TD[0]+NV_D[0]*s;N.lz=NV_TD[1]+NV_D[1]*s;N.y=N.st==='appr'?Math.max(0,-s*nvSin35):0;N.p=N.st==='appr'?nvSin35*-1*0+.06:0;N.h=Math.atan2(NV_D[0],NV_D[1]);
     if(N.st==='trap'&&N.v<=0)N.t=0.01;nvPose(N);return;}}
@@ -214,7 +214,7 @@ function nvFire(){const e=ENBY[NV.ui.tgt];if(!e||e.hp<=0){toast('표적을 먼�
     setTimeout(()=>{const g=mslT().cm.clone();scene.add(g);g.rotation.order='YXZ';const m={g,x:s.x+(Math.random()-.5)*3,y:sp.H+1,z,vx:0,vy:20,vz:0,t:0,e,fl:g.getObjectByName('fl'),from:s.nm};g.position.set(m.x,m.y,m.z);NV.ms.push(m);
       rocketSnd(m.x,m.z,1);for(let k=0;k<8;k++)puff(SMK,m.x,m.y+1,m.z,2,9,3,.8,.8,.8,(Math.random()-.5)*4,3,(Math.random()-.5)*4);},i*1800);}
   NV.stock-=n;NV.log.unshift(`🚀 ${e.nm} — 순항미사일 ${n}발 발사 (남은 ${NV.stock}발)`);if(NV.log.length>8)NV.log.length=8;
-  radio('항모전단 사령부',`함대지 순항미사일 ${n}발, ${e.nm}을 향해 발사! 비행 시간 약 ${Math.round(Math.hypot(e.x-NV.x,e.z-NV.z)/320/60*10)/10}분.`);}
+  radioN('항모전단 사령부',`함대지 순항미사일 ${n}발, ${e.nm}을 향해 발사! 비행 시간 약 ${Math.round(Math.hypot(e.x-NV.x,e.z-NV.z)/320/60*10)/10}분.`);}
 const _nvV=new THREE.Vector3();
 function nvMslTick(dt){for(let i=NV.ms.length-1;i>=0;i--){const m=NV.ms[i];m.t+=dt;const e=m.e,dx=e.x-m.x,dz=e.z-m.z,dh=Math.hypot(dx,dz);
     if(m.t<3.5){m.vy=Math.min(140,m.vy+60*dt);m.vx*=.9;m.vz*=.9;}
@@ -224,7 +224,7 @@ function nvMslTick(dt){for(let i=NV.ms.length-1;i>=0;i--){const m=NV.ms[i];m.t+=
     if(m.y<=2||dh<25){airBoom(m.x,Math.max(4,m.y),m.z,2);for(let k=0;k<8;k++)puff(FIR,m.x+(Math.random()-.5)*20,6+Math.random()*12,m.z+(Math.random()-.5)*20,8,26,1+Math.random(),1,.5,.15);
       scene.remove(m.g);NV.ms.splice(i,1);if(NV.cam&&NV.cam.m==='msl'&&NV.cam.o===m){NV.cam={m:'hit',x:m.x,z:m.z,t:0};}
       if(dh<380&&e.hp>0){const d=38+Math.random()*24;e.hp=Math.max(0,e.hp-d);NV.log.unshift(`💥 ${e.nm} 명중 · 남은 전력 ${Math.round(e.hp/e.max*100)}%`);
-        if(e.hp<=0){campCraters(e);campRuin(e);campTargets();campEffects();campLog(`⚓ ${e.nm} 완전 파괴 (함대지 순항미사일)`);setTimeout(()=>radio('합동참모본부',`${e.nm} 완전 파괴 확인! 해군 순항미사일 타격 성공. 남은 적 기지 ${enAlive().length}곳.`),2000);}else campSave();}
+        if(e.hp<=0){campCraters(e);campRuin(e);campTargets();campEffects();campLog(`⚓ ${e.nm} 완전 파괴 (함대지 순항미사일)`);setTimeout(()=>radioN('합동참모본부',`${e.nm} 완전 파괴 확인! 해군 순항미사일 타격 성공. 남은 적 기지 ${enAlive().length}곳.`),2000);}else campSave();}
       else if(dh>=380)NV.log.unshift(`… ${e.nm} 빗나감`);if(NV.log.length>8)NV.log.length=8;}}}
 
 /* ====================== 함대 지휘 창 (⚓ 함대 · N) ====================== */

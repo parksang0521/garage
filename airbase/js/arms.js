@@ -212,7 +212,7 @@ const HMIS={SOF:{n:'특수부대 투입',ic:'🪂',d:'UH-60 · CH-47에 특수�
   ARMY:{n:'육군 지원 (근접 항공 지원)',ic:'🎖',d:'휴전선 부근 아군 지상군 상공에서 엄호 · 화력 지원(로켓)을 합니다.',need:null,tg:'fr'},
   ARMOR:{n:'적 기갑부대 공격',ic:'🛡',d:'AH-64 아파치가 헬파이어 대전차 미사일로 적 기갑 · 기계화 부대를 공격합니다.',need:['ah64'],tg:'ay'},
   TRAIN:{n:'훈련 비행',ic:'🎯',d:'기지 남쪽 훈련 공역을 대형으로 비행하고 돌아옵니다.',need:null,tg:null}};
-const HFRONT=[{nm:'서부전선 제1군단',x:-24000,z:-19000},{nm:'중부전선 제5군단',x:-7000,z:-18000},{nm:'동부전선 제3군단',x:12000,z:-17000}];
+const HFRONT=[{nm:'서부전선 제1군단',x:-37130,z:-28960},{nm:'중부전선 제5군단',x:-20130,z:-27960},{nm:'동부전선 제3군단',x:-1130,z:-26960}];
 const HFL=[];let HFN=0;const HCS=['독수리','바람','천마','매','불새','청룡'];
 function hTargets(m){const T=HMIS[m].tg;if(T==='fr')return HFRONT;if(T==='ay')return ENEMY.filter(e=>e.hp>0&&(e.ty==='army'||e.ty==='mlrs'||e.ty==='art'));if(T==='en')return ENEMY.filter(e=>e.hp>0);return [];}
 function hfGo(idx,m,ti){const hs=idx.map(i=>HELIS[i]).filter(H=>H&&H.st==='park'&&!H.HF);if(!hs.length)return;const M_=HMIS[m],T=hTargets(m)[ti];if(M_.tg&&!T){toast('표적 · 지점을 고르세요');return;}

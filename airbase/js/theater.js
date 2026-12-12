@@ -1,9 +1,9 @@
 /* ---------- 2026-12-12: 한반도 전구(戰區) 지도 ----------
    실제 경위도를 게임 좌표로 바꿔 한반도 · 주변 바다 · 섬 · 휴전선을 만든다. 1 게임 m ≈ 실제 7.8 m (경도 1° = 11,319 m, 위도 1° = 14,231 m).
-   기준점(0,0) = 공군기지 = 북위 36.6° 동경 127.5° (남한 한가운데). 북쪽이 -z, 동쪽이 +x.
+   기준점(0,0) = 공군기지 = 제11전투비행단(대구) 북위 35.9° 동경 128.66° (2026-12-12 대구로 이전). 북쪽이 -z, 동쪽이 +x.
    공군기지 = 가운데 · 전방 포병대대 = 휴전선 바로 아래 · 항모전단 = 동해 가운데(울릉도 남동쪽) · 합동참모본부 지하 벙커 = 후방 */
-const KR_KX=11319,KR_KZ=14231;
-function krXZ(lon,lat){return [(lon-127.5)*KR_KX,-(lat-36.6)*KR_KZ];}
+const KR_KX=11319,KR_KZ=14231,KR_LO=128.66,KR_LA=35.9;
+function krXZ(lon,lat){return [(lon-KR_LO)*KR_KX,-(lat-KR_LA)*KR_KZ];}
 // 해안선 (경도, 위도) — 신의주에서 서해안을 따라 남쪽 → 남해안 → 동해안 → 두만강 하구
 const KR_COAST=[[124.37,40.09],[124.62,39.82],[124.95,39.72],[125.25,39.62],[125.52,39.55],[125.45,39.33],[125.38,39.08],[125.15,38.85],[125.08,38.68],[124.92,38.45],[124.72,38.15],[124.98,37.92],[125.35,37.82],[125.62,37.72],[125.95,37.78],[126.25,37.73],[126.45,37.72],
   [126.55,37.62],[126.6,37.47],[126.65,37.3],[126.8,37.0],[126.55,36.98],[126.3,36.95],[126.12,36.82],[126.2,36.62],[126.35,36.45],[126.52,36.25],[126.62,36.02],[126.68,35.92],[126.55,35.78],[126.45,35.62],[126.48,35.45],[126.38,35.25],[126.3,35.08],[126.38,34.85],[126.25,34.72],[126.15,34.55],[126.35,34.38],[126.55,34.3],
@@ -37,7 +37,7 @@ const KR_TEX=(()=>{const L0=123.5,L1=132.5,A0=32.8,A1=43.3,W=1024,H=1536,px=(lo,
     river([[124.37,40.09],[125.0,40.45],[125.6,40.75],[126.2,41.05],[126.8,41.4],[127.5,41.55],[128.1,41.9]],2.6);   // 압록강 (국경)
     river([[128.1,41.9],[128.6,42.05],[129.2,42.3],[129.7,42.45],[130.0,42.65],[130.4,42.4],[130.68,42.3]],2.4);   // 두만강 (국경)
     g.strokeStyle='rgba(160,60,40,.9)';g.lineWidth=4;g.beginPath();KR_DMZ.forEach((p,i)=>{const [x,y]=px(...p);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});
-  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.repeat.set(1/((L1-L0)*KR_KX),1/((A1-A0)*KR_KZ));t.offset.set((127.5-L0)/(L1-L0),(36.6-A0)/(A1-A0));return t;})();
+  t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.repeat.set(1/((L1-L0)*KR_KX),1/((A1-A0)*KR_KZ));t.offset.set((KR_LO-L0)/(L1-L0),(KR_LA-A0)/(A1-A0));return t;})();
 const KR_LANDM=new THREE.MeshLambertMaterial({color:0xffffff,map:KR_TEX,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4});
 const KR_SEAM=new THREE.MeshLambertMaterial({color:0x1b3650,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:8});
 function krShape(P,holes){const s=new THREE.Shape();P.forEach(([lo,la],i)=>{const [x,z]=krXZ(lo,la);i?s.lineTo(x,-z):s.moveTo(x,-z);});
@@ -45,7 +45,7 @@ function krShape(P,holes){const s=new THREE.Shape();P.forEach(([lo,la],i)=>{cons
 {const add=(P,holes,y=-.3)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(krShape(P,holes)),KR_LANDM);m.rotation.x=-PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m;};
   add(KR_MAIN,[[[-3490,-3490],[3490,-3490],[3490,3490],[-3490,3490]]]);   // 공군기지 잔디(7km 사각형) 자리는 비움 — 겹쳐 깜빡이지 않게
   for(const P of[KR_SHANDONG,KR_JAPAN,KR_TSUSHIMA,KR_JEJU,KR_ULL,KR_OKI])add(P);
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(420000,320000),KR_SEAM);sea.rotation.x=-PI/2;sea.position.set(0,-.45,-20000);scene.add(sea);
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(420000,320000),KR_SEAM);sea.rotation.x=-PI/2;sea.position.set(krXZ(127.5,38)[0],-.45,krXZ(127.5,38)[1]);scene.add(sea);
   // 휴전선 띠 (폭 약 4km → 게임 500m)
   const dm=new THREE.MeshLambertMaterial({color:0x7a4e34,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   for(let i=0;i<KR_DMZ.length-1;i++){const [x0,z0]=krXZ(...KR_DMZ[i]),[x1,z1]=krXZ(...KR_DMZ[i+1]),L=Math.hypot(x1-x0,z1-z0);
@@ -68,6 +68,6 @@ function krMountains(avoid){const N=700,geo=new THREE.ConeGeometry(1,1,7),mat=ne
 const KR_GEO=[['서 해 (황해)',124.6,36.4],['동 해',131.2,38.6],['남 해',127.6,33.9],['대 한 해 협',129.4,34.2],['중 국',123.0,41.6],['일 본',134.8,35.0],['러 시 아',131.8,43.6],['북 한',126.8,40.3],['대 한 민 국',128.1,36.9],
   ['서울',126.98,37.57],['평양',125.75,39.03],['부산',129.05,35.15],['대구',128.6,35.87],['광주',126.85,35.16],['대전',127.38,36.35],['인천',126.62,37.45],['강릉',128.9,37.75],['개성',126.55,37.97],['원산',127.45,39.15],['함흥',127.53,39.92],['신의주',124.4,40.1],['청진',129.78,41.8],['제주도',126.55,33.38],['울릉도',130.87,37.55],['독도',131.87,37.24],['휴 전 선 (DMZ)',127.3,38.42]].map(([n,lo,la])=>[n,...krXZ(lo,la)]);
 // 각 군 위치 (게임 좌표)
-const KR_ARMY=[-4900,-19800];   // 전방 포병대대 (연천 · 북위 38.0°) — 휴전선까지 약 3km(실제 23km)
-const KR_JCS=[-3960,10670];     // 합동참모본부 지하 벙커 (후방 · 북위 35.85°)
+const KR_ARMY=krXZ(127.067,37.991);   // 전방 포병대대 (연천 · 북위 38.0°) — 휴전선까지 약 3km(실제 23km)
+const KR_JCS=krXZ(127.15,35.85);     // 합동참모본부 지하 벙커 (후방 · 북위 35.85°)
 const KR_NAVY=krXZ(131.05,37.15);   // 항모전단 (동해 가운데 · 울릉도 남동쪽)

@@ -36,7 +36,7 @@ function initBombers(){const n={};
    단면을 이어 붙인 동체 · 사각 공기흡입구 · LEX · 사다리꼴 주날개 · 수평꼬리 · 바깥으로 기운 쌍수직꼬리 · 쌍발 노즐 · 날개 끝 AIM-9 · 날개 밑 연료탱크 · 접히는 랜딩기어
    도장: 해군 저시인성 회색 2톤 · 미 해군 성조 휘장(작게) · NAVY 글씨 · 꼬리 부호 */
 function loftGeo(S,seg=20){const pos=[],idx=[],ring=seg;
-  for(const [z,hw,hh,yc,n] of S)for(let i=0;i<ring;i++){const t=i/ring*PI*2,c=Math.cos(t),s=Math.sin(t),e=2/(n||2);pos.push(hw*Math.sign(c)*Math.pow(Math.abs(c),e),yc+hh*Math.sign(s)*Math.pow(Math.abs(s),e),z);}
+  for(const [z,hw,hh,yc,n,hb] of S)for(let i=0;i<ring;i++){const t=i/ring*PI*2,c=Math.cos(t),s=Math.sin(t),e=2/(n||2);pos.push(hw*Math.sign(c)*Math.pow(Math.abs(c),e),yc+(s<0&&hb?hb:hh)*Math.sign(s)*Math.pow(Math.abs(s),e),z);}   // hb: 아래쪽 높이(없으면 위와 같음)
   for(let k=0;k<S.length-1;k++)for(let i=0;i<ring;i++){const a=k*ring+i,b=k*ring+(i+1)%ring,c=a+ring,d=b+ring;idx.push(a,c,b,b,c,d);}
   for(const [k,fl] of[[0,1],[S.length-1,0]]){const cI=pos.length/3;pos.push(0,S[k][3],S[k][0]);for(let i=0;i<ring;i++){const a=k*ring+i,b=k*ring+(i+1)%ring;if(fl)idx.push(cI,a,b);else idx.push(cI,b,a);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
@@ -44,14 +44,14 @@ function loftGeo(S,seg=20){const pos=[],idx=[],ring=seg;
 function plateGeo(P,t){const sh=new THREE.Shape();P.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,-t/2,0);g.computeVertexNormals();return g;}
 let F18T=null;
 function buildF18(){if(F18T)return F18T;const root=new THREE.Group();root.name='f18';
-  const top=M(0x939ba1,.6,.22),bot=M(0xaab0b5,.6,.2),dk=M(0x2b2f33,.55,.5),noz=M(0x5a524b,.42,.8),gl=new THREE.MeshStandardMaterial({color:0x2a3a44,roughness:.05,metalness:.7,transparent:true,opacity:.7}),
-    tire=M(0x111111,.9,0),strut=M(0xd4d7da,.35,.6),wht=M(0xe6e6e2,.5,.1),rad=M(0x8c9296,.55,.15),edge=M(0x7d848a,.6,.3),gold=M(0x8a6a28,.2,.9),seat=M(0x1c1f22,.8,.1),well=M(0xcfd2d4,.6,.2);
+  const top=M(0x3a4147,.55,.24),bot=M(0x4a5156,.55,.22),dk=M(0x1e2124,.55,.5),noz=M(0x3a3632,.42,.8),gl=new THREE.MeshStandardMaterial({color:0x5a4a26,roughness:.04,metalness:.85,transparent:true,opacity:.82}),   // 2026-12-12: 미 해군 전술 회색(위 진하게 · 아래 밝게) · 금빛 코팅 캐노피
+    tire=M(0x111111,.9,0),strut=M(0x8c9094,.35,.6),wht=M(0xa4a6a4,.5,.1),rad=M(0x454c52,.55,.15),edge=M(0x40474c,.6,.3),gold=M(0x8a6a28,.2,.9),seat=M(0x1c1f22,.8,.1),well=M(0x8a8d90,.6,.2);
   paintMat(top,[1.15,1,.9]);paintMat(bot,[1.15,1,.8]);
   const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);root.add(m);return m;};
   const plate=(P,t,mat,y,flip)=>{const Q=flip?P.map(([x,z])=>[-x,z]).reverse():P;return add(plateGeo(Q,t),mat,0,y,0);};
   // 동체: 아래로 살짝 처진 레이돔 → 각진 차인(옆 모서리)이 있는 앞동체 → 조종석 → 넓은 중앙동체 → 쌍발 엔진 뒷동체
-  add(loftGeo([[9.32,.03,.03,1.96,2],[9.0,.17,.16,1.97,2],[8.4,.34,.31,1.99,2.1],[7.6,.49,.45,2.03,2.3],[6.6,.63,.57,2.08,2.7],[5.6,.74,.64,2.13,3.1],[4.6,.8,.7,2.18,3.3],
-    [3.6,.88,.73,2.19,3.5],[2.6,1.02,.74,2.16,3.7],[1.4,1.24,.75,2.11,3.9],[0,1.4,.76,2.07,4],[-2,1.44,.74,2.05,4],[-4.2,1.38,.68,2.01,3.8],[-6.2,1.26,.6,1.98,3.4],[-7.8,1.12,.53,1.96,3],[-8.45,1.06,.5,1.95,2.8]],28),top);
+  add(loftGeo([[9.32,.03,.03,1.98,2,.03],[9.05,.16,.15,1.98,2,.16],[8.5,.31,.28,2.0,2.1,.31],[7.7,.46,.42,2.05,2.2,.47],[6.7,.6,.55,2.12,2.4,.62],[5.7,.71,.65,2.18,2.6,.73],[4.7,.79,.72,2.22,2.8,.8],
+    [3.6,.88,.75,2.22,3.0,.84],[2.6,1.02,.75,2.2,3.4,.86],[1.4,1.22,.74,2.14,3.8,.86],[0,1.38,.72,2.08,4,.84],[-2,1.43,.7,2.05,4,.8],[-4.2,1.37,.62,2.0,3.8,.72],[-6.2,1.25,.55,1.98,3.4,.62],[-7.8,1.12,.5,1.96,3,.55],[-8.45,1.06,.48,1.95,2.8,.52]],32),top);   // 2026-12-12: 조종석 밑 앞동체를 사진처럼 깊고 통통하게
   add(loftGeo([[9.36,.04,.04,1.96,2],[9.05,.15,.14,1.965,2]]),rad);
   // 차인(앞동체 옆 날카로운 모서리) — 기수에서 LEX로 이어짐
   for(const s of[1,-1])plate([[.05,8.6],[.66,6.4],[.84,4.6],[1.0,3.2],[.9,3.2],[.72,4.6],[.55,6.4],[.0,8.6]],.05,top,2.0,s<0);
@@ -62,11 +62,13 @@ function buildF18(){if(F18T)return F18T;const root=new THREE.Group();root.name='
   box(.62,.16,.5,dk,0,2.98,5.1,root);box(.05,.2,.35,gold,0,3.12,5.32,root);   // HUD 유리판
    add(loftGeo([[1.1,.5,.42,2.76,2.2],[-.6,.44,.3,2.7,2.2],[-3.8,.3,.2,2.58,2]]),top);}
   // LEX: 조종석 옆부터 주날개 앞전까지 크게 굽은 판 + 위 펜스(작은 세로판)
-  for(const s of[1,-1]){plate([[.7,6.0],[.95,5.2],[1.25,4.2],[1.55,3.0],[1.8,1.8],[1.95,.9],[1.95,.2],[1.0,.2],[.75,3.0]],.12,top,2.36,s<0);box(.04,.28,.9,top,s*1.45,2.55,1.0,root);}
+  for(const s of[1,-1]){plate([[.72,6.4],[.92,5.6],[1.18,4.6],[1.48,3.5],[1.8,2.4],[2.05,1.4],[2.2,.6],[2.25,-.2],[1.0,-.2],[.75,3.0]],.14,top,2.2,s<0);box(.04,.3,1.0,top,s*1.55,2.4,1.2,root);}   // LEX: 조종석 옆에서 날개 뿌리까지 크게 휘어 넓어지는 판 + 위 펜스
   // 공기흡입구(사다리꼴 캐럿형): 동체 옆으로 붙은 각진 덕트 + 앞쪽으로 기운 입구 · 안쪽 검은 덕트 · 경계층 분리판
-  for(const s of[1,-1]){add(loftGeo([[2.6,.34,.5,1.62,6],[1.6,.42,.52,1.6,6],[0,.42,.5,1.63,5],[-2.2,.32,.42,1.72,4]],16),bot,s*1.32,0,0);
-    const ip=new THREE.Mesh(new THREE.PlaneGeometry(.62,.9),dk);ip.position.set(s*1.32,1.62,2.62);ip.rotation.set(-.25,0,s*.12);root.add(ip);
-    box(.04,.86,.7,edge,s*.93,1.7,2.3,root);}
+  for(const s of[1,-1]){add(loftGeo([[2.78,.37,.5,1.6,8],[2.3,.41,.52,1.58,8],[1.0,.45,.53,1.6,6],[-.6,.43,.49,1.66,5],[-2.4,.32,.4,1.76,4]],24),top,s*1.3,0,0);
+    const F=new THREE.Group();F.position.set(s*1.3,1.6,2.8);F.rotation.set(-.28,s*.1,0);root.add(F);   // 사다리꼴 입구 테두리(위가 앞으로 나옴) + 안쪽 검은 덕트
+    box(.8,.07,.09,edge,0,.5,0,F);box(.66,.07,.09,edge,0,-.5,0,F);box(.07,1.04,.09,edge,s*.38,0,0,F).rotation.z=s*.08;box(.07,1.04,.09,edge,-s*.36,0,0,F);
+    const ip=new THREE.Mesh(new THREE.PlaneGeometry(.7,.96),dk);ip.position.z=-.06;F.add(ip);
+    box(.04,.9,.75,edge,s*.9,1.7,2.35,root);}
   // 주날개: 앞전 개(dog)이빨(바깥 앞전 플랩이 살짝 앞으로 튀어나옴) · 날개 접힘선 · 앞전 플랩 · 뒷전 플랩 · 에일러론
   for(const s of[1,-1]){plate([[1.6,1.2],[4.3,-.55],[4.3,-.4],[6.45,-1.82],[6.45,-3.32],[4.3,-3.58],[1.6,-3.75]],.17,top,2.02,s<0);
     plate([[1.9,.98],[4.25,-.55],[4.25,-.78],[1.9,.72]],.18,edge,2.03,s<0);plate([[4.36,-.42],[6.4,-1.8],[6.4,-2.0],[4.36,-.64]],.18,edge,2.03,s<0);   // 앞전 플랩

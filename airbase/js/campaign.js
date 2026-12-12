@@ -39,17 +39,17 @@ function campHit(O,mf){const e=O.tgt;if(!e||!e.id||e.hp<=0)return;let dmg=0;
   for(const F of mf)for(const J of F.order)if(J.passes>0)dmg+=J.home&&J.home.big?110:42;
   dmg=Math.round(Math.max(30,dmg)*(.85+Math.random()*.3));if(e.sof){dmg=Math.round(dmg*1.5);e.sof=0;}const was=e.hp;e.hp=Math.max(0,e.hp-dmg);campCraters(e);
   if(e.hp<=0){campRuin(e);campTargets();campLog(`💥 ${e.nm} 완전 파괴 (작전 '${O.code}')`);
-    setTimeout(()=>radio('합동참모본부',`${e.nm} 완전 파괴 확인! 적 ${ENTYPE[e.ty].n} 무력화. 남은 적 기지 ${enAlive().length}곳.`),6500);}
+    setTimeout(()=>radioAll('합동참모본부',`${e.nm} 완전 파괴 확인! 적 ${ENTYPE[e.ty].n} 무력화. 남은 적 기지 ${enAlive().length}곳.`),6500);}
   else{campLog(`🎯 ${e.nm} 타격 — 남은 전력 ${Math.round(e.hp/e.max*100)}% (작전 '${O.code}')`);
-    setTimeout(()=>radio('합동참모본부',`전과 분석 — ${e.nm} 피해 ${Math.round((was-e.hp)/e.max*100)}%, 남은 전력 ${Math.round(e.hp/e.max*100)}%. 재타격이 필요하다.`),6500);}
+    setTimeout(()=>radioAll('합동참모본부',`전과 분석 — ${e.nm} 피해 ${Math.round((was-e.hp)/e.max*100)}%, 남은 전력 ${Math.round(e.hp/e.max*100)}%. 재타격이 필요하다.`),6500);}
   campEffects();
-  if(e.eff==='msl')setTimeout(()=>radio('합동참모본부','적 미사일 전력 감소 — 미사일 공습 빈도가 줄어들 것이다.'),11000);
-  if(e.eff==='air')setTimeout(()=>radio('합동참모본부','적 항공 전력 감소 — 적기 침투 빈도가 줄어들 것이다.'),11000);
-  if(!enAlive().length)setTimeout(()=>radio('합동참모본부','🎖 의장님, 휴전선 이북 적 군사기지 전부 무력화! 캠페인 승리입니다!'),15000);}
+  if(e.eff==='msl')setTimeout(()=>radioAll('합동참모본부','적 미사일 전력 감소 — 미사일 공습 빈도가 줄어들 것이다.'),11000);
+  if(e.eff==='air')setTimeout(()=>radioAll('합동참모본부','적 항공 전력 감소 — 적기 침투 빈도가 줄어들 것이다.'),11000);
+  if(!enAlive().length)setTimeout(()=>radioAll('합동참모본부','🎖 의장님, 휴전선 이북 적 군사기지 전부 무력화! 캠페인 승리입니다!'),15000);}
 function campOpFail(O){campLog(`❌ 작전 '${O.code}' 실패${O.tgt?` — ${O.tgt.nm}`:''}`);}
 /* 날짜: 새벽 6시를 지날 때마다 작전 하루가 지남 */
 let campPrevTOD=TOD,campSaveT=0;
-function campTick(dt){if(!st.playing)return;if(campPrevTOD<6&&TOD>=6&&TOD<7){CAMP.day++;radio('합동참모본부',`작전 ${CAMP.day}일차 아침입니다. 남은 적 기지 ${enAlive().length}곳.`);campSave();}campPrevTOD=TOD;
+function campTick(dt){if(!st.playing)return;if(campPrevTOD<6&&TOD>=6&&TOD<7){CAMP.day++;radioAll('합동참모본부',`작전 ${CAMP.day}일차 아침입니다. 남은 적 기지 ${enAlive().length}곳.`);campSave();}campPrevTOD=TOD;
   campSaveT+=dt;if(campSaveT>15){campSaveT=0;campSave();}}
 /* 화면에 쓰는 글 */
 function campBar(){return ` │ 🎯 적 기지 파괴 ${enDead().length}/${ENEMY.length} │ 📅 ${CAMP.day}일차`;}
@@ -110,8 +110,8 @@ function campRuin(e,quiet){if(!e.g||e.ruined)return;e.ruined=true;
   if(!quiet)for(let i=0;i<6;i++)setTimeout(()=>airBoom(e.x+(Math.random()-.5)*300,30+Math.random()*60,e.z+(Math.random()-.5)*300,2.5),800+i*600);}
 ENEMY.forEach(campBuild);campTargets();campEffects();
 /* ---------- 지도: 전역 보기 · 적 기지 이름표 ---------- */
-const MAPMAX=95000;
-function mapView(th){if(th){MV.cx=3000;MV.cz=-17000;MV.h=60000;}else{MV.cx=pos.x;MV.cz=pos.z;MV.h=560;}}
+const MAPMAX=110000;
+function mapView(th){if(th){[MV.cx,MV.cz]=krXZ(127.75,37.75);MV.h=64000;}else{MV.cx=pos.x;MV.cz=pos.z;MV.h=560;}}
 function campFocus(i){const e=ENEMY[i];if(!e)return;MV.cx=e.x;MV.cz=e.z;MV.h=e.ty==='air'?1700:700;}
 const GEO=KR_GEO;   // 2026-12-12: 한반도 지명 (theater.js)
 let campLast='';
