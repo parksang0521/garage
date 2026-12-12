@@ -203,7 +203,7 @@ function startPos(){const a=curAc();if(a==="F15E"){pos.set(8,1.7,15+DZ07);yaw=Ma
 $('go').onclick=()=>{if(!ready)return;initAudio();if(boarded)unboard();resetLoad();startPos();crouch=false;st.started=true;renderMission();renderLoad();play();if(curAc()!=='F15E')toast(`${AC_NAME[curAc()]} 앞입니다 · 옆의 무장 트레일러에서 폭탄을 꺼내세요`);};
 $('resume').onclick=play;
 $('reset').onclick=()=>{resetLoad();play();};
-const toMenu=()=>{$('pause').hidden=$('done').hidden=true;goOffice('사령관실');play();};
+const toMenu=()=>{$('pause').hidden=$('done').hidden=true;jcEnter();play();toast('합동참모본부 지하 전투작전지휘실');};
 $('toMenu').onclick=toMenu;$('dMenu').onclick=toMenu;
 $('dStay').onclick=()=>{$('done').hidden=true;play();};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&st.playing&&!fallback&&!mapOpen&&!uiOpen)pause();});
@@ -221,12 +221,12 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyQ'&&st.held){toast(`${W[st.held].short} 카트로 반납`);setHeld(null);}
   if(e.code==='KeyC'&&!e.repeat){if(crouch&&ogMin(pos.x,pos.z)<1.85)toast('머리 위가 낮아 일어설 수 없어요');else crouch=!crouch;}
   if(e.code==='KeyM'&&!e.repeat&&!boarded)openMap(!mapOpen);
-  if(e.code==='KeyT'&&!e.repeat&&!mapOpen)toggleRadar();
+  if(e.code==='KeyT'&&!e.repeat&&!mapOpen&&BRX.m==='air')toggleRadar();
 if(e.code==='KeyV'&&!e.repeat&&!boarded&&!towerMode){TP=!TP;toast(TP?'3인칭 시점 — 다시 V를 누르면 1인칭':'1인칭 시점');}
-  if(e.code==='KeyK'&&!e.repeat&&!mapOpen)toggleCmd();
-  if(e.code==='KeyJ'&&!e.repeat&&!mapOpen)toggleSit();
+  if(e.code==='KeyK'&&!e.repeat&&!mapOpen)brKey();   // 2026-12-12: 지금 있는 군의 지휘 창
+  if(e.code==='KeyJ'&&!e.repeat&&!mapOpen&&BRX.m==='air')toggleSit();
   if(e.code==='KeyG'&&!e.repeat&&!mapOpen){const o=ordList()[0];if(o&&o.a!=='cxl')ordDo(o);}
-  if(e.code==='KeyH'&&!e.repeat)goOffice('사령관실로 돌아왔습니다');
+  if(e.code==='KeyH'&&!e.repeat)brGo('jcs',false);
   if(e.code==='KeyZ'&&!e.repeat)setZoom(ZOOM>1.5?1:4);
   if(mapOpen&&/^(Digit|Numpad)\d$/.test(e.code)){trBuf+=e.code.slice(-1);$('trBuf').textContent=`이동 번호: ${trBuf}`;clearTimeout(trTimer);trTimer=setTimeout(goBuf,900);}
   if(mapOpen&&(e.code==='Enter'||e.code==='NumpadEnter'))goBuf();

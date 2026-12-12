@@ -1,7 +1,7 @@
 /* ---------- 2026-12-11: 휴전선 아래 최전방 포병대대 ----------
    K9 자주포 20문(포대 4개 × 5문, 산을 파고 만든 콘크리트 진지 안) · 천무 다련장 8대(흙 방벽 안) · 대대 본부 · 생활관 · 철조망 울타리
    위치: 중부전선, 휴전선(z -20000)에서 남쪽으로 약 4km. 포는 모두 북쪽(적 방향)을 겨눔. 지도 바로 가기로 갈 수 있음 */
-var ARTY={x:-6000,z:-15600,x0:-620,x1:680,z0:-260,z1:340};
+var ARTY={x:KR_ARMY[0],z:KR_ARMY[1],x0:-620,x1:680,z0:-260,z1:340};
 function inArty(x,z){const A=ARTY;return !!A&&x>A.x+A.x0+1.5&&x<A.x+A.x1-1.5&&z>A.z+A.z0+1.5&&z<A.z+A.z1-1.5;}
 {const AX=ARTY.x,AZ=ARTY.z,rnd=Math.random;
 // 한국군 위장 무늬: 바탕 + 둥근 얼룩 + 크림색 구불구불한 줄 (화면 밝기에 맞춰 조금 어둡게)
@@ -354,7 +354,7 @@ function artyHTML(){const e=tgtE(),U8=ARTY.U,S=[...UI.sel].map(i=>U8[i]);const b
 function artyShow(on){$('arty').hidden=!on;$('bArt').classList.toggle('on',on);if(on){artLast='';artT=0;$('artyBody').innerHTML=artyHTML();}uiMode(panOpen());}
 function artyToggle(){const on=$('arty').hidden;if(on){if(radarOpen())toggleRadar(false);toggleSet(false);if(!$('cmd').hidden)toggleCmd();if(!$('sit').hidden)toggleSit();}artyShow(on);}
 $('bArt').addEventListener('click',artyToggle);
-addEventListener('keydown',e=>{if(e.code==='KeyB'&&!e.repeat&&!mapOpen&&st.playing&&!boarded)artyToggle();});
+addEventListener('keydown',e=>{if(e.code==='KeyB'&&!e.repeat&&!mapOpen&&st.playing&&!boarded&&BRX.m==='army')artyToggle();});
 $('arty').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,S=[...UI.sel].map(i=>ARTY.U[i]),e=tgtE();
   const names=L=>L.map(U=>U.nm).join(' · ');
   if(a==='close'){artyShow(false);return;}

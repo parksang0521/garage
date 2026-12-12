@@ -145,11 +145,11 @@ function ordTick(now){if(!ordUpd&&now-ordT<500)return;ordUpd=0;ordT=now;const L=
 $('orders').addEventListener('click',e=>{const d=e.target.closest('.od');if(d)ordDo(ordList()[+d.dataset.i]);});
 // 사령관실로 이동 · 자동 시작
 function goOffice(msg){if(boarded)unboard();if(towerMode)setTower(false);if(mapOpen)openMap(false);pos.set(HQ.x-11.3,1.7,HQ.z+.4);yaw=-PI/2;pitch=-.22;crouch=false;if(msg)toast(msg);}
-function autoStart(){st.mi=MISSIONS.length-1;resetLoad();goOffice();st.started=true;renderMission();renderLoad();
+function autoStart(){st.mi=MISSIONS.length-1;resetLoad();jcEnter();st.started=true;renderMission();renderLoad();
   const cr=document.querySelector('#menu p.small');if(cr)$('pause').querySelector('.card').appendChild(cr);
   st.playing=true;$('menu').hidden=$('pause').hidden=$('done').hidden=true;$('hud').hidden=false;$('touch').hidden=!TOUCH;$('topbar').hidden=false;
   TOD=7;setTimeout(()=>radio('부관','의장님, 북한의 기습 도발로 전쟁 상황입니다. 데프콘 2 발령! 알러트 4개 편대 5분 대기 중 — CAP 편대를 띄워 두시면 적기 침투에 바로 대응할 수 있습니다.'),1500);
-  setTimeout(()=>toast(TOUCH?'책상의 지휘 단말기를 보고 E — 편대 편성 · 출격 명령':'화면을 클릭하면 마우스로 둘러봅니다 · 책상 단말기 E 또는 K로 지휘'),600);}
+  setTimeout(()=>toast(TOUCH?'합동참모본부 지하 작전지휘실 — 위쪽 육군 · 해군 · 공군 버튼으로 각 군 기지로 이동':'화면을 클릭하면 둘러봅니다 · 위쪽 버튼 또는 1 · 2 · 3으로 육군 · 해군 · 공군 기지로 이동 · K 전군 현황'),600);setTimeout(()=>{brApply('jcs');jcShow(true);},900);}
 addEventListener('pointerdown',()=>initAudio(),{capture:true});addEventListener('keydown',()=>initAudio(),{capture:true});
 /* ================= 전시 상황 (데프콘 2) — 미사일 공습 · 방공포대 요격 · 북한 전투기 침투 · 합참 작전 하달 =================
    · 미사일 공습: MCRC 탐지 → 공습경보 사이렌 → 패트리어트 포대 교전(승인하면 멀리서부터 교전) → 요격 / 기지 피탄

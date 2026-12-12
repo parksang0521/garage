@@ -7,16 +7,16 @@ const ENTYPE={air:{n:'비행장',hp:200,ic:'✈'},art:{n:'장사정포',hp:100,i
   nav:{n:'해군 기지',hp:150,ic:'⚓'},cmd:{n:'지휘부',hp:130,ic:'🏛'},army:{n:'기갑 부대',hp:120,ic:'🛡'},dep:{n:'보급 창고',hp:100,ic:'📦'},rad:{n:'레이더 기지',hp:70,ic:'📡'}};
 // [id, 이름, 종류, x, z, 효과(msl: 미사일 공습 줄어듦 · air: 적기 침투 줄어듦), 바다 방향(해군: -1 서쪽 · 1 동쪽)]
 const ENEMY=[
-  ['ab1','적 전방 비행장','air',9000,-42000,'air'],['ab2','북창 비행장','air',-20000,-58000,'air'],['ab3','원산 갈마 비행장','air',22000,-56000,'air'],['ab4','순천 비행장','air',-6000,-62000,'air'],
-  ['ar1','휴전선 북방 장사정포 갱도 진지','art',-9000,-30000],['ar2','개성 장사정포 진지','art',-26000,-27000],['ar3','철원 북방 포병 진지','art',2000,-26000],['ar4','서해 해안포 진지','art',-32000,-24000],
-  ['ml1','240mm 방사포 진지','mlrs',-16000,-25000],['ml2','300mm 대구경 방사포 진지','mlrs',12000,-29000],['ml3','600mm 초대형 방사포 진지','mlrs',-2000,-40000,'msl'],
-  ['ms1','평안북도 산악 미사일 기지','msl',-16000,-46000,'msl'],['ms2','탄도미사일 지하 기지','msl',-28000,-55000,'msl'],['ms3','이동식 발사대(TEL) 집결지','msl',14000,-50000,'msl'],
-  ['sa1','적 지대공 미사일 기지','sam',4000,-36000],['sa2','SA-5 장거리 방공 진지','sam',-4000,-48000],['sa3','동부 방공 진지','sam',20000,-40000],
-  ['nv1','동해안 적 잠수함 기지','nav',30000,-44000,null,1],['nv2','서해 함대 사령부','nav',-33500,-40000,null,-1],['nv3','동해 고속정 기지','nav',30500,-28000,null,1],
-  ['cm1','적 전방 지휘부 지하 벙커','cmd',-4000,-52000],['cm2','적 전방 지휘소','cmd',-6000,-34000],
-  ['ay1','기갑사단 주둔지','army',18000,-36000],['ay2','기계화 군단 집결지','army',-20000,-34000],
-  ['dp1','후방 탄약 · 보급 창고','dep',-22000,-42000],['dp2','유류 저장소','dep',8000,-54000],
-  ['rd1','조기경보 레이더 기지','rad',8000,-24000],['rd2','산정 레이더 기지','rad',-14000,-38000]
+  ['ab1','적 전방 비행장 (태탄)','air',...krXZ(125.25,38.13),'air'],['ab2','북창 비행장','air',...krXZ(125.96,39.5),'air'],['ab3','원산 갈마 비행장','air',...krXZ(127.38,39.1),'air'],['ab4','순천 비행장','air',...krXZ(125.89,39.41),'air'],
+  ['ar1','휴전선 북방 장사정포 갱도 진지','art',...krXZ(126.85,38.25)],['ar2','개성 장사정포 진지','art',...krXZ(126.55,38.0)],['ar3','철원 북방 포병 진지','art',...krXZ(127.3,38.42)],['ar4','서해 해안포 진지 (옹진)','art',...krXZ(125.6,37.86)],
+  ['ml1','240mm 방사포 진지','mlrs',...krXZ(126.4,38.3)],['ml2','300mm 대구경 방사포 진지','mlrs',...krXZ(127.8,38.52)],['ml3','600mm 초대형 방사포 진지','mlrs',...krXZ(126.9,39.0),'msl'],
+  ['ms1','평안북도 산악 미사일 기지','msl',...krXZ(125.2,40.4),'msl'],['ms2','탄도미사일 지하 기지','msl',...krXZ(126.5,40.85),'msl'],['ms3','이동식 발사대(TEL) 집결지','msl',...krXZ(127.2,39.9),'msl'],
+  ['sa1','적 지대공 미사일 기지','sam',...krXZ(126.3,38.7)],['sa2','SA-5 장거리 방공 진지','sam',...krXZ(125.4,39.3)],['sa3','동부 방공 진지','sam',...krXZ(127.9,38.95)],
+  ['nv1','신포 잠수함 기지','nav',...krXZ(128.19,39.98),null,1],['nv2','서해 함대 사령부 (비파곶)','nav',...krXZ(125.0,37.92),null,-1],['nv3','동해 고속정 기지 (장전항)','nav',...krXZ(128.17,38.82),null,1],
+  ['cm1','적 전방 지휘부 지하 벙커','cmd',...krXZ(126.0,39.1)],['cm2','적 전방 지휘소','cmd',...krXZ(126.7,38.5)],
+  ['ay1','기갑사단 주둔지','army',...krXZ(127.6,38.65)],['ay2','기계화 군단 집결지 (사리원)','army',...krXZ(125.75,38.5)],
+  ['dp1','후방 탄약 · 보급 창고','dep',...krXZ(126.5,39.6)],['dp2','유류 저장소','dep',...krXZ(127.55,39.95)],
+  ['rd1','조기경보 레이더 기지','rad',...krXZ(127.5,38.45)],['rd2','산정 레이더 기지','rad',...krXZ(126.3,38.9)]
 ].map(([id,nm,ty,x,z,eff,sea])=>({id,nm,ty,x,z,eff:eff||null,sea:sea||0,max:ENTYPE[ty].hp,hp:ENTYPE[ty].hp,g:null,fx:null}));
 const ENBY={};ENEMY.forEach(e=>ENBY[e.id]=e);
 /* 저장 · 불러오기 */
@@ -59,14 +59,7 @@ function campSummary(){const d=enDead().length;let h=`<div class="cur" style="co
 /* ---------- 3D: 북쪽 땅 · 바다 · 휴전선 + 적 기지 모형 ---------- */
 const EM={con:M(0x86837a,.95,0),dk:M(0x1e2022,.95,0),olive:M(0x4b5434,.85,.1),hill:M(0x56603f,1,0),earth:M(0x6d6048,1,0),steel:M(0x6a7074,.6,.4),
   grey:M(0x6f767c,.7,.3),white:M(0xd8d8d2,.8,0),rw:M(0x37393b,.95,0),char:M(0x1a1817,1,0),crater:M(0x24201c,1,0),pad:M(0x4a4536,1,0)};
-{const th=new THREE.Mesh(new THREE.PlaneGeometry(140000,81500),new THREE.MeshLambertMaterial({color:0x56603f}));th.rotation.x=-PI/2;th.position.set(0,-.3,-3500-81500/2);scene.add(th);
-  const sea=new THREE.MeshLambertMaterial({color:0x2a4a66});
-  const ws=new THREE.Mesh(new THREE.PlaneGeometry(35500,81500),sea);ws.rotation.x=-PI/2;ws.position.set(-34500-35500/2,-.1,-3500-81500/2);scene.add(ws);
-  const es=new THREE.Mesh(new THREE.PlaneGeometry(38500,81500),sea);es.rotation.x=-PI/2;es.position.set(31500+38500/2,-.1,-3500-81500/2);scene.add(es);
-  const dmz=new THREE.Mesh(new THREE.PlaneGeometry(66000,500),new THREE.MeshLambertMaterial({color:0x8a5a3a}));dmz.rotation.x=-PI/2;dmz.position.set(-1500,-.2,-20000);scene.add(dmz);
-  const mtl=new THREE.MeshLambertMaterial({color:0x4a5536});   // 북쪽 산들 (지도에서 지형 느낌)
-  for(let i=0;i<70;i++){const x=-32000+Math.random()*62000,z=-22000-Math.random()*44000;if(ENEMY.some(e=>Math.hypot(e.x-x,e.z-z)<2500))continue;
-    const r=600+Math.random()*1400,m=new THREE.Mesh(new THREE.ConeGeometry(r,r*.35,7),mtl);m.position.set(x,r*.17,z);m.rotation.y=Math.random()*3;scene.add(m);}}
+krMountains([[0,0,9500],[KR_ARMY[0],KR_ARMY[1],2600],[KR_JCS[0],KR_JCS[1],1500],...ENEMY.map(e=>[e.x,e.z,2300])]);   // 2026-12-12: 땅 · 바다 · 휴전선은 theater.js(한반도 지도), 여기서는 산만
 const eb=(g,w,h,d,m,x,y,z,ry)=>{const b=box(w,h,d,m,x,y,z,g);if(ry)b.rotation.y=ry;return b;};
 const ecyl=(g,a,b,h,m,x,y,z,rx,rz,s=12)=>{const c=cyl(a,b,h,m,s);c.position.set(x,y,z);if(rx)c.rotation.x=rx;if(rz)c.rotation.z=rz;g.add(c);return c;};
 const eJet=(g,x,z,ry)=>{const j=new THREE.Group();j.position.set(x,0,z);j.rotation.y=ry||0;g.add(j);eb(j,1.6,1.6,15,EM.grey,0,1.5,0);eb(j,9,.25,4,EM.grey,0,1.5,-1.5);eb(j,4,.2,2,EM.grey,0,1.6,-6.5);eb(j,.3,3,2.4,EM.grey,0,3,-6.5);};
@@ -117,13 +110,13 @@ function campRuin(e,quiet){if(!e.g||e.ruined)return;e.ruined=true;
   if(!quiet)for(let i=0;i<6;i++)setTimeout(()=>airBoom(e.x+(Math.random()-.5)*300,30+Math.random()*60,e.z+(Math.random()-.5)*300,2.5),800+i*600);}
 ENEMY.forEach(campBuild);campTargets();campEffects();
 /* ---------- 지도: 전역 보기 · 적 기지 이름표 ---------- */
-const MAPMAX=48000;
-function mapView(th){if(th){MV.cx=-1500;MV.cz=-33000;MV.h=36000;}else{MV.cx=pos.x;MV.cz=pos.z;MV.h=560;}}
+const MAPMAX=95000;
+function mapView(th){if(th){MV.cx=3000;MV.cz=-17000;MV.h=60000;}else{MV.cx=pos.x;MV.cz=pos.z;MV.h=560;}}
 function campFocus(i){const e=ENEMY[i];if(!e)return;MV.cx=e.x;MV.cz=e.z;MV.h=e.ty==='air'?1700:700;}
-const GEO=[['휴 전 선 (DMZ)',-1500,-19300],['서 해',-50000,-36000],['동 해',48000,-36000],['북 측 지 역',-1500,-66000]];
+const GEO=KR_GEO;   // 2026-12-12: 한반도 지명 (theater.js)
 let campLast='';
 function campLabels(v,W,H,far){const pj=(x,z)=>{v.set(x,0,z).project(mapCam);return Math.abs(v.x)>1.05||Math.abs(v.y)>1.05?null:[(v.x+1)/2*W,(1-v.y)/2*H];};let h='';
-  if(far){for(const [n,x,z] of GEO){const p=pj(x,z);if(p)h+=`<div class="lb geo" style="left:${p[0]}px;top:${p[1]}px">${n}</div>`;}const p=pj(0,0);if(p)h+=`<div class="lb home" style="left:${p[0]}px;top:${p[1]}px">★ 우리 기지 (K-2)</div>`;}
+  if(far){for(const [n,x,z] of GEO){const p=pj(x,z);if(p)h+=`<div class="lb geo" style="left:${p[0]}px;top:${p[1]}px">${n}</div>`;}h+=jcBrLabels(pj);}
   ENEMY.forEach((e,i)=>{const p=pj(e.x,e.z);if(!p)return;const dead=e.hp<=0;
     h+=`<div class="lb en${dead?' dead':''}" data-e="${i}" style="left:${p[0]}px;top:${p[1]-(far?0:40)}px">${ENTYPE[e.ty].ic} ${e.nm}${dead?' · 파괴됨':e.hp<e.max?` · ${Math.round(e.hp/e.max*100)}%`:''}</div>`;});
   const s=`📅 <b>${CAMP.day}일차</b> · 적 기지 <b>${enDead().length}/${ENEMY.length}</b> 파괴 · 작전 ${WAR.opOk}성공 ${WAR.opFail}실패<br><span style="color:#9fb0bd">빨간 이름표를 누르면 그 적 기지를 가까이 봅니다. 공격은 지휘(K) → 적 표적 타격.</span>`;

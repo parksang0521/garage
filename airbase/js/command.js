@@ -128,7 +128,7 @@ function sitHTML(){const air=FLIGHTS.filter(F=>['dep','msn','rtb','ret'].include
   h+=`<h4>🗼 관제</h4><div class="st" style="color:#9fb0bd">돌발상황 대응 성공 ${EV.ok} · 실패 ${EV.miss} · 무사고 이착륙 ${CTRL.ops} · 사고 ${CTRL.acc}</div><div class="bt"><button class="b${CTRL.manual?' on':''}" data-a="atcmode">${CTRL.manual?'✋ 직접 관제 중 → 자동으로':'🤖 자동 관제 중 → 직접 관제로'}</button></div>`;
   return h+`<div class="st" style="color:#8a9aa6;font-size:12px;margin-top:6px">귀환한 기체는 급유 → 재무장 → 문 닫힘까지 끝나야 다시 출격할 수 있습니다. 직접 관제 중이면 택싱 · 이착륙 허가와 공역 대기를 여기서 냅니다.</div>`;}
 function toggleSit(){const h=$('sit').hidden;$('sit').hidden=!h;if(h){$('cmd').hidden=true;$('bOps').classList.remove('on');$('setp').hidden=true;$('bSet').classList.remove('on');}$('acp').hidden=true;$('bSit').classList.toggle('on',h);uiMode(h);cmdTick(performance.now(),true);}
-const panOpen=()=>!$('cmd').hidden||!$('sit').hidden||!$('arty').hidden;
+const panOpen=()=>!$('cmd').hidden||!$('sit').hidden||!$('arty').hidden||!$('navy').hidden||!$('jcsp').hidden;
 function cmdATC(F,i){let b='';const B=(a,t,c='',x='')=>`<button class="b ${c}" data-a="${a}" data-f="${i}" ${x}>${t}</button>`,man=CTRL.manual;
   if(['msn','rtb','ret'].includes(F.st)){b+=`<span class="st" style="margin:0 4px">착륙 활주로</span>`;for(const r of['L','R',''])b+=B('lrw',r?`13${r}`:'교대',(F.lrw||'')===r?'on':'',`data-r="${r}"`);}
   if(lcWait(F))b+=B('lcgo','🛫 활주로 진입 허가','go');

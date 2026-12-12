@@ -132,10 +132,11 @@ function maybeReady(){if(!jetOK||!(fleetOK||fleetFail)||ready)return;
   if(TPL.MK82)cart('MK82',-5.5,-15.5);if(TPL.MK84)cart('MK84',5.5,-15.5);
   // 모든 F-15K = 07호 엄체호 기체(고정밀)와 똑같은 외형. 멀리 있을 때만 가벼운 모델로 바꿔 그려서 속도 유지
   {const af=(jetRoot.getObjectByName('F-15E')||jetRoot).getObjectByName('airframe');if(af){const L=new THREE.LOD(),hi=af.clone(true),lo=lodTpl.clone(true);hi.visible=lo.visible=true;L.addLevel(hi,0);L.addLevel(lo,LOWDEV?140:260);L.visible=false;F15T=L;}}
-  placeFleet(F15T||lodTpl,fleetRoot);
+  placeFleet(F15T||lodTpl,fleetRoot);try{nvJets();}catch(e){console.warn(e);}   // 2026-12-12: 항모 함재기
   regAir('f15e',jetRoot);
   rot07();setTimeout(captureEnv,200);
-  ready=true; $('go').textContent='사령관실 입실'; autoStart();
+  try{renderer.compile(scene,camera);}catch(e){}   // 2026-12-12: 모든 셰이더를 로딩 중에 미리 만듦 (각 군 기지로 처음 이동할 때 멈춤 방지)
+  ready=true; $('go').textContent='작전지휘실 입실'; autoStart();
 }
 function rot07(){const G=new THREE.Group();G.rotation.y=R07;G.position.z=DZ07;const skip=new Set([camera]);UNITS.forEach(U=>skip.add(U.J.g));FLIGHTS.forEach(F=>F.jets.forEach(J=>skip.add(J.g)));VEH.forEach(v=>skip.add(v.g));Object.values(GHOSTT).forEach(g=>skip.add(g));
   const bb=new THREE.Box3(),sz=new THREE.Vector3(),m4=new THREE.Matrix4(),p=new THREE.Vector3();
